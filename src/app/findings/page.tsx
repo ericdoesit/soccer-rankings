@@ -149,6 +149,71 @@ export default function FindingsPage() {
 
         <Card>
           <CardContent>
+            <h2 className="heading-sm mb-3">Even the Bottom Competitive Tier Is Built for Clubs</h2>
+            <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+              <p>
+                The SoCal League&rsquo;s lowest level, Flight 4, is described as bridging &ldquo;the gap between
+                recreational and competitive play.&rdquo; But teams can&rsquo;t enter a flight on their own: only member
+                clubs can, and every member club must meet the same requirements, whatever level its teams play.
+              </p>
+            </div>
+
+            <div className="insight-row mt-5">
+              <div className="insight">
+                <div className="i-num">8</div>
+                <p>teams a club must field before it can join, at any flight</p>
+              </div>
+              <div className="insight">
+                <div className="i-num">$3,500</div>
+                <p>one-time membership fee for a new club, before any team fees</p>
+              </div>
+              <div className="insight">
+                <div className="i-num">6 weeks</div>
+                <p>a year to apply: new-club applications open January 15 and close February 28</p>
+              </div>
+              <div className="insight">
+                <div className="i-num">0</div>
+                <p>guest players allowed: every player must be registered with the club through US Club Soccer</p>
+              </div>
+            </div>
+
+            <h3 className="heading-sm pt-6 text-foreground">What a member club must have</h3>
+            <ul className="mt-2 list-disc space-y-2 pl-5 text-sm text-muted-foreground leading-relaxed">
+              <li><strong className="text-foreground">One organization.</strong>{" "}A single legal entity with unified leadership, finances and governance, a board of directors and a club administrator.</li>
+              <li><strong className="text-foreground">A technical staff.</strong>{" "}A designated Director of Coaching and a player development program.</li>
+              <li><strong className="text-foreground">Its own identity.</strong>{" "}A common club name, logo and uniform, with every team practicing and playing in the same area.</li>
+              <li><strong className="text-foreground">Fields every weekend.</strong>{" "}Home fields available every Saturday and Sunday of the season, about one game-quality field for every eight teams, insured through US Club Soccer.</li>
+              <li><strong className="text-foreground">Players locked to the club.</strong>{" "}Each player is registered with one US Club Soccer club, and players can move between teams only within that club. Players from any other league can&rsquo;t be added.</li>
+              <li><strong className="text-foreground">Costly exits.</strong>{" "}Dropping a team costs $500 after registration closes, rising to $2,000 plus the registration fee once schedules are out.</li>
+            </ul>
+
+            <p className="mt-5 border-l-2 border-[var(--surface-line)] pl-3 text-sm leading-relaxed text-foreground">
+              <strong>Community programs are shut out by structure, not by level.</strong>{" "}
+              <span className="text-muted-foreground">
+                A volunteer-run program like an AYSO region can&rsquo;t enter even one strong team: it would have to become a
+                separate club first, with eight teams, a board, a paid technical structure and its own uniform. So AYSO&rsquo;s
+                competitive alliance teams play in the Coast Soccer League instead, which asks for Cal South membership, five
+                teams and about $500 per team when the club provides fields. This fall AYSO&rsquo;s S1 Alliance fields 83 teams
+                in Coast and none in the SoCal League. The result is two parallel competitive ladders that rarely meet, and a
+                top tier families reach by changing clubs, not by results.
+              </span>
+            </p>
+            <p className="mt-4 border-t border-[var(--surface-line)] pt-3 text-xs leading-relaxed text-muted-foreground">
+              Requirements are from the SoCal League&rsquo;s{" "}
+              <a href="https://socalsoccerleague.org/competitions/competitions-fall/fall-competitive/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">fall competitive page</a>{" "}
+              and{" "}
+              <a href="https://docs.google.com/document/d/1YFsz467E0DVdZwOfTE2D0724YaDWQIaoiSIr1aA3VjU/edit" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">league handbook</a>{" "}
+              (2026&ndash;27), and Coast&rsquo;s from its{" "}
+              <a href="https://www.coastsoccer.com/info/join-csl.html" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">join page</a>{" "}
+              and{" "}
+              <a href="https://www.coastsoccer.com/fall-2026.html" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">fall 2026 page</a>.
+              Team counts are from this site&rsquo;s data.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent>
             <h2 className="heading-sm mb-3">What This Says About the US System</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>
