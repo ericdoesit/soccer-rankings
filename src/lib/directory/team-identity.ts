@@ -309,9 +309,11 @@ export function buildTeamIdentity<T extends TeamLike>(
 
   // data/seed/club-merges.json: GotSport names for the same club ("Total Futbol Academy" and
   // "TOTAL FUTBOL ACADEMY (CA)") → the one name the site shows
-  const merges = new Map(Object.entries(loadJson<Record<string, string | { into: string }>>(
+  // "association" limits an entry to one association ("Juventus FC" is JALA in Cal South, its own club in NM);
+  // "byPattern" sends teams whose name matches elsewhere (United SoCal → Athletic SC, its Redlands branch → So Cal Blues)
+  const merges = new Map(Object.entries(loadJson<Record<string, string | { into: string; association?: string; byPattern?: Array<{ pattern: string; into: string }> }>>(
     path.join(process.cwd(), "data", "seed", "club-merges.json"), {})).filter(([k]) => !k.startsWith("_"))
-    .map(([k, v]) => [k.toLowerCase(), typeof v === "string" ? v : v.into]));
+    .map(([k, v]) => [k.toLowerCase(), typeof v === "string" ? { into: v } : v]));
 
   const out = teams.map((t) => {
     const raw = t.sourceName ?? t.name;
@@ -344,7 +346,9 @@ export function buildTeamIdentity<T extends TeamLike>(
       : org ? org
       : srcAssoc ? matchInAssoc(raw, srcAssoc)
       : gsOutside || outsideTag(raw) ? null : matchClub(raw, (esAny && esAny !== "CA" ? esAny : null) ?? opponentState(t.id) ?? tagState(raw) ?? stateHintByName.get(raw) ?? esAny);
-    const merged = club0 ? merges.get(club0.name.toLowerCase()) : undefined;
+    const m = club0 ? merges.get(club0.name.toLowerCase()) : undefined;
+    const merged = m && (!m.association || m.association === club0!.association)
+      ? m.byPattern?.find((p) => new RegExp(p.pattern, "i").test(raw))?.into ?? m.into : undefined;
     const club = club0 && merged ? { ...club0, name: merged } : club0;
     if (d) s.directory++; else if (club) s.clubMatch++;
 

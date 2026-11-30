@@ -17,6 +17,11 @@
     }
   },
   "CAS": {
+    "JALA": {
+      "club": "Juventus Academy LA",
+      "pattern": "^(JALA\\b|Juventus (Academy|Acad\\.?|A\\.) ?(LA|Los Angeles)\\b)",
+      "evidence": "JALA = Juventus Academy Los Angeles (confirmed by the user 2026-11-30 from a search result naming 'JALA BU9 Black Pre-MLS NEXT' a Juventus Academy Los Angeles team). Coast Soccer League lists its teams without a club ('JALA BU8 BLACK PRE-MLSNEXT', 'JALA SFV BU9 BLUE 2464'), which split it into ~14 club names. 'JALA SFV' is treated as the club's San Fernando Valley teams (same JALA prefix); not separately confirmed."
+    },
     "Aspire LASC": {
       "club": "Aspire LASC",
       "pattern": "^(Aspire LASC|LASC Aspire)\\b",

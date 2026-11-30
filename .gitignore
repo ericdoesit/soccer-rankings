@@ -84,3 +84,40 @@ next-env.d.ts
 
 # GotSport standings pages saved by hand (scripts/import-standings-paste.ts)
 /data/gotsport-pages/
+
+# API investigation notes and raw responses (kept local, not published)
+research/
+
+# Core project only on GitHub: build tooling, notes and working files stay local
+/scripts/*
+!/scripts/fetch-data.mjs
+/RUNBOOK.md
+/SCRAPING.md
+/AGENTS.md
+/CLAUDE.md
+/Refresh Data.command
+/exports/
+/data/README.md
+/data/review/
+/data/fixtures/
+/data/athleteone/
+/data/demosphere/
+/data/league-pastes/
+/data/seed/athleteone-team-map.json
+/data/seed/club-location-overrides.json
+/data/seed/club-websites-todo.json
+/data/seed/coast_soccer_clubs.csv
+/data/seed/ecnl_clubs.csv
+/data/seed/ecnl_rl_clubs.csv
+/data/seed/girls_academy_clubs.csv
+/data/seed/mlsnext_club_programs_scrape.csv
+/data/seed/nal_clubs.csv
+/data/seed/npl_teams.csv
+/data/seed/player-programs.json
+/data/seed/pre_ecnl_clubs.csv
+/data/seed/report.json
+/data/seed/socal_soccer_clubs.csv
+/data/seed/usl_youth_clubs.csv
+/data/seed/venue-geocodes.json
+/data/seed/watched-events.json
+/tools/

@@ -1,5 +1,23 @@
 {
   "_note": "Several GotSport club names for one club → the name the site shows. Key: a club name as GotSport (or an alias) gives it; value: the name to use. Applied in src/lib/directory/team-identity.ts.",
+  "United SoCal": {
+    "into": "Athletic Soccer Club",
+    "association": "CAS",
+    "byPattern": [
+      { "pattern": "\\bRedlands\\b", "into": "So Cal Blues" },
+      { "pattern": "\\b(Channel Islands|North County|Pacific|East County)\\b", "into": "United SoCal" }
+    ],
+    "evidence": "United SoCal's last games were June 2026 and unitedsocal.com is an 'under construction' page (checked 2026-11-30). Athletic Soccer Club appeared in spring 2026 (first games Apr 2026, ~3,000 games in 2026-27) with nearly the same branches (South Bay, South OC, Burbank, Santa Clarita, Corona/Norco, Los Angeles, San Diego), and GotSport registers the unnamed 2026-27 SoCal League branch teams ('South Bay GU11 White', 'Inland Valley BU12 Navy', 'Santa Clarita BU13') to it. The Redlands branch's 2026-27 teams ('BU13 Redlands') are registered to So Cal Blues, which announced a Redlands partnership. Strong evidence, not an announced merger. User asked to fix 2026-11-30."
+  },
+  "Juventus FC": {
+    "into": "Juventus Academy LA",
+    "association": "CAS",
+    "evidence": "In Cal South, GotSport's 'Juventus FC' club holds JALA teams ('JALA BU12 Pre MLS Next'), and Coast teams 'JUVENTUS A. LA-SFV …', 'JUVENTUS LA … PRE-MLSNEXT', 'JUVENTUS ACAD LA …' resolve to it. Juventus Academy LA is the Coast club name (CLUB=455). New Mexico's Juventus FC is a different club, hence association CAS. User confirmed JALA = Juventus Academy Los Angeles 2026-11-30."
+  },
+  "JALA SFV": {
+    "into": "Juventus Academy LA",
+    "evidence": "JALA = Juventus Academy Los Angeles (user, 2026-11-30); 'JALA SFV' teams are its San Fernando Valley squads by the same prefix (not separately confirmed)."
+  },
   "Total Futbol Academy": {
     "into": "Total Futbol Academy (CA)",
     "evidence": "same club (totalfutbolacademy.com); 18 teams under the short name, 214 under the (CA) name. Requested by the user 2026-11-13."

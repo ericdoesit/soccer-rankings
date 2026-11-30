@@ -153,7 +153,7 @@ function getData(): DataSet {
     }
   } else {
     console.warn(
-      "[data] data/snapshot.json not found — building from raw scraped data (slow). Run `npm run build:data`."
+      "[data] data/snapshot.json not found — building from raw data (slow). Build the data first."
     );
   }
 
