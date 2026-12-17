@@ -9,6 +9,7 @@ import { chip } from "@/lib/ui-classes";
 import { getHomeHighlights } from "@/lib/home-highlights";
 import { getAboutCharts, SOCAL_LEAGUE_ORDER } from "@/lib/about-charts";
 import { HomeRankings } from "@/components/rankings/home-rankings";
+import { FollowedTeams } from "@/components/followed-teams";
 import { LeagueOverlap, PairedBars } from "@/components/about/charts";
 import { ChevronRight } from "lucide-react";
 import { tFor, numberLocale, type Locale } from "@/lib/i18n";
@@ -64,7 +65,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* Hero: oversized headline, then a thin row (tagline · hairline · numbers) */}
       <section className="shrink-0 pt-2 pb-8 sm:pt-6 sm:pb-10">
         <h1 className="title-xl">
-          {t("Western youth soccer,")}
+          {t("California youth soccer,")}
           <br />
           <span className="tail">{t("ranked by results.")}</span>
         </h1>
@@ -105,7 +106,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <div key={copy} className="flex gap-8 pr-8" aria-hidden={copy === 1}>
               {[
                 t("{n} teams ranked", { n: n(stats.rankedTeams) }),
-                t("{n} games", { n: n(stats.westGames) }),
+                t("{n} games", { n: n(stats.scopeGames) }),
                 h.tournaments ? t("{p} of tournament favorites won", { p: pct(h.tournaments.favWon / h.tournaments.decided) }) : null,
                 t("{n} events tracked", { n: n(charts.competitions) }),
                 t("Ranked by results, nothing else"),
@@ -118,6 +119,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </div>
       </div>
       <div className="mb-14" />
+
+      {/* the visitor's followed teams (kept in their browser) */}
+      <section className="mb-20">
+        <FollowedTeams lang={lang} />
+      </section>
 
       {/* Real-world results */}
       <section className="mb-20 space-y-6 pt-4">

@@ -9,8 +9,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import { useT } from "@/components/locale-provider";
 
-type Palette = Record<"gold" | "blue" | "red" | "green" | "dim" | "ink" | "grid" | "text" | "muted", string>;
-function palette(): Palette {
+export type Palette = Record<"gold" | "blue" | "red" | "green" | "dim" | "ink" | "grid" | "text" | "muted", string>;
+export function palette(): Palette {
   const s = getComputedStyle(document.documentElement);
   const v = (k: string) => s.getPropertyValue(k).trim();
   return {
@@ -25,7 +25,7 @@ function tipEl() {
   if (!t) { t = document.createElement("div"); t.id = "chart-tip"; document.body.appendChild(t); }
   return t;
 }
-function showTip(ev: MouseEvent, html: string) {
+export function showTip(ev: MouseEvent, html: string) {
   const t = tipEl();
   t.style.display = "block";
   t.innerHTML = html;
@@ -34,10 +34,10 @@ function showTip(ev: MouseEvent, html: string) {
   t.style.left = `${Math.max(8, x)}px`;
   t.style.top = `${ev.clientY - 10}px`;
 }
-const hideTip = () => { const t = document.getElementById("chart-tip"); if (t) t.style.display = "none"; };
+export const hideTip = () => { const t = document.getElementById("chart-tip"); if (t) t.style.display = "none"; };
 
 /** width of an element, re-measured on resize and on theme change (colours are read at draw time) */
-function useWidth<T extends HTMLElement>() {
+export function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [w, setW] = useState(0);
   const [, setTheme] = useState(0);

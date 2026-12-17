@@ -37,7 +37,7 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
               <th className="px-3 py-2 text-right hidden sm:table-cell">{t("GF-GA")}</th>
               <th className="px-3 py-2 text-right">{t("Pts")}</th>
               <th className="px-3 py-2 text-right" title={t("Current rating")}>{t("Rating")}</th>
-              <th className="px-4 py-2 text-right hidden sm:table-cell" title={t("Rank among listed West teams of this age and gender")}>{t("West rank")}</th>
+              <th className="px-4 py-2 text-right hidden sm:table-cell" title={t("Rank among listed California teams of this age and gender")}>{t("California rank")}</th>
             </tr>
           </thead>
           <tbody>
@@ -47,7 +47,7 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
                 <td className="px-4 py-2">
                   <Link href={`/team/${r.teamId}`} className="font-medium hover:text-primary">{r.name}</Link>
                   {r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="ml-2 text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
-                  <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.d}-{r.l}{r.westRank ? ` · ${t("West")} #${r.westRank}` : ""}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.d}-{r.l}{r.westRank ? ` · ${t("California")} #${r.westRank}` : ""}</div>
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums hidden sm:table-cell">{r.w}-{r.d}-{r.l}</td>
                 <td className="px-3 py-2 text-right tabular-nums text-muted-foreground hidden sm:table-cell">{r.gf}-{r.ga}</td>

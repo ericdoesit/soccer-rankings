@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { t } = await tFor(params);
   return {
     title: t("Youth Soccer Rankings"),
-    description: t("Rankings for competitive youth soccer teams in the Western US."),
+    description: t("Rankings for competitive youth soccer teams in California."),
   };
 }
 

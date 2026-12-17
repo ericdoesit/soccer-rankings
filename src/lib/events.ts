@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { inScopeEventState } from "./scope";
 
 /** data/upcoming-events.json, written by `npm run events:upcoming` (scripts/upcoming-events.ts). */
 export interface UpcomingEvent {
@@ -62,7 +63,8 @@ const readJson = <T>(f: string): T | null => {
 
 export function getUpcomingEvents(): { generatedAt: string | null; until: string | null; events: UpcomingEvent[] } {
   const j = readJson<{ generatedAt: string; until: string; events: UpcomingEvent[] }>(path.join(DATA, "upcoming-events.json"));
-  return { generatedAt: j?.generatedAt ?? null, until: j?.until ?? null, events: j?.events ?? [] };
+  // events played inside the site's scope (src/lib/scope.ts)
+  return { generatedAt: j?.generatedAt ?? null, until: j?.until ?? null, events: (j?.events ?? []).filter((e) => inScopeEventState(e.state)) };
 }
 
 export function getPrediction(id: number): Prediction | null {

@@ -1,7 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { getStats, RANK_RULES } from "@/lib/data";
-import { getAreas } from "@/lib/explore";
-import { WestMap } from "@/components/west-map";
 import Link from "next/link";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import { getAboutCharts } from "@/lib/about-charts";
@@ -16,7 +14,6 @@ const format = (u: number) => (u >= 13 ? "11v11" : u >= 11 ? "9v9" : u >= 9 ? "7
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
   const { t } = await tFor(params);
   const stats = getStats();
-  const areas = getAreas();
   const charts = getAboutCharts();
   const pct = (n: number) => `${Math.round(n * 100)}%`;
   const typeColor = { "Elite & national leagues": "red", "State & local leagues": "blue", "Tournaments & showcases": "gold", "State Cups & championships": "green" } as const;
@@ -38,7 +35,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <CardContent>
             <h2 className="heading-sm mb-3">{t("How It Works")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-              <p>{rich(t("Youth Soccer Rankings rates competitive youth club teams in the Western US. Each team has a score measured in **goals**. To predict the goal difference when two teams play, subtract one team's score from the other's."))}</p>
+              <p>{rich(t("Youth Soccer Rankings rates competitive youth club teams in California. Each team has a score measured in **goals**. To predict the goal difference when two teams play, subtract one team's score from the other's."))}</p>
               <p>{t("For example, if Team A has a score of 3.6 and Team B has a score of 1.5, expect Team A to win by about 2 goals. Compare teams within the same age group and gender, since older age groups sit higher on the shared rating scale.")}</p>
             </div>
           </CardContent>
@@ -64,7 +61,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <CardContent>
             <h2 className="heading-sm mb-3">{t("Games counted")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-              <p>{rich(t("We rate **{n} games** involving Western teams:", { n: stats.westGames.toLocaleString() }))}</p>
+              <p>{rich(t("We rate **{n} games** involving California teams:", { n: stats.scopeGames.toLocaleString() }))}</p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>{t("national leagues: MLS NEXT, ECNL and ECNL Regional League, Girls Academy, Elite Academy League, USL Academy and more")}</li>
                 <li>{t("state and local leagues, N1 and NPL")}</li>
@@ -85,8 +82,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
             <div className="insight-row mt-5">
               <div className="insight">
-                <div className="i-num">{charts.westGames.toLocaleString()}</div>
-                <p>{t("games involving Western teams, every one counted in the ratings")}</p>
+                <div className="i-num">{charts.scopeGames.toLocaleString()}</div>
+                <p>{t("games involving California teams, every one counted in the ratings")}</p>
               </div>
               <div className="insight">
                 <div className="i-num">{charts.competitions.toLocaleString()}</div>
@@ -101,7 +98,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <div className="mt-8">
               <p className="chart-title">{t("Where the games come from")}</p>
               <HBars
-                rows={charts.gamesByType.map((g) => ({ label: t(g.type), v: g.games, c: typeColor[g.type as keyof typeof typeColor], end: `${g.games.toLocaleString()} · ${pct(g.games / charts.westGames)}`,
+                rows={charts.gamesByType.map((g) => ({ label: t(g.type), v: g.games, c: typeColor[g.type as keyof typeof typeColor], end: `${g.games.toLocaleString()} · ${pct(g.games / charts.scopeGames)}`,
                 }))}
               />
             </div>
@@ -113,7 +110,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <CardContent>
             <h2 className="heading-sm mb-3">{t("Which Teams Are Listed")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-              <p>{t("Every team with games gets a rating. The rankings list a Western team when it has:")}</p>
+              <p>{t("Every team with games gets a rating. The rankings list a California team when it has:")}</p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>{t("at least {n} rated games in the last 15 months", { n: RANK_RULES.minGames })}</li>
                 <li>{t("at least {n} of them in tracked competitions: elite leagues, N1, State Cups, championships and major showcases", { n: RANK_RULES.minTrackedGames })}</li>
@@ -121,7 +118,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                 <li>{t("a schedule stronger than the weakest {p}% in its age group", { p: Math.round(RANK_RULES.minSchedulePercentile * 100) })}</li>
                 <li>{t("a game this season, once the season is two months old (January 1 for U15 and older, whose high school season runs in the fall)")}</li>
               </ul>
-              <p>{t("Teams that only play local leagues stay in the directory, and their games still count in everyone's ratings. Teams from other regions are rated when they play Western teams but aren't listed.")}</p>
+              <p>{t("Teams that only play local leagues stay in the directory, and their games still count in everyone's ratings. Teams from other states that played California events in the last 15 months are shown in the rankings as visiting teams, at their rating and without a rank number.")}</p>
             </div>
           </CardContent>
         </Card>
@@ -163,7 +160,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <h2 className="heading-sm mb-3">{t("Predictive Power")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("A rating system is only as good as its predictions. Flipping a coin picks the winner half the time; no system gets close to every game, because soccer has a lot of chance in it.")}</p>
-              <p>{rich(t("To test ours, we rated teams using only games played before October 1, 2026, then predicted the next six weeks of games involving Western teams. The higher-rated team won **76% of the games that weren't draws**, and about 90% when it was favored by 2 goals or more. The same test in spring 2026 gave 75%."))}</p>
+              <p>{rich(t("To test ours, each week from November 2 to December 13, 2026 we rated teams using only games played before that Monday, then predicted that week's games involving California teams: 24,788 games. The higher-rated team won **77% of the games that weren't draws**, and about 90% when it was favored by 2 goals or more."))}</p>
               <p>{t("National events are harder, because they bring together teams from groups that rarely play each other. At the 2026 MLS NEXT Cup the league ties raised the share of winners picked in the U13/U14 Championship from 69% to 76%, and halved the average miss on the goal margin in the Homegrown brackets, from 3.9 to 1.8 goals.")}</p>
             </div>
           </CardContent>
@@ -171,53 +168,18 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-4">{t("Coverage: Region IV")}</h2>
+            <h2 className="heading-sm mb-4">{t("Coverage: California")}</h2>
             <p className="body-text mb-6">
-              {rich(t("We cover **US Youth Soccer Region IV**, the 13 Western states. California is split into Cal South and Cal North, the way its two state associations run it. Ten of the states are ranked; Alaska, Hawaii and Wyoming stay in the directory but aren't ranked."))}{" "}
-              <Link href="/states" className="font-medium text-foreground underline underline-offset-2">{t("Browse the states")}</Link>{" "}
+              {rich(t("We cover **California** clubs, leagues, tournaments and showcases, split into Southern and Northern California the way its two state associations, Cal South and Cal North, run it."))}{" "}
+              <Link href="/states" className="font-medium text-foreground underline underline-offset-2">{t("Browse Southern and Northern California")}</Link>{" "}
               {t("for each one's leagues, clubs and teams.")}
             </p>
-            {/* the same map as the States page: each area links to its state page */}
-            <div className="mb-6 grid gap-6 md:grid-cols-[minmax(0,380px)_1fr] md:items-start">
-              <WestMap
-          t={t}
-                className="mx-auto w-full max-w-[380px]"
-                areas={areas.map(({ area, clubs, teams }) => ({ code: area.code, slug: area.slug, name: area.name, teams, clubs: clubs.length }))}
-              />
-              <div className="grid content-start gap-4">
-                {[
-                  {
-                    name: t("West"),
-                    note: t("N1 West conference; New Mexico plays in the South conference with west Texas"),
-                    states: ["Arizona", "Cal North", "Cal South", "Colorado", "Nevada", t("New Mexico"), "Utah", t("Wyoming (not ranked)")],
-                  },
-                  {
-                    name: t("Northwest"),
-                    note: t("N1 Northwest conference"),
-                    states: [t("Alaska (not ranked)"), t("Hawaii (not ranked)"), "Idaho", "Montana", "Oregon", "Washington"],
-                  },
-                ].map((group) => (
-                  <div key={group.name} className="surface p-5">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="size-2.5 rounded-full bg-[var(--brand)]" aria-hidden />
-                      <span className="font-semibold text-foreground">{group.name}</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mb-2">{group.note}</p>
-                    <ul className="space-y-0.5">
-                      {group.states.map((st) => (
-                        <li key={st} className="text-xs text-muted-foreground">{st}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <h3 className="heading-sm mb-2">{t("Why Region IV")}</h3>
+            <h3 className="heading-sm mb-2">{t("Why California")}</h3>
             <ul className="body-text space-y-2 list-disc pl-5">
-              <li>{rich(t("**It's how Western youth soccer is organized.** Region IV is US Youth Soccer's Western region: its state associations, State Cups, Far West Regional Championships and Olympic Development Program all run on these 13 states."))}</li>
-              <li>{rich(t("**Western teams play each other.** The elite leagues group the West the same way: N1's West and Northwest conferences cover every Region IV state except New Mexico, and ECNL, Girls Academy, DPL and MLS NEXT run Western conferences and showcases (Surf Cup, DPL Western Regional, GA West). Teams that play each other often can be compared accurately."))}</li>
-              <li>{rich(t("**Depth over breadth.** We'd rather cover every competitive league, club and team in the West than rank the whole country thinly. Teams from other regions still count in the ratings when they play Western teams, so national strength is reflected."))}</li>
-              <li>{rich(t("**Alaska, Hawaii and Wyoming** are part of Region IV and stay in our directory, but have too few elite-league teams or cross-state games to be ranked reliably on the same scale."))}</li>
+              <li>{rich(t("**Depth over breadth.** We'd rather cover every competitive league, club, tournament and showcase in California than rank the whole country thinly."))}</li>
+              <li>{rich(t("**Every game still counts.** Games against teams from other states count in the ratings wherever they were played, so a California team's rating reflects everyone it has played."))}</li>
+              <li>{rich(t("**Visiting teams are shown.** Teams from other states that came to California tournaments, showcases and league games in the last 15 months appear in the rankings, marked with their state."))}</li>
+              <li>{rich(t("**More areas later.** Games from the rest of the West are already collected and rated; we'll show those areas as the site expands."))}</li>
             </ul>
           </CardContent>
         </Card>

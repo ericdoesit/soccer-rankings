@@ -1,4 +1,5 @@
 import { getDataSet, leagueFamily, type DataSet } from "@/lib/data";
+import { inScopeEvent } from "@/lib/scope";
 
 /**
  * Finished tournaments for the Events tab: every event in our games whose games span at
@@ -24,7 +25,6 @@ export function getPastEvents(): PastEvent[] {
   const hit = cache.get(data);
   if (hit) return hit;
   const teamState = new Map(data.teams.map((t) => [t.id, t.state]));
-  const west = new Set(data.teams.filter((t) => t.region === "Region4").map((t) => t.id));
   const today = new Date().toISOString().slice(0, 10);
   const by = new Map<string, { start: string; end: string; games: number; teams: Set<number> }>();
   for (const g of data.games) {
@@ -40,9 +40,8 @@ export function getPastEvents(): PastEvent[] {
   for (const [name, e] of by) {
     if (e.games < MIN_GAMES || e.end >= today || days(e.start, e.end) > MAX_SPAN_DAYS) continue;
     if (leagueFamily(name) || NOT_TOURNAMENT.test(name)) continue;
-    // West events only: most of its teams are West teams
-    let w = 0; for (const id of e.teams) if (west.has(id)) w++;
-    if (w * 2 < e.teams.size) continue;
+    // events played inside the site's scope (src/lib/scope.ts)
+    if (!inScopeEvent(name)) continue;
     const votes = new Map<string, number>();
     for (const id of e.teams) { const s = teamState.get(id); if (s && s !== "—") votes.set(s, (votes.get(s) ?? 0) + 1); }
     const state = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;

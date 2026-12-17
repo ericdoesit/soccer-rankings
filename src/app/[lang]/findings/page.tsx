@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/findings">
   const { t } = await tFor(params);
   return {
     title: `${t("Findings")} · Youth Soccer Rankings`,
-    description: t("What the ratings show about youth soccer leagues in the West, and about the US youth system."),
+    description: t("What the ratings show about youth soccer leagues in California, and about the US youth system."),
   };
 }
 

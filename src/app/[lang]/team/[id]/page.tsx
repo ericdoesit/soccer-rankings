@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTeamById } from "@/lib/data";
+import { getTeamById, getVisitingIds } from "@/lib/data";
 import { getTeamContext } from "@/lib/team-context";
 import { getListedRank, getTeamClubInfo } from "@/lib/explore";
 import { coachFor } from "@/lib/team-coaches";
+import { getRatingHistory } from "@/lib/rating-history";
+import { RatingHistory } from "@/components/team/rating-history";
+import { FollowButton } from "@/components/follow-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { tFor, type T } from "@/lib/i18n";
 
@@ -40,6 +43,8 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
 
   const recentForm = team.games.slice(0, 5);
   const westRank = getListedRank(team.id);
+  // a team from another state that played California events (src/lib/scope.ts)
+  const visiting = westRank === null && getVisitingIds().has(team.id);
   const ctx = getTeamContext(team.extTeamId, !!team.clubVerified);
   // club page and location (chapter) for clubs with several locations
   const clubInfo = team.clubVerified ? getTeamClubInfo(team.id, team.club, team.name) : null;
@@ -68,6 +73,11 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
   }
   const seasonRows = [...seasons].sort((a, b) => b[0].localeCompare(a[0]));
   const cur = seasons.get(currentSeason) ?? { w: 0, d: 0, l: 0, gf: 0, ga: 0, events: new Map<string, number>() };
+  // the season so far, week by week; each event marked on its first day
+  const history = getRatingHistory(team.id, team.gender, team.ageGroup);
+  const eventStart = new Map<string, string>();
+  for (const g of team.games) if (g.date && g.tournamentName && seasonOf(g.date) === currentSeason && g.date < (eventStart.get(g.tournamentName) ?? "9")) eventStart.set(g.tournamentName, g.date);
+  const seasonEvents = [...eventStart].map(([name, date]) => ({ name, date }));
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -89,9 +99,12 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
               {" "}&middot; {team.state} &middot; {team.ageGroup} {G(team.gender)}
             </p>
           </div>
-          <div className="shrink-0 text-right">
-            <p className="stat-number">{team.score.toFixed(1)}</p>
-            <p className="lowbrow mt-1">{t("Rating")}</p>
+          <div className="flex shrink-0 flex-col items-end gap-3 text-right">
+            <FollowButton teamId={team.id} />
+            <div>
+              <p className="stat-number">{team.score.toFixed(1)}</p>
+              <p className="lowbrow mt-1">{t("Rating")}</p>
+            </div>
           </div>
         </div>
 
@@ -102,7 +115,12 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
               {westRank !== null ? (
                 <>
                   <p className="text-2xl font-bold">#{westRank}</p>
-                  <p className="lowbrow mt-1">{t("West")} {team.ageGroup} {G(team.gender)}</p>
+                  <p className="lowbrow mt-1">{t("California")} {team.ageGroup} {G(team.gender)}</p>
+                </>
+              ) : visiting ? (
+                <>
+                  <p className="text-2xl font-bold">{t("Visiting")}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t("from {s}: plays California events, not ranked here", { s: team.state })}</p>
                 </>
               ) : (
                 <>
@@ -148,6 +166,20 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
           ))}
         </div>
       </div>
+
+      {history && history.length >= 3 && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="heading-sm">{t("This season, week by week")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RatingHistory points={history} events={seasonEvents} lang={lang} />
+            <p className="mt-3 text-xs text-muted-foreground">
+              {t("Each week uses only games played before that Monday. The rank is the team's place among today's listed California teams of its age group and gender.")}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* About this team */}
       {ctx && (

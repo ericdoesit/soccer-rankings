@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { getDataSet, isListedTeam, type DataSet } from "@/lib/data";
+import { getDataSet, getVisitingIds, isListedTeam, type DataSet } from "@/lib/data";
+import { inScopeState } from "@/lib/scope";
 import { LEAGUES } from "@/lib/directory/leagues";
 
 /**
@@ -99,9 +100,11 @@ export function getLeagueRankings(slug: string): LeagueRankings | null {
 
   const groups = new Map<string, LeagueRankRow[]>();
   let unrated = 0;
+  const visiting = getVisitingIds();
   for (const [id, r] of record) {
     const t = teamById.get(id);
-    if (!t || t.region !== "Region4") continue;
+    // the site's teams, plus out-of-state league teams that played its events (src/lib/scope.ts)
+    if (!t || !(inScopeState(t.state) || visiting.has(id))) continue;
     const score = rating.get(id);
     if (score === undefined) { unrated++; continue; }
     const key = `${t.ageGroup}|${t.gender}`;

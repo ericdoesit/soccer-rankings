@@ -32,7 +32,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
         <PageHeader
           title={t("Events")}
           tail={t("past results.")}
-          intro={<>{t("Tournaments that have finished, newest first: {n} West events with results in our data. Each one shows how the ratings, frozen before it began, called its games. Leagues that run all season are not listed here.", { n: getPastEvents().length.toLocaleString() })}</>}
+          intro={<>{t("Tournaments that have finished, newest first: {n} California events with results in our data. Each one shows how the ratings, frozen before it began, called its games. Leagues that run all season are not listed here.", { n: getPastEvents().length.toLocaleString() })}</>}
         >
           {tabs}
         </PageHeader>
@@ -55,7 +55,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
       <PageHeader
         title={t("Events")}
         tail={t("coming up.")}
-        intro={<>{t("Major tournaments, State Cups and showcases in the West over the next nine months")}{until ? ` (${t("through {d}", { d: formatDates(until, null, lang) })})` : ""}.</>}
+        intro={<>{t("Major tournaments, State Cups and showcases in California over the next nine months")}{until ? ` (${t("through {d}", { d: formatDates(until, null, lang) })})` : ""}.</>}
         more={<p>{t("Listed: tracked competitions, events whose last edition had 300+ games, and events we have predictions for.")}</p>}
       >
         {tabs}

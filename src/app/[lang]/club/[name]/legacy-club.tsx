@@ -108,7 +108,7 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
                   <th className="px-4 py-2 hidden sm:table-cell">{t("Gender")}</th>
                   <th className="px-4 py-2 text-right">{t("Rating")}</th>
                   <th className="px-4 py-2 text-center">{t("W-L-D")}</th>
-                  <th className="px-4 py-2 text-center hidden md:table-cell">{t("West Rank")}</th>
+                  <th className="px-4 py-2 text-center hidden md:table-cell">{t("California Rank")}</th>
                 </tr>
               </thead>
               <tbody>

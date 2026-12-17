@@ -7,6 +7,8 @@ import { areaBySlug, getArea, getClubRow, getLeague, sortLeagues, type Area } fr
 import { getLeagueRankings, type LeagueRankRow } from "./league-rankings";
 import type { LeagueDef } from "./directory/leagues";
 import { readPrecomputed } from "./precomputed";
+import { inScopeState } from "./scope";
+import { getVisitingIds } from "./data";
 
 /* ───────────── league page ───────────── */
 
@@ -24,11 +26,14 @@ export interface LeaguePage {
 
 export function computeLeaguePage(slug: string): LeaguePage | null {
   const league = getLeague(slug);
-  if (!league) return null;
+  // leagues and cups the site's teams play in (src/lib/scope.ts); the rest keep their data, without a page
+  if (!league || ![...league.areaCounts.keys()].some(inScopeState)) return null;
+  const visiting = getVisitingIds();
   const clubs: LeaguePageClub[] = [];
   for (const [clubSlug, teamIds] of league.clubs) {
     const club = getClubRow(clubSlug);
     if (!club) continue;
+    if (!inScopeState(club.area?.code) && !teamIds.some((id) => visiting.has(id))) continue;
     const ids = new Set(teamIds);
     clubs.push({
       slug: club.slug, name: club.name, area: club.area,
@@ -78,6 +83,6 @@ export function computeStatePage(slug: string): StatePage | null {
 
 export function getStatePage(slug: string): StatePage | null {
   const area = areaBySlug(slug);
-  if (!area) return null;
+  if (!area || !inScopeState(area.code)) return null;
   return readPrecomputed<StatePage>(`state/${area.slug}`) ?? computeStatePage(area.slug);
 }

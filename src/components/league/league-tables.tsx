@@ -27,7 +27,7 @@ export function LeagueTeamTable({ rows, caption }: { rows: LeagueRankRow[]; capt
               <th className={`${th} hidden lg:table-cell w-56`}>{tr("Division")}</th>
               <th className={`${th} w-16 text-right`}>{tr("Rating")}</th>
               <th className={`${th} hidden sm:table-cell w-28 text-center`}>{tr("League W-D-L")}</th>
-              <th className={`${th} hidden md:table-cell w-24 text-right`}>{tr("West rank")}</th>
+              <th className={`${th} hidden md:table-cell w-24 text-right`}>{tr("California rank")}</th>
             </tr>
           </thead>
           <tbody>

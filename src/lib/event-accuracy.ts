@@ -5,6 +5,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { inScopeEvent } from "./scope";
 
 export interface EventAccStats {
   /** games graded (both teams rated) */
@@ -58,6 +59,7 @@ export function getEventAccuracy(name: string): EventAccuracy | null {
 }
 
 /** every graded tournament (the home page adds them up) */
+/** graded tournaments inside the site's scope (src/lib/scope.ts) */
 export function getAllEventAccuracy(): EventAccuracy[] {
-  return Object.values(readFile()?.events ?? {});
+  return Object.values(readFile()?.events ?? {}).filter((e) => inScopeEvent(e.name));
 }

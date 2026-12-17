@@ -24,6 +24,7 @@ import { clubMatcher } from "./directory/club-match";
 import { normalizeWebsite } from "./directory/url";
 import { coachFor } from "./team-coaches";
 import { tidyEventName } from "./names";
+import { inScopeState } from "./scope";
 
 export interface Area { code: string; slug: string; name: string; short: string }
 
@@ -391,9 +392,10 @@ export const sortLeagues = (ls: LeagueRow[], areaCode?: string) => [...ls].sort(
   (TIER_ORDER[a.tier ?? ""] ?? 6) - (TIER_ORDER[b.tier ?? ""] ?? 6) ||
   (areaCode ? (b.areaCounts.get(areaCode) ?? 0) - (a.areaCounts.get(areaCode) ?? 0) : b.teamIds.size - a.teamIds.size));
 
+/** the areas the site shows (src/lib/scope.ts) */
 export function getAreas() {
   const ix = index();
-  return AREAS.map((a) => ({ area: a, ...ix.areaStats.get(a.code)! }));
+  return AREAS.filter((a) => inScopeState(a.code)).map((a) => ({ area: a, ...ix.areaStats.get(a.code)! }));
 }
 export function getArea(slug: string) {
   const a = areaBySlug(slug);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMlsPredictions, type MlsPick, type MlsTeamRow } from "@/lib/mlsnext";
 import { chip } from "@/lib/ui-classes";
+import { getRankings } from "@/lib/data";
 import { tFor, numberLocale, type Locale } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/mls-next">) {
@@ -52,7 +53,9 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
   }
   const sp = await searchParams;
   const division = DIVISIONS.some((d) => d.key === one(sp.division)) ? one(sp.division)! : "homegrown";
-  const inDiv = data.conferences.filter((c) => c.division === division);
+  // conferences with a California team (src/lib/scope.ts); each shows its whole table
+  const scopeTeams = new Set(getRankings({ limit: Number.MAX_SAFE_INTEGER }).filter((x) => !x.visiting).map((x) => x.id));
+  const inDiv = data.conferences.filter((c) => c.division === division && c.teams.some((tm) => tm.teamId !== null && scopeTeams.has(tm.teamId)));
   const ages = [...new Set(inDiv.map((c) => c.ageGroup))].sort();
   const age = ages.includes(one(sp.age) ?? "") ? one(sp.age)! : ages.includes("U15") ? "U15" : ages[0];
   const confs = inDiv.filter((c) => c.ageGroup === age)

@@ -3,6 +3,7 @@ import * as path from "path";
 import { leagueName, type RankingResult } from "./ranking/massey";
 import { PROGRAMS } from "./directory/program";
 import { readPrecomputed } from "./precomputed";
+import { inScopeEvent, inScopeState } from "./scope";
 
 export interface Team {
   id: number;
@@ -41,6 +42,9 @@ export interface Game {
   date: string;
   tournamentName: string;
   status: "completed" | "forfeited" | "cancelled";
+  /** build only (removed before the snapshot is written): the source's own game number, so a
+   *  same-day rematch with the same score isn't dropped as a copy */
+  sourceKey?: string;
 }
 
 export interface RankedTeam extends Team {
@@ -51,6 +55,8 @@ export interface RankedTeam extends Team {
   wins: number;
   losses: number;
   draws: number;
+  /** a team from outside the site's scope that played in an in-scope event: its state ("AZ"). Listed without a rank number. */
+  visiting?: string;
 }
 
 export interface TeamDetail extends RankedTeam {
@@ -121,6 +127,8 @@ function getData(): DataSet {
 
 /** Rankings list only teams with a tracked-competition game in this many days (15 months). */
 export const TRACKED_DAYS = 455;
+/** a competition running longer than this many days is a season-long league (visiting-team rule) */
+const VISITING_LEAGUE_DAYS = 60;
 
 
 /**
@@ -179,6 +187,8 @@ interface DataIndex {
   gamesByTournament: Map<string, Game[]>;
   /** every ranked team, normalized, highest score first (rank = overall rank) */
   rankedBase: RankedTeam[];
+  /** visiting teams (no rank number), highest score first */
+  visitingBase: RankedTeam[];
 }
 const indexCache = new WeakMap<DataSet, DataIndex>();
 
@@ -203,8 +213,28 @@ function getIndex(): DataIndex {
       if (list) list.push(g); else gamesByTournament.set(g.tournamentName, [g]);
     }
   }
+  // visiting teams, in the last 15 months: played an in-scope event, or 2+ games against in-scope
+  // teams in a season-long league (MLS NEXT, ECNL and other conferences play home and away, so
+  // an Arizona or Nevada conference rival comes to California)
+  const since = new Date(Date.now() - TRACKED_DAYS * 864e5).toISOString().slice(0, 10);
+  const seasonLong = new Set<string>();
+  for (const [name, list] of gamesByTournament) {
+    const dated = list.filter((g) => g.date);
+    if (dated.length && (Date.parse(dated[0].date) - Date.parse(dated[dated.length - 1].date)) / 864e5 > VISITING_LEAGUE_DAYS) seasonLong.add(name);
+  }
+  const visitingBase: RankedTeam[] = [];
+  for (const r of rankings) {
+    const t = teamById.get(r.teamId);
+    if (!t || !visitingCandidate(t, r.gamesPlayed)) continue;
+    const recent = (gamesByTeam.get(t.id) ?? []).filter((g) => g.date >= since);
+    const leagueGamesHere = recent.filter((g) => seasonLong.has(g.tournamentName) &&
+      inScopeState(teamById.get(g.team1Id === t.id ? g.team2Id : g.team1Id)?.state)).length;
+    if (!recent.some((g) => inScopeEvent(g.tournamentName)) && leagueGamesHere < 2) continue;
+    visitingBase.push({ ...t, score: r.score, rank: 0, previousRank: null, gamesPlayed: r.gamesPlayed, wins: r.wins, losses: r.losses, draws: r.draws, visiting: t.state });
+  }
+  visitingBase.sort((a, b) => b.score - a.score);
   const index: DataIndex = { teamById, rankingByTeam, gameById, gamesByTeam, gamesByTournament,
-    rankedBase: buildRankedBase(teams, rankings, teamById) };
+    rankedBase: buildRankedBase(teams, rankings, teamById), visitingBase };
   indexCache.set(data, index);
   return index;
 }
@@ -262,9 +292,23 @@ export function getClubMeta(clubName: string) {
 // real club teams. State select (ODP) teams are already left out by markRankable.
 const EXCLUDE_TEAM = /futsal|\bussf\b|\busys\b/i;
 
-/** Whether a team is listed in the West rankings (shared across rankings, club, socal, league, tournament). */
+/**
+ * Whether a team is listed and ranked (shared across rankings, club, socal, league, tournament):
+ * a team of the site's scope (src/lib/scope.ts) that clears every ranking hurdle.
+ */
 export function isListedTeam(team: Team | undefined): boolean {
-  return !!team && team.region === "Region4" && team.ageGroup !== "U19+" && team.tracked !== false && team.rankable !== false &&
+  return !!team && team.region === "Region4" && inScopeState(team.state) && team.ageGroup !== "U19+" && team.tracked !== false && team.rankable !== false &&
+    !EXCLUDE_TEAM.test(team.sourceName ?? team.name);
+}
+
+/**
+ * Could be a visiting team: from outside the scope, with a known club and state, 4+ rated games,
+ * and no ranking hurdle failed other than being outside the West. Visiting teams are the ones
+ * of these that played in an in-scope event in the last 15 months (getIndex).
+ */
+function visitingCandidate(team: Team, gamesPlayed: number): boolean {
+  return !inScopeState(team.state) && /^[A-Z]{2}$/.test(team.state) && !!team.clubVerified && team.ageGroup !== "U19+" &&
+    gamesPlayed >= RANK_RULES.minGames && (team.rankable !== false || team.notRankedReason === "outside the West") &&
     !EXCLUDE_TEAM.test(team.sourceName ?? team.name);
 }
 
@@ -313,6 +357,8 @@ export function getCoverage(): { states: Record<string, number>; regions: Record
 /** what scripts/build-precomputed.ts saves for /api/rankings (data/precomputed/rankings.json) */
 export interface RankingsPrecomputed {
   base: RankedTeam[];
+  /** visiting teams, highest score first */
+  visiting: RankedTeam[];
   /** other registered names, searched too */
   sourceNames: Record<number, string>;
   leagues: string[];
@@ -321,8 +367,8 @@ export interface RankingsPrecomputed {
   leagueTeams: Record<string, number[]>;
 }
 export function computeRankingsPrecomputed(): RankingsPrecomputed {
-  const { rankedBase, gamesByTournament } = getIndex();
-  const listed = new Set(rankedBase.map((t) => t.id));
+  const { rankedBase, visitingBase, gamesByTournament } = getIndex();
+  const listed = new Set([...rankedBase, ...visitingBase].map((t) => t.id));
   const leagueTeams: Record<string, number[]> = {};
   for (const [name, games] of gamesByTournament) {
     const ids = new Set<number>();
@@ -330,8 +376,9 @@ export function computeRankingsPrecomputed(): RankingsPrecomputed {
     if (ids.size) leagueTeams[name] = [...ids];
   }
   const sourceNames: Record<number, string> = {};
-  for (const t of rankedBase) if (t.sourceName) sourceNames[t.id] = t.sourceName;
-  return { base: rankedBase, sourceNames, leagues: getLeagues(), coverage: getCoverage(), leagueTeams };
+  for (const t of [...rankedBase, ...visitingBase]) if (t.sourceName) sourceNames[t.id] = t.sourceName;
+  // the competition filter offers only competitions listed teams played in
+  return { base: rankedBase, visiting: visitingBase, sourceNames, leagues: getLeagues().filter((l) => leagueTeams[l]), coverage: getCoverage(), leagueTeams };
 }
 
 export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
@@ -341,11 +388,13 @@ export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
   const sourceName = (id: number) => (pre ? pre.sourceNames[id] : ix!.teamById.get(id)?.sourceName);
   let rankedTeams: RankedTeam[] = pre ? pre.base : ix!.rankedBase;
 
-  if (filter.region && filter.region !== "National") {
-    rankedTeams = rankedTeams.filter((t) => {
-      if (filter.region!.startsWith("Region")) return t.region === filter.region;
-      return t.state === filter.region;
-    });
+  // a single area (Southern / Northern California): its own teams only. The whole scope: its
+  // teams plus visiting teams, merged by rating.
+  if (filter.region && filter.region !== "National" && filter.region !== "All" && filter.region !== "Region4") {
+    rankedTeams = rankedTeams.filter((t) => t.state === filter.region);
+  } else {
+    const visiting = pre ? pre.visiting ?? [] : ix!.visitingBase;
+    if (visiting.length) rankedTeams = mergeByScore(rankedTeams, visiting);
   }
   if (filter.ageGroup && filter.ageGroup !== "All") {
     rankedTeams = rankedTeams.filter((t) => t.ageGroup === filter.ageGroup);
@@ -379,11 +428,30 @@ export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
     });
   }
 
-  // Re-rank after filtering (base is already sorted by score). Copy only the
-  // returned slice so the shared base is never mutated.
+  // Re-rank after filtering (base is already sorted by score); visiting teams take no number.
+  // Copy only the returned slice so the shared base is never mutated.
   const offset = filter.offset ?? 0;
   const limit = filter.limit ?? 50;
-  return rankedTeams.slice(offset, offset + limit).map((t, i) => ({ ...t, rank: offset + i + 1 }));
+  let n = 0;
+  const ranks = rankedTeams.map((t) => (t.visiting ? 0 : ++n));
+  return rankedTeams.slice(offset, offset + limit).map((t, i) => ({ ...t, rank: ranks[offset + i] }));
+}
+
+/** visiting teams (src/lib/scope.ts): from outside the scope, played an in-scope event in the last 15 months */
+let visitingIds: { from: unknown; ids: Set<number> } | null = null;
+export function getVisitingIds(): Set<number> {
+  const pre = readPrecomputed<RankingsPrecomputed>("rankings");
+  const list = pre?.visiting ?? getIndex().visitingBase;
+  if (!visitingIds || visitingIds.from !== list) visitingIds = { from: list, ids: new Set(list.map((t) => t.id)) };
+  return visitingIds.ids;
+}
+
+/** two lists sorted by score, highest first → one */
+function mergeByScore(a: RankedTeam[], b: RankedTeam[]): RankedTeam[] {
+  const out: RankedTeam[] = [];
+  let i = 0, j = 0;
+  while (i < a.length || j < b.length) out.push(j >= b.length || (i < a.length && a[i].score >= b[j].score) ? a[i++] : b[j++]);
+  return out;
 }
 
 export function getTeamById(id: number): TeamDetail | null {
@@ -523,26 +591,26 @@ export function getTournamentGames(name: string): Game[] {
 }
 
 /**
- * Home page numbers, West only: teams listed on /rankings, completed games involving a
- * West team, and West teams that played in the last 15 months.
+ * Home page numbers for the site's scope (src/lib/scope.ts): teams listed on /rankings, completed
+ * games involving one of its teams, and its teams that played in the last 15 months.
  */
-const statsCache = new WeakMap<object, { rankedTeams: number; westGames: number; activeWestTeams: number }>();
+const statsCache = new WeakMap<object, { rankedTeams: number; scopeGames: number; activeScopeTeams: number }>();
 export function getStats() {
   const data = getData();
   let st = statsCache.get(data);
   if (!st) {
-    const west = new Set(data.teams.filter((t) => t.region === "Region4").map((t) => t.id));
+    const west = new Set(data.teams.filter((t) => inScopeState(t.state)).map((t) => t.id));
     const since = new Date(Date.now() - 455 * 864e5).toISOString().slice(0, 10);
     const active = new Set<number>();
-    let westGames = 0;
+    let scopeGames = 0;
     for (const g of data.games) {
       if (g.status !== "completed") continue;
       const a = west.has(g.team1Id), b = west.has(g.team2Id);
       if (!a && !b) continue;
-      westGames++;
+      scopeGames++;
       if (g.date && g.date >= since) { if (a) active.add(g.team1Id); if (b) active.add(g.team2Id); }
     }
-    st = { rankedTeams: getIndex().rankedBase.length, westGames, activeWestTeams: active.size };
+    st = { rankedTeams: getIndex().rankedBase.length, scopeGames, activeScopeTeams: active.size };
     statsCache.set(data, st);
   }
   let lastUpdated = "";

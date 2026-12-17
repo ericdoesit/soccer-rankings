@@ -38,6 +38,8 @@ interface RankedTeam {
   score: number;
   rank: number;
   previousRank: number | null;
+  /** visiting team's state ("AZ"): listed by rating, without a rank number */
+  visiting?: string;
   gamesPlayed: number;
   wins: number;
   losses: number;
@@ -46,65 +48,11 @@ interface RankedTeam {
   proven: { cross: Rec; range: [number, number] | null } | null;
 }
 
+/** Places the rankings filter offers: the site's scope (src/lib/scope.ts) and its areas. */
 export const REGIONS = [
-  { value: "National", label: "All regions" },
-  { value: "Region4", label: "--- West ---" },
-  { value: "Region3", label: "--- South ---" },
-  { value: "Region2", label: "--- Midwest ---" },
-  { value: "Region1", label: "--- East ---" },
-  ...[
-    { value: "AL", label: "Alabama" },
-    { value: "AK", label: "Alaska" },
-    { value: "AZ", label: "Arizona" },
-    { value: "AR", label: "Arkansas" },
-    { value: "CAN", label: "Northern California" },
-    { value: "CAS", label: "Southern California" },
-    { value: "CO", label: "Colorado" },
-    { value: "CT", label: "Connecticut" },
-    { value: "DE", label: "Delaware" },
-    { value: "FL", label: "Florida" },
-    { value: "GA", label: "Georgia" },
-    { value: "HI", label: "Hawaii" },
-    { value: "ID", label: "Idaho" },
-    { value: "IL", label: "Illinois" },
-    { value: "IN", label: "Indiana" },
-    { value: "IA", label: "Iowa" },
-    { value: "KS", label: "Kansas" },
-    { value: "KY", label: "Kentucky" },
-    { value: "LA", label: "Louisiana" },
-    { value: "ME", label: "Maine" },
-    { value: "MD", label: "Maryland" },
-    { value: "MA", label: "Massachusetts" },
-    { value: "MI", label: "Michigan" },
-    { value: "MN", label: "Minnesota" },
-    { value: "MS", label: "Mississippi" },
-    { value: "MO", label: "Missouri" },
-    { value: "MT", label: "Montana" },
-    { value: "NE", label: "Nebraska" },
-    { value: "NV", label: "Nevada" },
-    { value: "NH", label: "New Hampshire" },
-    { value: "NJ", label: "New Jersey" },
-    { value: "NM", label: "New Mexico" },
-    { value: "NY", label: "New York" },
-    { value: "NC", label: "North Carolina" },
-    { value: "ND", label: "North Dakota" },
-    { value: "OH", label: "Ohio" },
-    { value: "OK", label: "Oklahoma" },
-    { value: "OR", label: "Oregon" },
-    { value: "PA", label: "Pennsylvania" },
-    { value: "RI", label: "Rhode Island" },
-    { value: "SC", label: "South Carolina" },
-    { value: "SD", label: "South Dakota" },
-    { value: "TN", label: "Tennessee" },
-    { value: "TX", label: "Texas" },
-    { value: "UT", label: "Utah" },
-    { value: "VT", label: "Vermont" },
-    { value: "VA", label: "Virginia" },
-    { value: "WA", label: "Washington" },
-    { value: "WV", label: "West Virginia" },
-    { value: "WI", label: "Wisconsin" },
-    { value: "WY", label: "Wyoming" },
-  ],
+  { value: "National", label: "All of California" },
+  { value: "CAS", label: "Southern California" },
+  { value: "CAN", label: "Northern California" },
 ];
 
 export interface RankingsFilters {
@@ -200,9 +148,7 @@ export function RankingsExplorer({
       .catch(() => {});
   }, []);
   const places = REGIONS.map((r) => ({ ...r, label: t(r.label) })).filter((r) => r.value === "National" || r.value === region ||
-    (coverage
-      ? (r.value.startsWith("Region") ? (coverage.regions[r.value] ?? 0) > 0 : (coverage.states[r.value] ?? 0) > 0)
-      : r.value === "Region4"));
+    !coverage || (coverage.states[r.value] ?? 0) > 0);
   // Labels for the closed menus: without items the trigger shows the raw value ("All")
   const ageItems = [{ value: "All", label: t("All ages") }, ...["U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19"].map((a) => ({ value: a, label: a })), { value: "U20", label: "U20 (USL Academy)" }];
   const genderItems = [{ value: "Both", label: t("Boys & girls") }, { value: "Boys", label: t("Boys") }, { value: "Girls", label: t("Girls") }];
@@ -388,7 +334,11 @@ export function RankingsExplorer({
                       key={team.id}
                       className="border-b border-border/50 hover:bg-muted/50 transition-colors"
                     >
-                      <td className="rank-num px-4 py-2.5">{team.rank}</td>
+                      <td className="rank-num px-4 py-2.5">
+                        {team.visiting
+                          ? <span className="league-tag" title={t("Visiting team from {s}: played in California events. Shown at its rating, without a California rank.", { s: team.visiting })}>{team.visiting}</span>
+                          : team.rank}
+                      </td>
                       <td className="px-4 py-2.5">
                         {/* phones: the name stays on one line; the league tag drops to the line below */}
                         <div className="flex min-w-0 items-center">

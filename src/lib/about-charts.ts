@@ -8,6 +8,7 @@
  * Computed from the snapshot once per snapshot object (like getStats in data.ts).
  */
 import { getDataSet } from "@/lib/data";
+import { inScopeState } from "@/lib/scope";
 import fs from "fs";
 import path from "path";
 import { trackedByName } from "@/lib/directory/tracked";
@@ -86,7 +87,7 @@ export function gameType(name: string): (typeof GAME_TYPES)[number] {
 
 export interface AboutCharts {
   gamesByType: Array<{ type: string; games: number }>;
-  westGames: number;
+  scopeGames: number;
   competitions: number;
   /** "U15|Boys" → league → ratings (1 decimal) */
   socal: Record<string, Record<string, number[]>>;
@@ -139,14 +140,15 @@ export function getAboutCharts(): AboutCharts {
   if (hit) return hit;
 
   const teamById = new Map(data.teams.map((t) => [t.id, t]));
-  const west = (id: number) => teamById.get(id)?.region === "Region4";
+  // games with a team from the site's scope (California); the ratings themselves use every game
+  const west = (id: number) => inScopeState(teamById.get(id)?.state);
 
   const byType = new Map<string, number>();
   const comps = new Set<string>();
-  let westGames = 0;
+  let scopeGames = 0;
   for (const g of data.games) {
     if (g.status !== "completed" || !(west(g.team1Id) || west(g.team2Id))) continue;
-    westGames++;
+    scopeGames++;
     if (g.tournamentName) comps.add(g.tournamentName);
     const type = gameType(g.tournamentName);
     byType.set(type, (byType.get(type) ?? 0) + 1);
@@ -176,7 +178,7 @@ export function getAboutCharts(): AboutCharts {
 
   const out: AboutCharts = {
     gamesByType: GAME_TYPES.map((type) => ({ type, games: byType.get(type) ?? 0 })),
-    westGames,
+    scopeGames,
     competitions: comps.size,
     socal,
     socalTeams,

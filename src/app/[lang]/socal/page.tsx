@@ -49,7 +49,7 @@ export default async function SoCalPage({ params, searchParams }: PageProps<"/[l
         more={<>
           <p>
             {t("A team is listed with at least four games in the last 15 months and one this season (from January 1 for U15+). The")}{" "}
-            <Link href="/rankings" className="font-medium text-foreground underline underline-offset-4">{t("West rankings")}</Link>{" "}
+            <Link href="/rankings" className="font-medium text-foreground underline underline-offset-4">{t("California rankings")}</Link>{" "}
             {t("list only teams in tracked competitions; here they all count, because their ratings hold up. Tested on 47,000 Southern California games, ratings called state-league games as well as elite-league ones, and placed the leagues correctly against each other.")}
           </p>
           <p>
@@ -92,7 +92,7 @@ export default async function SoCalPage({ params, searchParams }: PageProps<"/[l
       </p>
       <ClubMap clubs={mapClubs} token={process.env.NEXT_PUBLIC_MAPBOX_TOKEN} />
       <p className="mt-4 text-sm">
-        <Link href="/states" className="text-primary hover:underline">{t("Every Western state: its leagues, clubs and teams →")}</Link>
+        <Link href="/states" className="text-primary hover:underline">{t("Southern and Northern California: leagues, clubs and teams →")}</Link>
       </p>
     </div>
   );
