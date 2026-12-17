@@ -1,0 +1,791 @@
+import * as fs from "fs";
+import * as path from "path";
+import { leagueName, type RankingResult } from "./ranking/massey";
+import { PROGRAMS } from "./directory/program";
+import { readPrecomputed } from "./precomputed";
+
+export interface Team {
+  id: number;
+  name: string;
+  club: string;
+  state: string;
+  region: string;
+  ageGroup: string;
+  gender: "Boys" | "Girls";
+  /** the name as the source wrote it ("COSC Jaguars 2015"); `name` is the display name */
+  sourceName?: string;
+  /** the team's id in its league registration, when known */
+  extTeamId?: number;
+  /** ids of earlier seasons' registrations joined into this team */
+  otherExtTeamIds?: number[];
+  /** true when the club comes from a club directory, a league club list or a club-name match */
+  clubVerified?: boolean;
+  /** played a tracked competition (src/lib/directory/tracked.ts) in the last 15 months: listed in rankings */
+  tracked?: boolean;
+  /** the tracked competitions that qualified it ("N1", "State Cup", …) */
+  trackedVia?: string[];
+  /** passes every ranking hurdle (see RANK_RULES): listed in rankings */
+  rankable?: boolean;
+  /** first hurdle it failed, for "unranked" explanations */
+  notRankedReason?: string;
+  /** elite league it plays in ("ECNL", "MLS NEXT AD", …; directory/program.ts) */
+  program?: string;
+}
+
+export interface Game {
+  id: number;
+  team1Id: number;
+  team2Id: number;
+  team1Score: number;
+  team2Score: number;
+  date: string;
+  tournamentName: string;
+  status: "completed" | "forfeited" | "cancelled";
+}
+
+export interface RankedTeam extends Team {
+  score: number;
+  rank: number;
+  previousRank: number | null;
+  gamesPlayed: number;
+  wins: number;
+  losses: number;
+  draws: number;
+}
+
+export interface TeamDetail extends RankedTeam {
+  games: GameWithOpponent[];
+}
+
+export interface GameWithOpponent {
+  id: number;
+  opponentId: number;
+  opponentName: string;
+  opponentClub: string;
+  teamScore: number;
+  opponentScore: number;
+  date: string;
+  tournamentName: string;
+  result: "W" | "L" | "D";
+}
+
+export interface MatchDetail {
+  id: number;
+  team1: Team;
+  team2: Team;
+  team1Score: number;
+  team2Score: number;
+  date: string;
+  tournamentName: string;
+  team1Ranking: RankingResult | null;
+  team2Ranking: RankingResult | null;
+  team1Form: GameWithOpponent[];
+  team2Form: GameWithOpponent[];
+  h2hGames: Game[];
+}
+
+
+export interface DataSet {
+  teams: Team[];
+  games: Game[];
+  rankings: RankingResult[];
+}
+
+let _cache: DataSet | null = null;
+
+// Teams, games and ratings, built ahead and shipped with the data release.
+export const SNAPSHOT_FILE = path.join(process.cwd(), "data", "snapshot.json");
+
+export function getDataSet(): DataSet { return getData(); }
+
+/** mtime of the snapshot _cache was read from, and when it was last checked */
+let _cacheMtime = 0;
+let _checkedAt = 0;
+
+function getData(): DataSet {
+  // After `npm run build:data` the running server picks up the new snapshot (checked at
+  // most every 10 s). Derived caches are keyed by this object, so they refresh with it.
+  if (_cache && _cacheMtime && Date.now() - _checkedAt > 10_000) {
+    _checkedAt = Date.now();
+    try { if (fs.statSync(SNAPSHOT_FILE).mtimeMs !== _cacheMtime) _cache = null; } catch { /* keep serving */ }
+  }
+  if (_cache) return _cache;
+
+  if (!fs.existsSync(SNAPSHOT_FILE)) throw new Error("[data] data/snapshot.json not found: run `npm run build` (it downloads the data first)");
+  const mtime = fs.statSync(SNAPSHOT_FILE).mtimeMs;
+  _cache = JSON.parse(fs.readFileSync(SNAPSHOT_FILE, "utf-8")) as DataSet;
+  _cacheMtime = mtime;
+  _checkedAt = Date.now();
+  return _cache;
+}
+
+/** Rankings list only teams with a tracked-competition game in this many days (15 months). */
+export const TRACKED_DAYS = 455;
+
+
+/**
+ * Hurdles a team must clear to be listed (user decision 2026-11-11): one team can
+ * look excellent against weak, isolated competition. Teams that miss a hurdle keep
+ * their rating and stay in the directory as unranked.
+ */
+export const RANK_RULES = {
+  /** thin participation / isolated from mainland West competition: rated, in the directory, not ranked */
+  excludedStates: new Set(["HI", "WY", "AK"]),
+  /** rated games in the last 15 months. Backtest (scripts/backtest-provisional.ts, 2026-11-25, 167K
+   *  team-games over three seasons, rated before a cutoff, predicting the six weeks after): from 4 games
+   *  a rating predicts a team's next games as well as one built from 20; below 4 it has to be pulled
+   *  toward the team's opponents (see FEW_GAMES_WEIGHT). Was 10. */
+  minGames: 4,
+  /** of those, games in tracked competitions (elite leagues, N1, State Cups, …) */
+  minTrackedGames: 4,
+  /** games against opponents who themselves play tracked competitions (was 5; 4 = minGames) */
+  minQualityOpponentGames: 4,
+  /** average opponent rating must be above this percentile of its age group + gender */
+  minSchedulePercentile: 0.2,
+  /** games this season (from Aug 1). A team that hasn't played may have folded, merged or
+   *  moved leagues, so its old rating is no longer a current team's. Applies once the
+   *  season is two months old (Oct 1), so nobody drops out in the first weeks. */
+  minSeasonGames: 1,
+  seasonGraceMonths: 2,
+  /** U15 and older: high school soccer is in the fall in many West states (NM, MT, NV, OR, …),
+   *  when club teams pause, so the check waits until Jan 1 */
+  highSchoolGraceMonths: 5,
+};
+
+/** Aug 1 that starts the current season, and whether the grace period after it is over. */
+export function currentSeason(now = new Date()) {
+  const y = now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  const start = `${y}-08-01`;
+  const after = (months: number) => now >= new Date(Date.UTC(y, 7 + months, 1));
+  return {
+    start, label: `${y}-${String(y + 1).slice(2)}`,
+    /** whether the check applies yet for a team of this age group */
+    enforced: (ageGroup: string) => after(/^U(1[5-9]|20)$/.test(ageGroup) ? RANK_RULES.highSchoolGraceMonths : RANK_RULES.seasonGraceMonths),
+  };
+}
+
+
+// ─── Lookup indexes ───────────────────────────────────────────────────────────
+// Built once per loaded dataset and reused by every request. Previously each
+// request scanned all teams/games (tournament pages did teams.find per game row),
+// which made pages take seconds under load.
+interface DataIndex {
+  teamById: Map<number, Team>;
+  rankingByTeam: Map<number, DataSet["rankings"][number]>;
+  gameById: Map<number, Game>;
+  /** completed games per team, newest first */
+  gamesByTeam: Map<number, Game[]>;
+  /** completed games per tournament, newest first */
+  gamesByTournament: Map<string, Game[]>;
+  /** every ranked team, normalized, highest score first (rank = overall rank) */
+  rankedBase: RankedTeam[];
+}
+const indexCache = new WeakMap<DataSet, DataIndex>();
+
+function getIndex(): DataIndex {
+  const data = getData();
+  const cached = indexCache.get(data);
+  if (cached) return cached;
+  const { teams, games, rankings } = data;
+  const teamById = new Map(teams.map((t) => [t.id, t]));
+  const rankingByTeam = new Map(rankings.map((r) => [r.teamId, r]));
+  const gameById = new Map(games.map((g) => [g.id, g]));
+  const gamesByTeam = new Map<number, Game[]>();
+  const gamesByTournament = new Map<string, Game[]>();
+  const completed = games.filter((g) => g.status === "completed").sort((a, b) => b.date.localeCompare(a.date));
+  for (const g of completed) {
+    for (const id of [g.team1Id, g.team2Id]) {
+      const list = gamesByTeam.get(id);
+      if (list) list.push(g); else gamesByTeam.set(id, [g]);
+    }
+    if (g.tournamentName) {
+      const list = gamesByTournament.get(g.tournamentName);
+      if (list) list.push(g); else gamesByTournament.set(g.tournamentName, [g]);
+    }
+  }
+  const index: DataIndex = { teamById, rankingByTeam, gameById, gamesByTeam, gamesByTournament,
+    rankedBase: buildRankedBase(teams, rankings, teamById) };
+  indexCache.set(data, index);
+  return index;
+}
+
+export interface RankingsFilter {
+  region?: string;
+  ageGroup?: string;
+  gender?: string;
+  league?: string;
+  /** elite league program ("ECNL", "MLS NEXT AD", …) */
+  program?: string;
+  search?: string;
+  /** only these teams (the "Proven only" filter); ranks are renumbered among them */
+  onlyIds?: Set<number>;
+  limit?: number;
+  offset?: number;
+}
+
+export function getLeagues(): string[] {
+  const pre = readPrecomputed<RankingsPrecomputed>("rankings");
+  if (pre) return pre.leagues;
+  const { games } = getData();
+  const leagues = new Set<string>();
+  for (const g of games) {
+    if (g.tournamentName) leagues.add(g.tournamentName);
+  }
+  return Array.from(leagues).sort();
+}
+
+// Club metadata (websites, full names)
+const CLUB_META: Record<string, { fullName: string; website: string; city: string }> = {
+  "Downtown Los Angeles SC": {
+    fullName: "Downtown Los Angeles Soccer Club",
+    website: "https://downtownlasoccerclub.com",
+    city: "Los Angeles, CA",
+  },
+  "Las Vegas Heat Surf FC": {
+    fullName: "Las Vegas Heat Surf Soccer Club",
+    website: "https://lasvegasheatsurf.com",
+    city: "Las Vegas, NV",
+  },
+  "Total Futbol Academy": {
+    fullName: "Total Futbol Academy",
+    website: "https://www.totalfutbolacademy.com",
+    city: "Los Angeles, CA",
+  },
+};
+
+export function getClubMeta(clubName: string) {
+  return CLUB_META[clubName] || null;
+}
+
+// Filter out futsal and national-body entries. Club names often contain "Youth Soccer" or
+// "Association" (Roseville Youth Soccer Club, Valley United Soccer Club Association): those are
+// real club teams. State select (ODP) teams are already left out by markRankable.
+const EXCLUDE_TEAM = /futsal|\bussf\b|\busys\b/i;
+
+/** Whether a team is listed in the West rankings (shared across rankings, club, socal, league, tournament). */
+export function isListedTeam(team: Team | undefined): boolean {
+  return !!team && team.region === "Region4" && team.ageGroup !== "U19+" && team.tracked !== false && team.rankable !== false &&
+    !EXCLUDE_TEAM.test(team.sourceName ?? team.name);
+}
+
+function buildRankedBase(
+  teams: Team[],
+  rankings: DataSet["rankings"],
+  teamMap: Map<number, Team>
+): RankedTeam[] {
+  void teams;
+  return rankings
+    .filter((r) => isListedTeam(teamMap.get(r.teamId)))
+    .map((r) => {
+      const team = teamMap.get(r.teamId)!;
+      return {
+        ...team,
+        score: r.score,
+        rank: r.rank,
+        previousRank: null, // no rank history stored yet
+        gamesPlayed: r.gamesPlayed,
+        wins: r.wins,
+        losses: r.losses,
+        draws: r.draws,
+      };
+    })
+    .sort((a, b) => b.score - a.score);
+}
+
+/** Listed teams per state and region: the rankings page only offers places we rank. */
+const coverageCache = new WeakMap<RankedTeam[], { states: Record<string, number>; regions: Record<string, number> }>();
+export function getCoverage(): { states: Record<string, number>; regions: Record<string, number> } {
+  const pre = readPrecomputed<RankingsPrecomputed>("rankings");
+  if (pre) return pre.coverage;
+  const { rankedBase } = getIndex();
+  const hit = coverageCache.get(rankedBase);
+  if (hit) return hit;
+  const states: Record<string, number> = {}, regions: Record<string, number> = {};
+  for (const t of rankedBase) {
+    if (t.state) states[t.state] = (states[t.state] ?? 0) + 1;
+    if (t.region) regions[t.region] = (regions[t.region] ?? 0) + 1;
+  }
+  const out = { states, regions };
+  coverageCache.set(rankedBase, out);
+  return out;
+}
+
+/** what scripts/build-precomputed.ts saves for /api/rankings (data/precomputed/rankings.json) */
+export interface RankingsPrecomputed {
+  base: RankedTeam[];
+  /** other registered names, searched too */
+  sourceNames: Record<number, string>;
+  leagues: string[];
+  coverage: { states: Record<string, number>; regions: Record<string, number> };
+  /** competition → listed teams that played in it */
+  leagueTeams: Record<string, number[]>;
+}
+export function computeRankingsPrecomputed(): RankingsPrecomputed {
+  const { rankedBase, gamesByTournament } = getIndex();
+  const listed = new Set(rankedBase.map((t) => t.id));
+  const leagueTeams: Record<string, number[]> = {};
+  for (const [name, games] of gamesByTournament) {
+    const ids = new Set<number>();
+    for (const g of games) for (const id of [g.team1Id, g.team2Id]) if (listed.has(id)) ids.add(id);
+    if (ids.size) leagueTeams[name] = [...ids];
+  }
+  const sourceNames: Record<number, string> = {};
+  for (const t of rankedBase) if (t.sourceName) sourceNames[t.id] = t.sourceName;
+  return { base: rankedBase, sourceNames, leagues: getLeagues(), coverage: getCoverage(), leagueTeams };
+}
+
+export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
+  // precomputed with the data build: a cold server answers without loading the snapshot
+  const pre = readPrecomputed<RankingsPrecomputed>("rankings");
+  const ix = pre ? null : getIndex();
+  const sourceName = (id: number) => (pre ? pre.sourceNames[id] : ix!.teamById.get(id)?.sourceName);
+  let rankedTeams: RankedTeam[] = pre ? pre.base : ix!.rankedBase;
+
+  if (filter.region && filter.region !== "National") {
+    rankedTeams = rankedTeams.filter((t) => {
+      if (filter.region!.startsWith("Region")) return t.region === filter.region;
+      return t.state === filter.region;
+    });
+  }
+  if (filter.ageGroup && filter.ageGroup !== "All") {
+    rankedTeams = rankedTeams.filter((t) => t.ageGroup === filter.ageGroup);
+  }
+  if (filter.gender && filter.gender !== "Both") {
+    rankedTeams = rankedTeams.filter((t) => t.gender === filter.gender);
+  }
+  if (filter.league && filter.league !== "All") {
+    const teamIdsInLeague = new Set<number>(pre ? pre.leagueTeams[filter.league] ?? [] : []);
+    if (!pre) for (const g of ix!.gamesByTournament.get(filter.league) ?? []) {
+      teamIdsInLeague.add(g.team1Id);
+      teamIdsInLeague.add(g.team2Id);
+    }
+    rankedTeams = rankedTeams.filter((t) => teamIdsInLeague.has(t.id));
+  }
+  if (filter.program && filter.program !== "All") {
+    rankedTeams = rankedTeams.filter((t) => t.program === filter.program);
+  }
+  if (filter.onlyIds) {
+    const ids = filter.onlyIds;
+    rankedTeams = rankedTeams.filter((t) => ids.has(t.id));
+  }
+  if (filter.search) {
+    const q = filter.search.toLowerCase();
+    rankedTeams = rankedTeams.filter((t) => {
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.club.toLowerCase().includes(q) ||
+        (sourceName(t.id)?.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }
+
+  // Re-rank after filtering (base is already sorted by score). Copy only the
+  // returned slice so the shared base is never mutated.
+  const offset = filter.offset ?? 0;
+  const limit = filter.limit ?? 50;
+  return rankedTeams.slice(offset, offset + limit).map((t, i) => ({ ...t, rank: offset + i + 1 }));
+}
+
+export function getTeamById(id: number): TeamDetail | null {
+  const { teamById: teamMap, rankingByTeam, gamesByTeam } = getIndex();
+  const team = teamMap.get(id);
+  if (!team) return null;
+
+  const ranking = rankingByTeam.get(id);
+
+  const teamGames = (gamesByTeam.get(id) ?? [])
+    .map((g): GameWithOpponent => {
+      const isTeam1 = g.team1Id === id;
+      const opponentId = isTeam1 ? g.team2Id : g.team1Id;
+      const opponent = teamMap.get(opponentId)!;
+      const teamScore = isTeam1 ? g.team1Score : g.team2Score;
+      const opponentScore = isTeam1 ? g.team2Score : g.team1Score;
+      return {
+        id: g.id,
+        opponentId,
+        opponentName: opponent.name,
+        opponentClub: opponent.club,
+        teamScore,
+        opponentScore,
+        date: g.date,
+        tournamentName: g.tournamentName,
+        result: teamScore > opponentScore ? "W" : teamScore < opponentScore ? "L" : "D",
+      };
+    });
+
+  return {
+    ...team,
+    score: ranking?.score ?? 0,
+    rank: ranking?.rank ?? 0,
+    previousRank: null, // no rank history stored yet
+    gamesPlayed: ranking?.gamesPlayed ?? 0,
+    wins: ranking?.wins ?? 0,
+    losses: ranking?.losses ?? 0,
+    draws: ranking?.draws ?? 0,
+    games: teamGames,
+  };
+}
+
+export function getMatchById(id: number): MatchDetail | null {
+  const { teamById: teamMap, rankingByTeam: rankingMap, gameById, gamesByTeam } = getIndex();
+  const game = gameById.get(id);
+  if (!game) return null;
+
+  const team1 = teamMap.get(game.team1Id)!;
+  const team2 = teamMap.get(game.team2Id)!;
+
+  const getForm = (teamId: number): GameWithOpponent[] =>
+    (gamesByTeam.get(teamId) ?? [])
+      .slice(0, 5)
+      .map((g) => {
+        const isTeam1 = g.team1Id === teamId;
+        const opponentId = isTeam1 ? g.team2Id : g.team1Id;
+        const opponent = teamMap.get(opponentId)!;
+        const ts = isTeam1 ? g.team1Score : g.team2Score;
+        const os = isTeam1 ? g.team2Score : g.team1Score;
+        return {
+          id: g.id,
+          opponentId,
+          opponentName: opponent.name,
+          opponentClub: opponent.club,
+          teamScore: ts,
+          opponentScore: os,
+          date: g.date,
+          tournamentName: g.tournamentName,
+          result: (ts > os ? "W" : ts < os ? "L" : "D") as "W" | "L" | "D",
+        };
+      });
+
+  const h2hGames = (gamesByTeam.get(game.team1Id) ?? []).filter(
+    (g) => g.team1Id === game.team2Id || g.team2Id === game.team2Id
+  );
+
+  return {
+    id: game.id,
+    team1,
+    team2,
+    team1Score: game.team1Score,
+    team2Score: game.team2Score,
+    date: game.date,
+    tournamentName: game.tournamentName,
+    team1Ranking: rankingMap.get(game.team1Id) ?? null,
+    team2Ranking: rankingMap.get(game.team2Id) ?? null,
+    team1Form: getForm(game.team1Id),
+    team2Form: getForm(game.team2Id),
+    h2hGames,
+  };
+}
+
+export function getRecentGames(limit = 10): Game[] {
+  const { games } = getData();
+  return games
+    .filter((g) => g.status === "completed")
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, limit);
+}
+
+export function getTeamName(id: number): string {
+  return getIndex().teamById.get(id)?.name ?? "Unknown";
+}
+
+export function getRecentTournaments(limit = 6): Array<{
+  name: string;
+  gameCount: number;
+  teamCount: number;
+  latestDate: string;
+}> {
+  const { games } = getData();
+  const tournaments = new Map<string, { games: number; teams: Set<number>; latestDate: string }>();
+
+  for (const g of games) {
+    if (!g.tournamentName || g.status !== "completed") continue;
+    const t = tournaments.get(g.tournamentName) || { games: 0, teams: new Set(), latestDate: "" };
+    t.games++;
+    t.teams.add(g.team1Id);
+    t.teams.add(g.team2Id);
+    if (g.date > t.latestDate) t.latestDate = g.date;
+    tournaments.set(g.tournamentName, t);
+  }
+
+  return Array.from(tournaments.entries())
+    .map(([name, data]) => ({
+      name,
+      gameCount: data.games,
+      teamCount: data.teams.size,
+      latestDate: data.latestDate,
+    }))
+    .sort((a, b) => b.latestDate.localeCompare(a.latestDate))
+    .slice(0, limit);
+}
+
+export function getTournamentGames(name: string): Game[] {
+  return getIndex().gamesByTournament.get(name) ?? [];
+}
+
+/**
+ * Home page numbers, West only: teams listed on /rankings, completed games involving a
+ * West team, and West teams that played in the last 15 months.
+ */
+const statsCache = new WeakMap<object, { rankedTeams: number; westGames: number; activeWestTeams: number }>();
+export function getStats() {
+  const data = getData();
+  let st = statsCache.get(data);
+  if (!st) {
+    const west = new Set(data.teams.filter((t) => t.region === "Region4").map((t) => t.id));
+    const since = new Date(Date.now() - 455 * 864e5).toISOString().slice(0, 10);
+    const active = new Set<number>();
+    let westGames = 0;
+    for (const g of data.games) {
+      if (g.status !== "completed") continue;
+      const a = west.has(g.team1Id), b = west.has(g.team2Id);
+      if (!a && !b) continue;
+      westGames++;
+      if (g.date && g.date >= since) { if (a) active.add(g.team1Id); if (b) active.add(g.team2Id); }
+    }
+    st = { rankedTeams: getIndex().rankedBase.length, westGames, activeWestTeams: active.size };
+    statsCache.set(data, st);
+  }
+  let lastUpdated = "";
+  try {
+    const stamp = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "precomputed", "_stamp.json"), "utf8")) as { builtAt?: string };
+    if (stamp.builtAt) lastUpdated = stamp.builtAt.slice(0, 10);
+  } catch { /* fall back to snapshot mtime */ }
+  if (!lastUpdated) {
+    try { lastUpdated = fs.statSync(SNAPSHOT_FILE).mtime.toISOString().slice(0, 10); } catch { lastUpdated = new Date().toISOString().split("T")[0]; }
+  }
+  return { ...st, lastUpdated };
+}
+
+/**
+ * Proven rankings (replaced the composite Power Rankings, 2026-11-19). A rating is only as firm as the
+ * games that tie a team to other leagues (games inside a league only order its teams), so a team is
+ * "proven" once it has PROVEN_MIN_CROSS games in the last 15 months against teams whose own league is
+ * different. Proven teams are ranked by rating, per age group and gender, with:
+ *   - the rating's likely range (data/league-ranges.json: 10th–90th percentile over bootstrap re-runs),
+ *   - its record against other leagues and against the age group's top 25.
+ */
+export const PROVEN_MIN_CROSS = 8;
+/** league play only (no cups, showcases, playoffs), one name per league across its seasons and conferences */
+const LEAGUE_FAMILIES: Array<[RegExp, string]> = [
+  [/\bmls next\b.*\b(homegrown|flex)\b/i, "MLS NEXT HD"], [/\bmls next\b.*\bacademy\b/i, "MLS NEXT AD"], [/\bmls next\b/i, "MLS NEXT"],
+  [/\becnl[- ]?rl\b|\becnl regional\b/i, "ECNL RL"], [/\bpre[- ]?ecnl\b/i, "Pre-ECNL"], [/\becnl\b/i, "ECNL"],
+  [/elite academy league ea2\b|\bea2\b/i, "EA2"], [/elite academy league\b/i, "EA"], [/^n1\b|\bn1 i\b/i, "N1"],
+  [/girls academy aspire|\baspire league\b/i, "GA Aspire"], [/girls academy/i, "GA"], [/^usl academy/i, "USL Academy"],
+  [/development player league/i, "DPL"],
+];
+const NOT_LEAGUE = /\b(cup|showcase|classic|invitational|tournament|festival|playoffs?|finals?|challenge|championships?|shootout|friendl(y|ies))\b/i;
+export function leagueFamily(name: string): string | null {
+  if (!name || NOT_LEAGUE.test(name)) return null;
+  const fam = LEAGUE_FAMILIES.find(([re]) => re.test(name))?.[1];
+  if (fam) return fam;
+  if (!/\b(league|npl|conference|division)\b/i.test(name)) return null;
+  // other leagues: one name across seasons ("SOCAL Fall League 2026 - 2027" = "SOCAL Spring League 2026")
+  return leagueName(name).replace(/\b(fall|spring|winter|summer)\b/gi, "").replace(/[\s-]+$/, "").replace(/\s+/g, " ").trim() || null;
+}
+export interface ProvenTeam extends RankedTeam {
+  provenRank: number;
+  range: [number, number] | null;
+  league: string | null;
+  cross: { w: number; d: number; l: number };
+  top25: { w: number; d: number; l: number };
+}
+const provenCache = new WeakMap<object, Map<string, { teams: ProvenTeam[]; untested: RankedTeam[] }>>();
+export function getProvenRankings(ageGroup: string, gender: string, ranges?: Record<string, [number, number]>): { teams: ProvenTeam[]; untested: RankedTeam[] } {
+  const index = getIndex();
+  const byKey = provenCache.get(index) ?? provenCache.set(index, new Map()).get(index)!;
+  const cacheKey = `${ageGroup}|${gender}|${ranges ? Object.keys(ranges).length : 0}`;
+  const hit = byKey.get(cacheKey);
+  if (hit) return hit;
+  const { rankedBase, gamesByTeam } = index;
+  const since = new Date(Date.now() - TRACKED_DAYS * 864e5).toISOString().slice(0, 10);
+  const pool = rankedBase.filter((t) => t.ageGroup === ageGroup && t.gender === gender).sort((a, b) => b.score - a.score);
+  const top25 = new Set(pool.slice(0, 25).map((t) => t.id));
+  // each team's own league: the league it played most in the window
+  const ownCache = new Map<number, string | null>();
+  const own = (id: number) => {
+    if (ownCache.has(id)) return ownCache.get(id)!;
+    const n = new Map<string, number>();
+    for (const g of gamesByTeam.get(id) ?? []) {
+      if (g.date < since) continue;
+      const l = leagueFamily(g.tournamentName ?? "");
+      if (l) n.set(l, (n.get(l) ?? 0) + 1);
+    }
+    const best = [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    ownCache.set(id, best);
+    return best;
+  };
+  const teams: ProvenTeam[] = [], untested: RankedTeam[] = [];
+  for (const t of pool) {
+    const mine = own(t.id);
+    const cross = { w: 0, d: 0, l: 0 }, vsTop = { w: 0, d: 0, l: 0 };
+    for (const g of gamesByTeam.get(t.id) ?? []) {
+      if (g.date < since || g.status !== "completed") continue;
+      const me1 = g.team1Id === t.id, opp = me1 ? g.team2Id : g.team1Id;
+      const [a, b] = me1 ? [g.team1Score, g.team2Score] : [g.team2Score, g.team1Score];
+      const k = a > b ? "w" : a < b ? "l" : "d";
+      const theirs = own(opp);
+      if (mine && theirs && theirs !== mine) cross[k]++;
+      if (top25.has(opp) && opp !== t.id) vsTop[k]++;
+    }
+    if (cross.w + cross.d + cross.l < PROVEN_MIN_CROSS) { untested.push(t); continue; }
+    teams.push({ ...t, provenRank: teams.length + 1, range: ranges?.[t.id] ?? null, league: mine, cross, top25: vsTop });
+  }
+  const out = { teams, untested };
+  byKey.set(cacheKey, out);
+  return out;
+}
+
+export interface ClubDetail {
+  name: string;
+  state: string;
+  region: string;
+  teams: RankedTeam[];
+  avgScore: number;
+  bestTeam: RankedTeam | null;
+  totalWins: number;
+  totalLosses: number;
+  totalDraws: number;
+  totalGames: number;
+  ageGroups: string[];
+  clubRank: number;
+}
+
+export function getClubByName(clubName: string): ClubDetail | null {
+  // All ranked teams (this used to stop at the top 10,000, so clubs whose teams
+  // ranked lower returned 404).
+  const allRanked = getIndex().rankedBase;
+
+  const clubTeams = allRanked.filter(
+    (t) => t.club.toLowerCase() === clubName.toLowerCase()
+  );
+
+  if (clubTeams.length === 0) return null;
+
+  const scores = clubTeams.map((t) => t.score);
+  const avgScore =
+    scores.length > 0
+      ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100) / 100
+      : 0;
+
+  const bestTeam = clubTeams.reduce(
+    (best, t) => (t.score > (best?.score ?? -Infinity) ? t : best),
+    null as RankedTeam | null
+  );
+
+  const ageGroups = [...new Set(clubTeams.map((t) => t.ageGroup))].sort();
+
+  const totalWins = clubTeams.reduce((s, t) => s + t.wins, 0);
+  const totalLosses = clubTeams.reduce((s, t) => s + t.losses, 0);
+  const totalDraws = clubTeams.reduce((s, t) => s + t.draws, 0);
+  const totalGames = clubTeams.reduce((s, t) => s + t.gamesPlayed, 0);
+
+  // Club rank: rank among all clubs by average score
+  const allClubs = new Map<string, number[]>();
+  for (const t of allRanked) {
+    const existing = allClubs.get(t.club) ?? [];
+    existing.push(t.score);
+    allClubs.set(t.club, existing);
+  }
+  const clubAvgs = Array.from(allClubs.entries())
+    .map(([name, scores]) => ({
+      name,
+      avg: scores.reduce((a, b) => a + b, 0) / scores.length,
+    }))
+    .sort((a, b) => b.avg - a.avg);
+  const clubRank = clubAvgs.findIndex(
+    (c) => c.name.toLowerCase() === clubName.toLowerCase()
+  ) + 1;
+
+  return {
+    name: clubTeams[0].club,
+    state: clubTeams[0].state,
+    region: clubTeams[0].region,
+    teams: clubTeams.sort((a, b) => b.score - a.score),
+    avgScore,
+    bestTeam,
+    totalWins,
+    totalLosses,
+    totalDraws,
+    totalGames,
+    ageGroups,
+    clubRank,
+  };
+}
+
+export function getAllClubs(): Array<{
+  name: string;
+  state: string;
+  teamCount: number;
+  avgScore: number;
+  rank: number;
+}> {
+  const allRanked = getIndex().rankedBase;
+
+  const clubs = new Map<
+    string,
+    { name: string; state: string; scores: number[] }
+  >();
+  for (const t of allRanked) {
+    const existing = clubs.get(t.club);
+    if (existing) {
+      existing.scores.push(t.score);
+    } else {
+      clubs.set(t.club, { name: t.club, state: t.state, scores: [t.score] });
+    }
+  }
+
+  return Array.from(clubs.values())
+    .map((c) => ({
+      name: c.name,
+      state: c.state,
+      teamCount: c.scores.length,
+      avgScore:
+        Math.round(
+          (c.scores.reduce((a, b) => a + b, 0) / c.scores.length) * 100
+        ) / 100,
+      rank: 0,
+    }))
+    .sort((a, b) => b.avgScore - a.avgScore)
+    .map((c, i) => ({ ...c, rank: i + 1 }));
+}
+
+/**
+ * How the leagues compare in one age group and gender: each program's listed teams,
+ * their average and top rating, and how many games connect it to other programs in the
+ * last 15 months. The gaps between leagues come only from those games, so a program
+ * with few of them (under 50) is flagged as less certain.
+ */
+export interface LeagueStrengthRow {
+  program: string; teams: number; avgScore: number; topScore: number;
+  crossGames: number; links: Array<{ program: string; games: number }>; lessCertain: boolean;
+}
+export function getLeagueStrength(ageGroup: string, gender: string): LeagueStrengthRow[] {
+  const pre = readPrecomputed<Record<string, LeagueStrengthRow[]>>("strength");
+  if (pre) return pre[`${ageGroup}|${gender}`] ?? [];
+  const { teams, games } = getData();
+  const { rankedBase } = getIndex();
+  const listed = rankedBase.filter((t) => t.ageGroup === ageGroup && t.gender === gender && t.program);
+  const progOf = new Map<number, string>();
+  for (const t of teams) if (t.program && t.ageGroup === ageGroup && t.gender === gender && t.region === "Region4") progOf.set(t.id, t.program);
+  const since = new Date(Date.now() - TRACKED_DAYS * 864e5).toISOString().slice(0, 10);
+  const link = new Map<string, Map<string, number>>();
+  for (const g of games) {
+    if (!g.date || g.date < since) continue;
+    const a = progOf.get(g.team1Id), b = progOf.get(g.team2Id);
+    if (!a || !b || a === b) continue;
+    for (const [x, y] of [[a, b], [b, a]]) {
+      const m = link.get(x) ?? new Map<string, number>();
+      m.set(y, (m.get(y) ?? 0) + 1); link.set(x, m);
+    }
+  }
+  const rows: LeagueStrengthRow[] = [];
+  for (const p of PROGRAMS) {
+    const ts = listed.filter((t) => t.program === p);
+    if (!ts.length) continue;
+    const links = [...(link.get(p) ?? new Map<string, number>())].map(([program, n]) => ({ program, games: n })).sort((a, b) => b.games - a.games);
+    const crossGames = links.reduce((s, l) => s + l.games, 0);
+    rows.push({ program: p, teams: ts.length, avgScore: ts.reduce((s, t) => s + t.score, 0) / ts.length,
+      topScore: Math.max(...ts.map((t) => t.score)), crossGames, links, lessCertain: crossGames < 50 });
+  }
+  return rows.sort((a, b) => b.avgScore - a.avgScore);
+}
