@@ -422,6 +422,8 @@ export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
   const homeState = isHomeState(filter.region);
   if (homeState) {
     rankedTeams = (pre ? pre.homeStates ?? [] : ix!.homeBase).filter((t) => t.state === filter.region);
+  } else if (filter.region === "CA") {
+    // California teams only: no visiting teams
   } else if (filter.region && filter.region !== "National" && filter.region !== "All" && filter.region !== "Region4") {
     rankedTeams = rankedTeams.filter((t) => t.state === filter.region);
   } else {

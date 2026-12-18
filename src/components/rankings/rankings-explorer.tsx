@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -23,6 +25,15 @@ import { useT } from "@/components/locale-provider";
  * "Proven only" keeps teams with 8+ games in the last 15 months against other leagues
  * (src/lib/data.ts getProvenRankings); proven teams carry a mark beside their name.
  */
+/** local leagues, as in the Leagues menu: the filter keeps teams that play in the league this season ("league:<slug>") */
+export const LOCAL_LEAGUES = [
+  { value: "league:socal-soccer-league", label: "SoCal Soccer League" },
+  { value: "league:norcal-premier", label: "NorCal Premier" },
+  { value: "league:coast-soccer-league", label: "Coast Soccer League (CSL)" },
+];
+/** the names the Leagues menu uses */
+const PROGRAM_LABELS: Record<string, string> = { GA: "Girls Academy", EA: "Elite Academy", EA2: "Elite Academy 2", N1: "National 1 (N1)" };
+export const programLabel = (p: string) => PROGRAM_LABELS[p] ?? p;
 export const PROGRAMS = ["MLS NEXT", "ECNL", "ECNL RL", "Pre-ECNL", "GA", "GA Aspire", "DPL", "EA", "EA2", "USL Academy", "N1", "NPL"];
 export const PROVEN_MIN_CROSS = 8;
 
@@ -51,7 +62,7 @@ interface RankedTeam {
 
 /** Places the rankings filter offers: the site's scope (src/lib/scope.ts) and its areas. */
 export const REGIONS = [
-  { value: "National", label: "All of California" },
+  { value: "National", label: "All tracked teams" },
   { value: "CAS", label: "Southern California" },
   { value: "CAN", label: "Northern California" },
   // states whose teams play California events most (scope.homeStates): each has its own ranking
@@ -104,12 +115,10 @@ export function RankingsExplorer({
   const { region, ageGroup, gender, program, proven } = f;
   const set = <K extends keyof RankingsFilters>(k: K) => (v: RankingsFilters[K] | null) => { if (v !== null) setFilters({ ...f, [k]: v }); };
   const setRegion = set("region"), setAgeGroup = set("ageGroup"), setGender = set("gender"), setProgram = set("program");
-  const [league, setLeague] = useState("All");
   const [search, setSearch] = useState("");
   const [teams, setTeams] = useState<RankedTeam[]>([]);
-  const [leagues, setLeagues] = useState<string[]>([]);
   // the page number belongs to one set of filters: changing a filter starts again at page 1
-  const filterKey = JSON.stringify([region, ageGroup, gender, league, program, proven, search]);
+  const filterKey = JSON.stringify([region, ageGroup, gender, program, proven, search]);
   const [paged, setPaged] = useState({ key: filterKey, page: 0 });
   const page = paged.key === filterKey ? paged.page : 0;
   const setPage = (fn: (p: number) => number) => setPaged({ key: filterKey, page: fn(page) });
@@ -156,21 +165,13 @@ export function RankingsExplorer({
   // Labels for the closed menus: without items the trigger shows the raw value ("All")
   const ageItems = [{ value: "All", label: t("All ages") }, ...["U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19"].map((a) => ({ value: a, label: a })), { value: "U20", label: "U20 (USL Academy)" }];
   const genderItems = [{ value: "Both", label: t("Boys & girls") }, { value: "Boys", label: t("Boys") }, { value: "Girls", label: t("Girls") }];
-  const programItems = [{ value: "All", label: t("All leagues") }, ...PROGRAMS.map((p) => ({ value: p, label: p }))];
-  const eventItems = [{ value: "All", label: t("All events") }, ...leagues.map((l) => ({ value: l, label: l }))];
+  const programItems = [{ value: "All", label: t("All leagues") }, ...LOCAL_LEAGUES, ...PROGRAMS.map((p) => ({ value: p, label: programLabel(p) }))];
 
-  useEffect(() => {
-    fetch("/api/rankings?leagues=list")
-      .then((r) => r.json())
-      .then(setLeagues)
-      .catch(() => {});
-  }, []);
 
   const params = new URLSearchParams();
   if (region !== "National") params.set("region", region);
   if (ageGroup !== "All") params.set("ageGroup", ageGroup);
   if (gender !== "Both") params.set("gender", gender);
-  if (league !== "All") params.set("league", league);
   if (program !== "All") params.set("program", program);
   if (proven) params.set("proven", "1");
   if (search) params.set("search", search);
@@ -249,25 +250,17 @@ export function RankingsExplorer({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="All">{t("All leagues")}</SelectItem>
-            {PROGRAMS.map((p) => (
-              <SelectItem key={p} value={p}>{p}</SelectItem>
-            ))}
+            <SelectGroup>
+              <SelectLabel>{t("Local leagues")}</SelectLabel>
+              {LOCAL_LEAGUES.map((l) => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
+            </SelectGroup>
+            <SelectGroup>
+              <SelectLabel>{t("Leagues")}</SelectLabel>
+              {PROGRAMS.map((p) => <SelectItem key={p} value={p}>{programLabel(p)}</SelectItem>)}
+            </SelectGroup>
           </SelectContent>
         </Select>
 
-        <Select items={eventItems} value={league} onValueChange={(v) => v !== null && setLeague(v)}>
-          <SelectTrigger className="col-span-2 w-full sm:w-[200px]">
-            <SelectValue placeholder={t("Event")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="All">{t("All events")}</SelectItem>
-            {leagues.map((l) => (
-              <SelectItem key={l} value={l}>
-                {l}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
 
         <button type="button" onClick={() => setFilters({ ...f, proven: !proven })} aria-pressed={proven}
           className={`${chip(proven)} col-span-2 h-9 justify-center px-4 text-sm sm:col-span-1`}>

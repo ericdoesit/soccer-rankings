@@ -1,6 +1,7 @@
 import { getRankings, getLeagues, getLeagueStrength, getCoverage } from "@/lib/data";
 import { DATA_CACHE } from "@/lib/cache-headers";
 import { getProvenMarks } from "@/lib/proven";
+import { getLeaguePage } from "@/lib/page-data";
 
 const MAX_LIMIT = 500;
 
@@ -32,14 +33,23 @@ export async function GET(request: Request) {
 
   // proven: 8+ games in the last 15 months against teams from other leagues (src/lib/data.ts)
   const marks = getProvenMarks();
+  // a local league ("league:socal-soccer-league") keeps the teams that play in it this season;
+  // "proven only" narrows further
+  const program = searchParams.get("program") ?? "";
+  let onlyIds: Set<number> | undefined = searchParams.get("proven") === "1" ? new Set(marks.keys()) : undefined;
+  if (program.startsWith("league:")) {
+    const groups = getLeaguePage(program.slice(7))?.rankings?.groups ?? {};
+    const inLeague = new Set(Object.values(groups).flatMap((rows) => rows.map((r) => r.teamId)));
+    onlyIds = onlyIds ? new Set([...inLeague].filter((id) => onlyIds!.has(id))) : inLeague;
+  }
   const all = getRankings({
     region: searchParams.get("region") ?? undefined,
     ageGroup: searchParams.get("ageGroup") ?? undefined,
     gender: searchParams.get("gender") ?? undefined,
     league: searchParams.get("league") ?? undefined,
-    program: searchParams.get("program") ?? undefined,
+    program: program.startsWith("league:") ? undefined : program || undefined,
     search,
-    onlyIds: searchParams.get("proven") === "1" ? new Set(marks.keys()) : undefined,
+    onlyIds,
     limit: Number.MAX_SAFE_INTEGER,
     offset: 0,
   });

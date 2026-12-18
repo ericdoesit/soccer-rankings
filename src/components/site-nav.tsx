@@ -78,9 +78,8 @@ export function SiteNav() {
       <nav aria-label={t("Main")} className="pointer-events-none -mx-8 -my-8 hidden min-w-0 overflow-x-auto px-8 py-8 [scrollbar-width:none] md:block">
         <div className="pointer-events-auto flex w-max items-center gap-0.5 rounded-full bg-card p-1.5 text-[13px] font-medium shadow-[var(--surface-shadow)]">
           <Link href={rankings[0]} className={item(on(rankings[2]))}>{t(rankings[1])}</Link>
-          {rest.slice(0, 1).map(([href, label, re]) => <Link key={href} href={href} className={item(on(re))}>{t(label)}</Link>)}
           <LeaguesMenu active={LEAGUES_RE.test(path)} itemClass={item} />
-          {rest.slice(1).map(([href, label, re]) => <Link key={href} href={href} className={item(on(re))}>{t(label)}</Link>)}
+          {rest.map(([href, label, re]) => <Link key={href} href={href} className={item(on(re))}>{t(label)}</Link>)}
         </div>
       </nav>
     </>

@@ -814,4 +814,5 @@ export const ES: Record<string, string> = {
   "Email app": "App de correo",
   "Copy address": "Copiar dirección",
   "Address copied": "Dirección copiada",
+  "All tracked teams": "Todos los equipos del seguimiento",
 };
