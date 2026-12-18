@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { getDataSet, getTournamentGames, type Game, type Team } from "@/lib/data";
+import { getDataSet, getHomeRank, getTournamentGames, type Game, type Team } from "@/lib/data";
 import { AGE_ORDER, getListedRank, clubSlugFor } from "@/lib/explore";
 import { tidyEventName } from "./names";
 
@@ -13,6 +13,8 @@ export interface StandingRow {
   teamId: number; name: string; club: string; clubSlug: string | null;
   w: number; d: number; l: number; gf: number; ga: number; pts: number;
   rating: number | null; westRank: number | null;
+  /** an out-of-state team's rank in its own state ("AZ #12") */
+  homeRank: string | null;
 }
 export interface ViewGame {
   id: number; date: string; home: number; away: number; hs: number; as: number;
@@ -90,6 +92,10 @@ export function getTournamentView(name: string): TournamentView | null {
   const games = getTournamentGames(name).filter((g) => g.status === "completed");
   if (!games.length) return null;
   const teamById = new Map(data.teams.map((t) => [t.id, t]));
+  const homeLabel = (id: number) => {
+    const r = getListedRank(id) === null ? getHomeRank(id) : null;
+    return r === null ? null : `${teamById.get(id)?.state} #${r}`;
+  };
   const rating = new Map(data.rankings.map((r) => [r.teamId, r.score]));
   const { byGs, byName } = divisionLookup(name);
 
@@ -156,7 +162,7 @@ export function getTournamentView(name: string): TournamentView | null {
       if (!r) {
         const t = teamById.get(id);
         r = { teamId: id, name: t?.name ?? `#${id}`, club: t?.club ?? "", clubSlug: t?.clubVerified && t.club ? clubSlugFor(t.club) : null,
-          w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, rating: rating.get(id) ?? null, westRank: getListedRank(id) };
+          w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, rating: rating.get(id) ?? null, westRank: getListedRank(id), homeRank: homeLabel(id) };
         rows.set(id, r);
       }
       return r;

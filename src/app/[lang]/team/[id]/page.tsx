@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTeamById, getVisitingIds } from "@/lib/data";
+import { getTeamById, getVisitingIds, getHomeRank } from "@/lib/data";
 import { getTeamContext } from "@/lib/team-context";
 import { getListedRank, getTeamClubInfo } from "@/lib/explore";
-import { coachFor } from "@/lib/team-coaches";
+import { STATE_NAMES } from "@/lib/directory/geo";
+import { coachFor, coachHintFor } from "@/lib/team-coaches";
+import { CorrectionLink } from "@/components/correction-link";
 import { getRatingHistory } from "@/lib/rating-history";
 import { RatingHistory } from "@/components/team/rating-history";
+import { UpcomingGames } from "@/components/upcoming-games";
+import { getUpcomingGames } from "@/lib/upcoming-games";
 import { FollowButton } from "@/components/follow-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { tFor, type T } from "@/lib/i18n";
@@ -45,11 +49,14 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
   const westRank = getListedRank(team.id);
   // a team from another state that played California events (src/lib/scope.ts)
   const visiting = westRank === null && getVisitingIds().has(team.id);
+  // …and its rank in its own state
+  const homeRank = westRank === null ? getHomeRank(team.id) : null;
   const ctx = getTeamContext(team.extTeamId, !!team.clubVerified);
   // club page and location (chapter) for clubs with several locations
   const clubInfo = team.clubVerified ? getTeamClubInfo(team.id, team.club, team.name) : null;
   const clubHref = clubInfo ? `/club/${clubInfo.slug}` : `/club/${encodeURIComponent(team.club)}`;
   const coach = coachFor(team.extTeamId);
+  const coachHint = coachHintFor(team.extTeamId);
   const locHref = clubInfo?.location ? `${clubHref}?loc=${encodeURIComponent(clubInfo.location)}` : null;
 
   // Records by season (Aug 1 – Jul 31). Rosters turn over each August, so the headline
@@ -86,6 +93,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
         <div className="flex items-end justify-between gap-6">
           <div className="min-w-0">
             <h1 className="display">{team.name}</h1>
+            <CorrectionLink what="team" name={team.name} path={`/team/${team.id}`} label={t("Send a correction")} className="mt-2" />
             <p className="lead mt-3">
               {team.clubVerified ? (
                 <>
@@ -116,6 +124,12 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                 <>
                   <p className="text-2xl font-bold">#{westRank}</p>
                   <p className="lowbrow mt-1">{t("California")} {team.ageGroup} {G(team.gender)}</p>
+                </>
+              ) : homeRank !== null ? (
+                <>
+                  <p className="text-2xl font-bold">#{homeRank}</p>
+                  <p className="lowbrow mt-1">{STATE_NAMES[team.state as keyof typeof STATE_NAMES]} {team.ageGroup} {G(team.gender)}</p>
+                  {visiting && <p className="mt-1 text-xs text-muted-foreground">{t("Visiting: plays California events")}</p>}
                 </>
               ) : visiting ? (
                 <>
@@ -181,6 +195,8 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
         </Card>
       )}
 
+      <UpcomingGames games={getUpcomingGames([team.id])} title={t("Upcoming games")} t={t} lang={lang} />
+
       {/* About this team */}
       {ctx && (
         <Card className="mb-6">
@@ -217,10 +233,12 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                 <p className="mt-1 text-sm text-muted-foreground">{ctx.otherNames.join(" · ")}</p>
               </div>
             )}
-            {coach && (
+            {(coach || coachHint) && (
               <div>
                 <p className="lowbrow">{t("Head coach")}</p>
-                <p className="mt-1">{coach}</p>
+                {coach
+                  ? <p className="mt-1">{coach}</p>
+                  : <p className="mt-1 italic text-muted-foreground" title={t("A guess from the name the team was registered under; not confirmed")}>{coachHint} <span className="text-xs">({t("unconfirmed")})</span></p>}
               </div>
             )}
             {ctx.divisions.length > 0 && (

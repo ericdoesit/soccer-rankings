@@ -458,6 +458,8 @@ main table tbody tr:last-child { border-bottom-width: 0; }
 
 /* edge-to-edge band inside a centered page (home illustration, number band) */
 html, body { overflow-x: clip; }
+/* opening a menu locks page scroll and removes the scrollbar; keeping its space stops the page (and the full-bleed hero image) shifting a few pixels */
+html { scrollbar-gutter: stable; }
 .full-bleed { width: 100vw; margin-left: calc(50% - 50vw); }
 /* the home number band: two copies scroll left forever; still for reduced motion */
 @keyframes marquee { to { transform: translateX(-50%); } }

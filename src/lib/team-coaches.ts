@@ -14,7 +14,8 @@ function load(): Map<number, string> {
     const raw = JSON.parse(fs.readFileSync(FILE, "utf-8")) as Record<string, { coach?: string } | unknown>;
     for (const [k, v] of Object.entries(raw)) {
       const coach = (v as { coach?: string })?.coach;
-      if (/^\d+$/.test(k) && coach) byId.set(Number(k), coach);
+      // shown the same way for every team: "Coach Aaron", "Coach Alex Walsh"
+      if (/^\d+$/.test(k) && coach) byId.set(Number(k), /^coach\b/i.test(coach) ? coach : `Coach ${coach}`);
     }
   } catch { /* keep empty */ }
   cache = { mtime, byId };
@@ -23,4 +24,16 @@ function load(): Map<number, string> {
 
 export function coachFor(extTeamId: number | undefined | null): string | null {
   return extTeamId ? load().get(extTeamId) ?? null : null;
+}
+
+/** a surname guessed from the team's registered names (data/site/coach-hints.json), when no coach is confirmed */
+const HINTS = path.join(process.cwd(), "data", "site", "coach-hints.json");
+let hintCache: { mtime: number; map: Record<string, string> } | null = null;
+export function coachHintFor(extTeamId: number | undefined | null): string | null {
+  if (!extTeamId || coachFor(extTeamId)) return null;
+  try {
+    const mtime = fs.statSync(HINTS).mtimeMs;
+    if (!hintCache || hintCache.mtime !== mtime) hintCache = { mtime, map: JSON.parse(fs.readFileSync(HINTS, "utf-8")) };
+  } catch { return null; }
+  return hintCache.map[String(extTeamId)] ?? null;
 }

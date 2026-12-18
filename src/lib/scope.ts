@@ -10,6 +10,10 @@
  * Teams from elsewhere that played in an in-scope event in the last 15 months are "visiting"
  * teams: they appear in the rankings at their rating, marked with their state, without a rank
  * number, so California places stay California's.
+ *
+ * homeStates (user decision 2026-12-17, "CA-first + visitors"): the states whose teams come to
+ * California most. Their teams get a rank within their own state ("#12 in Arizona"), shown
+ * wherever a visiting team appears, and the rankings page lists each of these states.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -19,7 +23,11 @@ export const SCOPE = {
   name: "California",
   teamStates: ["CAS", "CAN"],
   eventStates: ["CA"],
+  homeStates: ["AZ", "NV", "WA", "CO", "UT", "OR"],
 } as const;
+
+export const isHomeState = (state: string | null | undefined): boolean =>
+  !!state && (SCOPE.homeStates as readonly string[]).includes(state);
 
 export const inScopeState = (state: string | null | undefined): boolean =>
   !!state && (SCOPE.teamStates as readonly string[]).includes(state);

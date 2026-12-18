@@ -22,7 +22,7 @@ import { slugify } from "./directory/normalize";
 import { seasonEndYear } from "./directory/team-names";
 import { clubMatcher } from "./directory/club-match";
 import { normalizeWebsite } from "./directory/url";
-import { coachFor } from "./team-coaches";
+import { coachFor, coachHintFor } from "./team-coaches";
 import { tidyEventName } from "./names";
 import { inScopeState } from "./scope";
 
@@ -50,6 +50,8 @@ export interface TeamRow {
   location?: string | null;
   /** head coach from data/seed/team-coaches.json */
   coach?: string | null;
+  /** a surname from the team's registered names, shown as a guess when no coach is confirmed */
+  coachHint?: string | null;
 }
 export interface ClubRow {
   slug: string; name: string; area: Area | null; teams: TeamRow[];
@@ -211,7 +213,7 @@ function build(data: DataSet): ExploreIndex {
     }
     const r = rankBy.get(t.id);
     clubs.get(slug)!.teams.push({
-      id: t.id, name: t.name, ageGroup: t.ageGroup, gender: t.gender, coach: coachFor(t.extTeamId),
+      id: t.id, name: t.name, ageGroup: t.ageGroup, gender: t.gender, coach: coachFor(t.extTeamId), coachHint: coachHintFor(t.extTeamId),
       rank: listedRank.get(t.id) ?? null, score: r?.score ?? null, wins: r?.wins ?? 0, losses: r?.losses ?? 0, draws: r?.draws ?? 0, lastPlayed: lastPlayed.get(t.id) ?? "", leagues: [],
     });
     const v = clubAreaVotes.get(slug) ?? new Map<string, number>();
@@ -366,7 +368,7 @@ function attachClubInfo(clubs: Map<string, ClubRow>, teams: Team[]) {
 /** Newest modification time of the club-info files, so new lists show up without a restart. */
 function sourcesStamp(): number {
   let t = 0;
-  const files = ["data/site/club-pages.json", "data/site/club-websites.json", "data/site/club-locations.json", "data/site/team-coaches.json"];
+  const files = ["data/site/club-pages.json", "data/site/club-websites.json", "data/site/club-locations.json", "data/site/team-coaches.json", "data/site/coach-hints.json"];
   const dir = path.join(process.cwd(), "data", "site", "club-lists");
   try { for (const f of fs.readdirSync(dir)) files.push(path.join("data", "site", "club-lists", f)); } catch { /* none */ }
   for (const f of files) { try { t = Math.max(t, fs.statSync(path.join(process.cwd(), f)).mtimeMs); } catch { /* missing */ } }

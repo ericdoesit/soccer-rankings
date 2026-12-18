@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { CorrectionLink } from "@/components/correction-link";
+import { UpcomingGames } from "@/components/upcoming-games";
+import { getUpcomingGames } from "@/lib/upcoming-games";
 import { AGE_ORDER, getClubRow, getLeagueName, type TeamRow } from "@/lib/explore";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,7 +24,8 @@ function TeamCell({ teams, clubName, t: tr }: { teams: TeamRow[]; clubName: stri
         <li key={t.id} className="flex items-baseline justify-between gap-2">
           <span className="min-w-0 truncate">
             <Link href={`/team/${t.id}`} className="hover:text-primary transition-colors" title={t.name}>{shortName(t, clubName)}</Link>
-            {t.coach && <span className="ml-1.5 text-xs text-muted-foreground">{t.coach}</span>}
+            {t.coach ? <span className="ml-1.5 text-xs text-muted-foreground">{t.coach}</span>
+              : t.coachHint && <span className="ml-1.5 text-xs italic text-muted-foreground" title={tr("A guess from the name the team was registered under; not confirmed")}>{tr("Coach?")} {t.coachHint}</span>}
           </span>
           <span className="shrink-0 text-xs text-muted-foreground">{t.rank ? `#${t.rank}` : tr("unranked")}</span>
         </li>
@@ -65,6 +69,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
         {" "}/ {club.name}
       </p>
       <h1 className="display mt-1">{club.name}</h1>
+      <CorrectionLink what="club" name={club.name} path={`/club/${encodeURIComponent(club.name)}`} label={t("Send a correction")} className="mt-1" />
       {(club.city || club.website) && (
         <p className="mt-1 text-sm text-muted-foreground">
           {club.city}
@@ -103,6 +108,10 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
           ) : <Badge key={d.slug} variant="outline">{d.name}</Badge>)}
         </div>
       )}
+
+      <div className="mt-6">
+        <UpcomingGames games={getUpcomingGames(club.teams.map((x) => x.id))} title={t("Upcoming games")} t={t} lang={lang} />
+      </div>
 
       {club.locations.length > 0 && (
         <div className="mt-6">

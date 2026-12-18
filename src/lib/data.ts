@@ -3,7 +3,7 @@ import * as path from "path";
 import { leagueName, type RankingResult } from "./ranking/massey";
 import { PROGRAMS } from "./directory/program";
 import { readPrecomputed } from "./precomputed";
-import { inScopeEvent, inScopeState } from "./scope";
+import { inScopeEvent, inScopeState, isHomeState } from "./scope";
 
 export interface Team {
   id: number;
@@ -57,6 +57,8 @@ export interface RankedTeam extends Team {
   draws: number;
   /** a team from outside the site's scope that played in an in-scope event: its state ("AZ"). Listed without a rank number. */
   visiting?: string;
+  /** a visiting team's rank among its own state's listed teams of its age and gender (scope.homeStates) */
+  homeRank?: number;
 }
 
 export interface TeamDetail extends RankedTeam {
@@ -187,6 +189,8 @@ interface DataIndex {
   gamesByTournament: Map<string, Game[]>;
   /** every ranked team, normalized, highest score first (rank = overall rank) */
   rankedBase: RankedTeam[];
+  /** teams listed in their own home state (scope.homeStates), highest score first */
+  homeBase: RankedTeam[];
   /** visiting teams (no rank number), highest score first */
   visitingBase: RankedTeam[];
 }
@@ -233,8 +237,19 @@ function getIndex(): DataIndex {
     visitingBase.push({ ...t, score: r.score, rank: 0, previousRank: null, gamesPlayed: r.gamesPlayed, wins: r.wins, losses: r.losses, draws: r.draws, visiting: t.state });
   }
   visitingBase.sort((a, b) => b.score - a.score);
+  // home-state ranks: numbered within state + age group + gender, highest score first
+  const homeBase = buildRankedBase(teams, rankings, teamById, isHomeListed);
+  const homeRank = new Map<number, number>();
+  const counter = new Map<string, number>();
+  for (const t of homeBase) {
+    const k = `${t.state}|${t.ageGroup}|${t.gender}`;
+    const n = (counter.get(k) ?? 0) + 1;
+    counter.set(k, n); homeRank.set(t.id, n);
+    t.rank = n;
+  }
+  for (const v of visitingBase) { const r = homeRank.get(v.id); if (r) v.homeRank = r; }
   const index: DataIndex = { teamById, rankingByTeam, gameById, gamesByTeam, gamesByTournament,
-    rankedBase: buildRankedBase(teams, rankings, teamById), visitingBase };
+    rankedBase: buildRankedBase(teams, rankings, teamById), visitingBase, homeBase };
   indexCache.set(data, index);
   return index;
 }
@@ -297,9 +312,15 @@ const EXCLUDE_TEAM = /futsal|\bussf\b|\busys\b/i;
  * a team of the site's scope (src/lib/scope.ts) that clears every ranking hurdle.
  */
 export function isListedTeam(team: Team | undefined): boolean {
-  return !!team && team.region === "Region4" && inScopeState(team.state) && team.ageGroup !== "U19+" && team.tracked !== false && team.rankable !== false &&
+  return !!team && inScopeState(team.state) && meetsListingRules(team);
+}
+/** the listing rules without the scope: a team that would be ranked in its own state */
+function meetsListingRules(team: Team): boolean {
+  return team.region === "Region4" && team.ageGroup !== "U19+" && team.tracked !== false && team.rankable !== false &&
     !EXCLUDE_TEAM.test(team.sourceName ?? team.name);
 }
+/** a home state's own ranking (scope.homeStates), as the scope's: listed teams by rating */
+const isHomeListed = (team: Team | undefined) => !!team && isHomeState(team.state) && meetsListingRules(team);
 
 /**
  * Could be a visiting team: from outside the scope, with a known club and state, 4+ rated games,
@@ -315,11 +336,12 @@ function visitingCandidate(team: Team, gamesPlayed: number): boolean {
 function buildRankedBase(
   teams: Team[],
   rankings: DataSet["rankings"],
-  teamMap: Map<number, Team>
+  teamMap: Map<number, Team>,
+  listed: (t: Team | undefined) => boolean = isListedTeam,
 ): RankedTeam[] {
   void teams;
   return rankings
-    .filter((r) => isListedTeam(teamMap.get(r.teamId)))
+    .filter((r) => listed(teamMap.get(r.teamId)))
     .map((r) => {
       const team = teamMap.get(r.teamId)!;
       return {
@@ -359,6 +381,8 @@ export interface RankingsPrecomputed {
   base: RankedTeam[];
   /** visiting teams, highest score first */
   visiting: RankedTeam[];
+  /** teams listed in their home state (scope.homeStates), highest score first, rank = home rank */
+  homeStates?: RankedTeam[];
   /** other registered names, searched too */
   sourceNames: Record<number, string>;
   leagues: string[];
@@ -368,7 +392,11 @@ export interface RankingsPrecomputed {
 }
 export function computeRankingsPrecomputed(): RankingsPrecomputed {
   const { rankedBase, visitingBase, gamesByTournament } = getIndex();
-  const listed = new Set([...rankedBase, ...visitingBase].map((t) => t.id));
+  const { homeBase } = getIndex();
+  const listed = new Set([...rankedBase, ...visitingBase, ...homeBase].map((t) => t.id));
+  const coverage = getCoverage();
+  const states = { ...coverage.states };
+  for (const t of homeBase) states[t.state] = (states[t.state] ?? 0) + 1;
   const leagueTeams: Record<string, number[]> = {};
   for (const [name, games] of gamesByTournament) {
     const ids = new Set<number>();
@@ -376,9 +404,9 @@ export function computeRankingsPrecomputed(): RankingsPrecomputed {
     if (ids.size) leagueTeams[name] = [...ids];
   }
   const sourceNames: Record<number, string> = {};
-  for (const t of [...rankedBase, ...visitingBase]) if (t.sourceName) sourceNames[t.id] = t.sourceName;
+  for (const t of [...rankedBase, ...visitingBase, ...homeBase]) if (t.sourceName) sourceNames[t.id] = t.sourceName;
   // the competition filter offers only competitions listed teams played in
-  return { base: rankedBase, visiting: visitingBase, sourceNames, leagues: getLeagues().filter((l) => leagueTeams[l]), coverage: getCoverage(), leagueTeams };
+  return { base: rankedBase, visiting: visitingBase, homeStates: homeBase, sourceNames, leagues: getLeagues().filter((l) => leagueTeams[l]), coverage: { ...coverage, states }, leagueTeams };
 }
 
 export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
@@ -390,7 +418,11 @@ export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
 
   // a single area (Southern / Northern California): its own teams only. The whole scope: its
   // teams plus visiting teams, merged by rating.
-  if (filter.region && filter.region !== "National" && filter.region !== "All" && filter.region !== "Region4") {
+  // a home state (Arizona…): that state's own ranking
+  const homeState = isHomeState(filter.region);
+  if (homeState) {
+    rankedTeams = (pre ? pre.homeStates ?? [] : ix!.homeBase).filter((t) => t.state === filter.region);
+  } else if (filter.region && filter.region !== "National" && filter.region !== "All" && filter.region !== "Region4") {
     rankedTeams = rankedTeams.filter((t) => t.state === filter.region);
   } else {
     const visiting = pre ? pre.visiting ?? [] : ix!.visitingBase;
@@ -444,6 +476,15 @@ export function getVisitingIds(): Set<number> {
   const list = pre?.visiting ?? getIndex().visitingBase;
   if (!visitingIds || visitingIds.from !== list) visitingIds = { from: list, ids: new Set(list.map((t) => t.id)) };
   return visitingIds.ids;
+}
+
+/** a team's rank in its own home state (scope.homeStates), or null */
+let homeRanks: { from: unknown; ranks: Map<number, number> } | null = null;
+export function getHomeRank(teamId: number): number | null {
+  const pre = readPrecomputed<RankingsPrecomputed>("rankings");
+  const list = pre ? pre.homeStates ?? [] : getIndex().homeBase;
+  if (!homeRanks || homeRanks.from !== list) homeRanks = { from: list, ranks: new Map(list.map((t) => [t.id, t.rank])) };
+  return homeRanks.ranks.get(teamId) ?? null;
 }
 
 /** two lists sorted by score, highest first → one */

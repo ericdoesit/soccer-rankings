@@ -37,7 +37,7 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
               <th className="px-3 py-2 text-right hidden sm:table-cell">{t("GF-GA")}</th>
               <th className="px-3 py-2 text-right">{t("Pts")}</th>
               <th className="px-3 py-2 text-right" title={t("Current rating")}>{t("Rating")}</th>
-              <th className="px-4 py-2 text-right hidden sm:table-cell" title={t("Rank among listed California teams of this age and gender")}>{t("California rank")}</th>
+              <th className="px-4 py-2 text-right hidden sm:table-cell" title={t("Rank among listed California teams of this age and gender. Out-of-state teams show their rank in their own state.")}>{t("California rank")}</th>
             </tr>
           </thead>
           <tbody>
@@ -47,13 +47,13 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
                 <td className="px-4 py-2">
                   <Link href={`/team/${r.teamId}`} className="font-medium hover:text-primary">{r.name}</Link>
                   {r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="ml-2 text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
-                  <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.d}-{r.l}{r.westRank ? ` · ${t("California")} #${r.westRank}` : ""}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.d}-{r.l}{r.westRank ? ` · ${t("California")} #${r.westRank}` : r.homeRank ? ` · ${r.homeRank}` : ""}</div>
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums hidden sm:table-cell">{r.w}-{r.d}-{r.l}</td>
                 <td className="px-3 py-2 text-right tabular-nums text-muted-foreground hidden sm:table-cell">{r.gf}-{r.ga}</td>
                 <td className="px-3 py-2 text-right tabular-nums font-semibold">{r.pts}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.rating === null ? "—" : r.rating.toFixed(1)}</td>
-                <td className="px-4 py-2 text-right tabular-nums hidden sm:table-cell">{r.westRank ? `#${r.westRank}` : <span className="text-muted-foreground">—</span>}</td>
+                <td className="px-4 py-2 text-right tabular-nums hidden sm:table-cell">{r.westRank ? `#${r.westRank}` : <span className="text-muted-foreground">{r.homeRank ?? "—"}</span>}</td>
               </tr>
             ))}
           </tbody>

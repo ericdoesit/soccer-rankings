@@ -40,6 +40,7 @@ interface RankedTeam {
   previousRank: number | null;
   /** visiting team's state ("AZ"): listed by rating, without a rank number */
   visiting?: string;
+  homeRank?: number;
   gamesPlayed: number;
   wins: number;
   losses: number;
@@ -53,6 +54,9 @@ export const REGIONS = [
   { value: "National", label: "All of California" },
   { value: "CAS", label: "Southern California" },
   { value: "CAN", label: "Northern California" },
+  // states whose teams play California events most (scope.homeStates): each has its own ranking
+  { value: "AZ", label: "Arizona" }, { value: "NV", label: "Nevada" }, { value: "WA", label: "Washington" },
+  { value: "CO", label: "Colorado" }, { value: "UT", label: "Utah" }, { value: "OR", label: "Oregon" },
 ];
 
 export interface RankingsFilters {
@@ -336,7 +340,7 @@ export function RankingsExplorer({
                     >
                       <td className="rank-num px-4 py-2.5">
                         {team.visiting
-                          ? <span className="league-tag" title={t("Visiting team from {s}: played in California events. Shown at its rating, without a California rank.", { s: team.visiting })}>{team.visiting}</span>
+                          ? <span className="league-tag whitespace-nowrap" title={t("Visiting team from {s}: played in California events. Shown at its rating, without a California rank; the number is its rank in {s}.", { s: team.visiting })}>{team.visiting}{team.homeRank ? ` #${team.homeRank}` : ""}</span>
                           : team.rank}
                       </td>
                       <td className="px-4 py-2.5">

@@ -799,4 +799,19 @@ export const ES: Record<string, string> = {
   "#{r} of {n} in California": "#{r} de {n} en California",
   "Rating {r}": "Calificación {r}",
   "events played": "eventos jugados",
+
+  // home-state ranks
+  "Visiting team from {s}: played in California events. Shown at its rating, without a California rank; the number is its rank in {s}.": "Equipo visitante de {s}: jugó en eventos de California. Aparece según su calificación, sin lugar en California; el número es su lugar en {s}.",
+  "Visiting: plays California events": "Visitante: juega en eventos de California",
+  "Rank among listed California teams of this age and gender. Out-of-state teams show their rank in their own state.": "Lugar entre los equipos de California de esta edad y género. Los equipos de otros estados muestran su lugar en su propio estado.",
+
+  // coach hints, corrections, upcoming games
+  "A guess from the name the team was registered under; not confirmed": "Una suposición a partir del nombre con el que se registró el equipo; no confirmado",
+  "unconfirmed": "sin confirmar",
+  "Coach?": "¿Entrenador?",
+  "Send a correction": "Enviar una corrección",
+  "Upcoming games": "Próximos partidos",
+  "Email app": "App de correo",
+  "Copy address": "Copiar dirección",
+  "Address copied": "Dirección copiada",
 };
