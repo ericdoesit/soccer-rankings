@@ -15,7 +15,7 @@ function load(): Map<number, string> {
     for (const [k, v] of Object.entries(raw)) {
       const coach = (v as { coach?: string })?.coach;
       // shown the same way for every team: "Coach Aaron", "Coach Alex Walsh"
-      if (/^\d+$/.test(k) && coach) byId.set(Number(k), /^coach\b/i.test(coach) ? coach : `Coach ${coach}`);
+      if (/^\d+$/.test(k) && coach) byId.set(Number(k), /^coach(es)?\b/i.test(coach) ? coach : `Coach ${coach}`);
     }
   } catch { /* keep empty */ }
   cache = { mtime, byId };
