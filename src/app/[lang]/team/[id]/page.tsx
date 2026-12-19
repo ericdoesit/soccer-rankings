@@ -138,7 +138,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                 </>
               ) : (
                 <>
-                  <p className="text-2xl font-bold text-muted-foreground">{t("Unranked")}</p>
+                  <p className="text-2xl font-bold text-muted-foreground">{t("No rank yet")}</p>
                   <p className="mt-1 text-xs text-muted-foreground">{team.notRankedReason ? reasonT(team.notRankedReason, t) : t("not enough games")}</p>
                 </>
               )}

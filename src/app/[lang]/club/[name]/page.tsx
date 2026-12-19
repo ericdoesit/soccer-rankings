@@ -27,7 +27,7 @@ function TeamCell({ teams, clubName, t: tr }: { teams: TeamRow[]; clubName: stri
             {t.coach ? <span className="ml-1.5 text-xs text-muted-foreground">{t.coach}</span>
               : t.coachHint && <span className="ml-1.5 text-xs italic text-muted-foreground" title={tr("A guess from the name the team was registered under; not confirmed")}>{tr("Coach?")} {t.coachHint}</span>}
           </span>
-          <span className="shrink-0 text-xs text-muted-foreground">{t.rank ? `#${t.rank}` : tr("unranked")}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{t.rank ? `#${t.rank}` : tr("no rank yet")}</span>
         </li>
       ))}
     </ul>

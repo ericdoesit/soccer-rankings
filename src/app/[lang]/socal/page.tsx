@@ -46,16 +46,13 @@ export default async function SoCalPage({ params, searchParams }: PageProps<"/[l
     <div className={PAGE_WRAP}>
       <PageHeader
         title={t("Southern California")}
-        tail={t("every team, every league.")}
-        intro={<>{t("Every U8–U19 Cal South team, whatever league it plays in: the elite leagues, N1 and NPL, the SoCal League, Coast and the local tournaments. Team rankings are on the Rankings page.")}</>}
+        tail={t("every club, mapped.")}
+        intro={<>{t("Every Cal South club with its strength and where it plays, whatever leagues its teams are in. For team rankings, see the Rankings page.")}</>}
         more={<>
           <p>
-            {t("A team is listed with at least four games in the last 15 months and one this season (from January 1 for U15+). The")}{" "}
-            <Link href="/rankings" className="font-medium text-foreground underline underline-offset-4">{t("California rankings")}</Link>{" "}
-            {t("also list every team, whatever league it plays in, because ratings hold up across leagues: tested on Southern California games, they called state-league games as well as elite-league ones.")}
-          </p>
-          <p>
-            {t("Club strength is the average percentile of a club's best team in each age group it fields (0–100), so clubs of any size compare fairly across ages.")}
+            {t("Clubs are listed from the teams in the")}{" "}
+            <Link href="/rankings" className="font-medium text-foreground underline underline-offset-4">{t("California rankings")}</Link>
+            {t(", which cover every league. Club strength is the average percentile of a club's best team in each age group it fields (0–100), so clubs of any size compare fairly across ages.")}
           </p>
         </>}
       />

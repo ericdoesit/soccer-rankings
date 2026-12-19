@@ -826,4 +826,10 @@ export const ES: Record<string, string> = {
   "Local leagues": "Ligas locales",
   "All teams": "Todos los equipos",
   "at least {n} rated games in the last 15 months ({m} if it doesn't play in an elite league, N1, State Cup or championship)": "al menos {n} partidos calificados en los últimos 15 meses ({m} si no juega en una liga de élite, N1, State Cup o campeonato)",
+  "every club, mapped.": "todos los clubes, en el mapa.",
+  "Every Cal South club with its strength and where it plays, whatever leagues its teams are in. For team rankings, see the Rankings page.": "Todos los clubes de Cal South con su fuerza y dónde juegan, en cualquier liga. Para los rankings de equipos, mira la página de Rankings.",
+  "Clubs are listed from the teams in the": "Los clubes se listan a partir de los equipos de los",
+  ", which cover every league. Club strength is the average percentile of a club's best team in each age group it fields (0–100), so clubs of any size compare fairly across ages.": ", que cubren todas las ligas. La fuerza de un club es el percentil promedio de su mejor equipo en cada grupo de edad que presenta (0–100), así los clubes de cualquier tamaño se comparan de forma justa entre edades.",
+  "No rank yet": "Sin puesto aún",
+  "no rank yet": "sin puesto aún",
 };
