@@ -29,7 +29,7 @@ export default function RankingsPage() {
       <PageHeader
         title={t("Rankings")}
         tail={t("by age and gender.")}
-        intro={<>{t("Every listed California team on one scale, from every game we can find. Filter by region, age, gender, league or event, or keep only teams proven against other leagues.")}</>}
+        intro={<>{t("Every California team on one scale, from every game we can find. Pick an age group and gender, then filter by league, or keep only teams proven against other leagues.")}</>}
         more={<>
           <p>
             {t("This project started as a way to rank youth teams and see where the best ones play. Building it exposed a flaw in the system: youth leagues are siloed and rarely play each other, the same way MLS sits apart from the rest of the US game at the top.")}{" "}
@@ -37,11 +37,7 @@ export default function RankingsPage() {
           </p>
           <p>
             {t("Rankings cover California: Southern and Northern California.")}{" "}
-            {t("A team is listed when it plays in tracked competitions (elite leagues, State Cups, championships and major showcases) and has enough recent games. Teams from other states that played California events in the last 15 months are shown at their rating with their state in place of a rank. Every game still counts toward the ratings, wherever it was played.")}
-          </p>
-          <p>
-            {t("For every Southern California team and club, including the SoCal League and Coast, see the")}{" "}
-            <Link href="/socal" className="font-medium text-foreground underline underline-offset-4">{t("Southern California rankings and club map")}</Link>.
+            {t("A team is listed when it has enough games in the last 15 months (at least four in elite leagues, State Cups and championships, eight otherwise) and one this season, whatever league it plays in: elite leagues, N1, SoCal, NorCal Premier, Coast and local tournaments. Teams from other states that played California events in the last 15 months are shown at their rating with their state in place of a rank. Every game still counts toward the ratings, wherever it was played.")}
           </p>
         </>}
       />

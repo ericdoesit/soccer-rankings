@@ -62,7 +62,7 @@ interface RankedTeam {
 
 /** Places the rankings filter offers: the site's scope (src/lib/scope.ts) and its areas. */
 export const REGIONS = [
-  { value: "National", label: "All tracked teams" },
+  { value: "National", label: "All teams" },
   { value: "CAS", label: "Southern California" },
   { value: "CAN", label: "Northern California" },
   // states whose teams play California events most (scope.homeStates): each has its own ranking
@@ -77,7 +77,7 @@ export interface RankingsFilters {
   program: string;
   proven: boolean;
 }
-export const DEFAULT_FILTERS: RankingsFilters = { region: "National", ageGroup: "All", gender: "Both", program: "All", proven: false };
+export const DEFAULT_FILTERS: RankingsFilters = { region: "National", ageGroup: "U14", gender: "Boys", program: "All", proven: false };
 
 function ProvenMark({ p }: { p: NonNullable<RankedTeam["proven"]> }) {
   const t = useT();
@@ -163,15 +163,15 @@ export function RankingsExplorer({
   const places = REGIONS.map((r) => ({ ...r, label: t(r.label) })).filter((r) => r.value === "National" || r.value === region ||
     !coverage || (coverage.states[r.value] ?? 0) > 0);
   // Labels for the closed menus: without items the trigger shows the raw value ("All")
-  const ageItems = [{ value: "All", label: t("All ages") }, ...["U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19"].map((a) => ({ value: a, label: a })), { value: "U20", label: "U20 (USL Academy)" }];
-  const genderItems = [{ value: "Both", label: t("Boys & girls") }, { value: "Boys", label: t("Boys") }, { value: "Girls", label: t("Girls") }];
+  const ageItems = [...["U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19"].map((a) => ({ value: a, label: a })), { value: "U20", label: "U20 (USL Academy)" }];
+  const genderItems = [{ value: "Boys", label: t("Boys") }, { value: "Girls", label: t("Girls") }];
   const programItems = [{ value: "All", label: t("All leagues") }, ...LOCAL_LEAGUES, ...PROGRAMS.map((p) => ({ value: p, label: programLabel(p) }))];
 
 
   const params = new URLSearchParams();
   if (region !== "National") params.set("region", region);
-  if (ageGroup !== "All") params.set("ageGroup", ageGroup);
-  if (gender !== "Both") params.set("gender", gender);
+  params.set("ageGroup", ageGroup);
+  params.set("gender", gender);
   if (program !== "All") params.set("program", program);
   if (proven) params.set("proven", "1");
   if (search) params.set("search", search);
@@ -216,7 +216,6 @@ export function RankingsExplorer({
             <SelectValue placeholder={t("Age")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="All">{t("All ages")}</SelectItem>
             <SelectItem value="U8">U8</SelectItem>
             <SelectItem value="U9">U9</SelectItem>
             <SelectItem value="U10">U10</SelectItem>
@@ -238,7 +237,6 @@ export function RankingsExplorer({
             <SelectValue placeholder={t("Gender")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="Both">{t("Boys & girls")}</SelectItem>
             <SelectItem value="Boys">{t("Boys")}</SelectItem>
             <SelectItem value="Girls">{t("Girls")}</SelectItem>
           </SelectContent>
@@ -277,7 +275,7 @@ export function RankingsExplorer({
 
       <ProvenExplainer className="mb-8 max-w-5xl" />
 
-      {showLeagueStrength && ageGroup !== "All" && gender !== "Both" && (
+      {showLeagueStrength && (
         <LeagueStrength ageGroup={ageGroup} gender={gender} onPick={(p) => setProgram(p)} />
       )}
 

@@ -56,7 +56,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
         title={t("Events")}
         tail={t("coming up.")}
         intro={<>{t("Major tournaments, State Cups and showcases in California over the next nine months")}{until ? ` (${t("through {d}", { d: formatDates(until, null, lang) })})` : ""}.</>}
-        more={<p>{t("Listed: tracked competitions, events whose last edition had 300+ games, and events we have predictions for.")}</p>}
+        more={<p>{t("Listed: major competitions, events whose last edition had 300+ games, and events we have predictions for.")}</p>}
       >
         {tabs}
       </PageHeader>

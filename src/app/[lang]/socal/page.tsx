@@ -1,10 +1,11 @@
+import { redirect } from "next/navigation";
 import fs from "fs";
 import Link from "next/link";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import path from "path";
 import { ClubMap, type MapClub } from "@/components/club-map";
 import { SoCalTable } from "@/components/socal-table";
-import { chip, segment, segmentItem } from "@/lib/ui-classes";
+import { chip } from "@/lib/ui-classes";
 import { tFor, numberLocale } from "@/lib/i18n";
 import { SOCAL_AGES, getSoCalClubs, getSoCalTeams, type SoCalGender } from "@/lib/socal";
 
@@ -29,7 +30,8 @@ interface Q { view?: string; gender?: string; age?: string }
 export default async function SoCalPage({ params, searchParams }: PageProps<"/[lang]/socal">) {
   const sp = (await searchParams) as Q;
   const { t, lang } = await tFor(params);
-  const view: View = sp.view === "teams" ? "teams" : "clubs";
+  if (sp.view === "teams") redirect("/rankings");
+  const view = "clubs" as View;
   const ages = SOCAL_AGES as readonly string[];
   // teams: one age group and gender; clubs: either may be "All"
   const gender = sp.gender === "Boys" || sp.gender === "Girls" ? sp.gender : view === "teams" ? "Girls" : "All";
@@ -45,12 +47,12 @@ export default async function SoCalPage({ params, searchParams }: PageProps<"/[l
       <PageHeader
         title={t("Southern California")}
         tail={t("every team, every league.")}
-        intro={<>{t("Every U8–U19 Cal South team, whatever league it plays in: the elite leagues, N1 and NPL, the SoCal League, Coast and the local tournaments. Switch between clubs and teams below.")}</>}
+        intro={<>{t("Every U8–U19 Cal South team, whatever league it plays in: the elite leagues, N1 and NPL, the SoCal League, Coast and the local tournaments. Team rankings are on the Rankings page.")}</>}
         more={<>
           <p>
             {t("A team is listed with at least four games in the last 15 months and one this season (from January 1 for U15+). The")}{" "}
             <Link href="/rankings" className="font-medium text-foreground underline underline-offset-4">{t("California rankings")}</Link>{" "}
-            {t("list only teams in tracked competitions; here they all count, because their ratings hold up. Tested on 47,000 Southern California games, ratings called state-league games as well as elite-league ones, and placed the leagues correctly against each other.")}
+            {t("also list every team, whatever league it plays in, because ratings hold up across leagues: tested on Southern California games, they called state-league games as well as elite-league ones.")}
           </p>
           <p>
             {t("Club strength is the average percentile of a club's best team in each age group it fields (0–100), so clubs of any size compare fairly across ages.")}
@@ -59,10 +61,6 @@ export default async function SoCalPage({ params, searchParams }: PageProps<"/[l
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className={segment} role="group" aria-label={t("View")}>
-          <Link href={href({ view: "clubs", gender: gender === "All" ? "All" : gender, age: "All" })} className={segmentItem(view === "clubs")}>{t("Clubs")}</Link>
-          <Link href={href({ view: "teams", gender: gender === "All" ? "Girls" : gender, age: age === "All" ? "U12" : age })} className={segmentItem(view === "teams")}>{t("Teams")}</Link>
-        </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Gender")}>
           {(view === "clubs" ? ["All", "Boys", "Girls"] : ["Boys", "Girls"]).map((g) => (
             <Link key={g} href={href({ gender: g })} className={chip(gender === g)}>{t(g)}</Link>

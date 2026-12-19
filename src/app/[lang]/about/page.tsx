@@ -110,15 +110,13 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <CardContent>
             <h2 className="heading-sm mb-3">{t("Which Teams Are Listed")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-              <p>{t("Every team with games gets a rating. The rankings list a California team when it has:")}</p>
+              <p>{t("Every team with games gets a rating. The rankings list a California team, in any league, when it has:")}</p>
               <ul className="list-disc pl-5 space-y-1">
-                <li>{t("at least {n} rated games in the last 15 months", { n: RANK_RULES.minGames })}</li>
-                <li>{t("at least {n} of them in tracked competitions: elite leagues, N1, State Cups, championships and major showcases", { n: RANK_RULES.minTrackedGames })}</li>
-                <li>{t("at least {n} games against teams that also play tracked competitions", { n: RANK_RULES.minQualityOpponentGames })}</li>
+                <li>{t("at least {n} rated games in the last 15 months ({m} if it doesn't play in an elite league, N1, State Cup or championship)", { n: RANK_RULES.minGames, m: RANK_RULES.minGamesOther })}</li>
                 <li>{t("a schedule stronger than the weakest {p}% in its age group", { p: Math.round(RANK_RULES.minSchedulePercentile * 100) })}</li>
                 <li>{t("a game this season, once the season is two months old (January 1 for U15 and older, whose high school season runs in the fall)")}</li>
               </ul>
-              <p>{t("Teams that only play local leagues stay in the directory, and their games still count in everyone's ratings. Teams from other states that played California events in the last 15 months are shown in the rankings as visiting teams, at their rating and without a rank number.")}</p>
+              <p>{t("Teams from other states that played California events in the last 15 months are shown in the rankings as visiting teams, at their rating and without a rank number.")}</p>
             </div>
           </CardContent>
         </Card>

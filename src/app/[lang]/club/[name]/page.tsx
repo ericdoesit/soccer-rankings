@@ -156,7 +156,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
         </CardContent>
       </Card>
       <p className="mt-3 text-xs text-muted-foreground">
-        {t("Teams that played in the last 15 months. Ranks are within each age group and gender across California. A team is ranked once it has {n}+ games in tracked competitions against tracked opponents, a schedule above the bottom {p}% of its age group, and a game this season (from Jan 1 for U15+).", { n: RANK_RULES.minGames, p: Math.round(RANK_RULES.minSchedulePercentile * 100) })}
+        {t("Teams that played in the last 15 months. Ranks are within each age group and gender across California. A team is ranked once it has {n}+ games, a schedule above the bottom {p}% of its age group, and a game this season (from Jan 1 for U15+).", { n: RANK_RULES.minGames, p: Math.round(RANK_RULES.minSchedulePercentile * 100) })}
       </p>
     </div>
   );

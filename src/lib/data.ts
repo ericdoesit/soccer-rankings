@@ -146,6 +146,9 @@ export const RANK_RULES = {
    *  a rating predicts a team's next games as well as one built from 20; below 4 it has to be pulled
    *  toward the team's opponents (see FEW_GAMES_WEIGHT). Was 10. */
   minGames: 4,
+  /** teams outside the elite/championship competitions (tracked.ts) need more games to list: five games
+   *  at one showcase can produce an extreme rating, and those would top the list */
+  minGamesOther: 8,
   /** of those, games in tracked competitions (elite leagues, N1, State Cups, …) */
   minTrackedGames: 4,
   /** games against opponents who themselves play tracked competitions (was 5; 4 = minGames) */
@@ -316,7 +319,7 @@ export function isListedTeam(team: Team | undefined): boolean {
 }
 /** the listing rules without the scope: a team that would be ranked in its own state */
 function meetsListingRules(team: Team): boolean {
-  return team.region === "Region4" && team.ageGroup !== "U19+" && team.tracked !== false && team.rankable !== false &&
+  return team.region === "Region4" && team.ageGroup !== "U19+" && team.rankable !== false &&
     !EXCLUDE_TEAM.test(team.sourceName ?? team.name);
 }
 /** a home state's own ranking (scope.homeStates), as the scope's: listed teams by rating */
