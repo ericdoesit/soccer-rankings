@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPrediction, getUpcomingEvents, formatDates, type PredTeam, type PredMatch, type PredGroup, type KnockoutRow, type EventScore, type UpcomingEvent } from "@/lib/events";
-import { hasRating, scheduledChances, scheduledGamesForEvent, scheduledEventView, type ScheduledGame, type ScheduledAgeGroup, type ScheduledDivision, type ScheduledEventView } from "@/lib/scheduled-games";
+import { hasRating, scheduledGameChances, scheduledGamesForEvent, scheduledGroupPredictions, scheduledEventView, type ScheduledGame, type ScheduledAgeGroup, type ScheduledEventView } from "@/lib/scheduled-games";
 import { PairedBars } from "@/components/about/charts";
 import { chip, segment, segmentItem } from "@/lib/ui-classes";
 import { tFor, type T, type Locale } from "@/lib/i18n";
@@ -105,9 +105,9 @@ function ScheduledTeam({ name, teamId, l, right }: { name: string; teamId: numbe
 
 function ScheduledMatchRow({ g, l }: { g: ScheduledGame; l: L }) {
   const { t, lang } = l;
-  const c = scheduledChances(g.homeTeamId, g.awayTeamId);
-  const gap = c ? Math.abs(c.margin) : 0;
-  const fav = c ? (c.margin >= 0 ? g.home : g.away) : "";
+  const c = scheduledGameChances(g);
+  const gap = Math.abs(c.margin);
+  const fav = c.margin >= 0 ? g.home : g.away;
   return (
     <div className="py-2.5">
       <p className="text-[11px] text-muted-foreground mb-1">
@@ -115,73 +115,20 @@ function ScheduledMatchRow({ g, l }: { g: ScheduledGame; l: L }) {
       </p>
       <div className="flex items-center justify-between gap-3 text-sm">
         <ScheduledTeam name={g.home} teamId={g.homeTeamId} l={l} />
-        <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{c ? `${pct(c.win)} · ${pct(c.draw)} · ${pct(c.loss)}` : "—"}</span>
+        <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{pct(c.win)} · {pct(c.draw)} · {pct(c.loss)}</span>
         <ScheduledTeam name={g.away} teamId={g.awayTeamId} l={l} right />
       </div>
-      {c && <div className="mt-1.5"><OutcomeBar m={c} /></div>}
-      {c && (
-        <p className="mt-1 text-[11px] text-muted-foreground">
-          {gap < 0.25 ? t("Even match") : t(gap >= 1.05 ? "{c} by {g} goals" : "{c} by {g} goal", { c: fav, g: gap.toFixed(1) })}
-        </p>
-      )}
+      <div className="mt-1.5"><OutcomeBar m={c} /></div>
+      <p className="mt-1 text-[11px] text-muted-foreground">
+        {gap < 0.25 ? t("Even match") : t(gap >= 1.05 ? "{c} by {g} goals" : "{c} by {g} goal", { c: fav, g: gap.toFixed(1) })}
+      </p>
     </div>
-  );
-}
-
-/** one flight of a scheduled event, laid out like the divisions of a finished tournament (standings table, games below) */
-function ScheduledDivisionCard({ d, l }: { d: ScheduledDivision; l: L }) {
-  const { t } = l;
-  return (
-    <Card className="mb-4">
-      <CardHeader className="pb-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <CardTitle className="heading-sm">{d.level || d.label}</CardTitle>
-          <span className="text-xs text-muted-foreground">
-            {d.rated ? t("{a} of {b} games with chances", { a: d.rated, b: d.games.length }) : t("no rated matchups")}
-          </span>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-xs text-muted-foreground">
-              <th className="px-4 py-2 w-8">#</th>
-              <th className="px-4 py-2">{t("Team")}</th>
-              <th className="px-3 py-2 text-right" title={t("Current rating")}>{t("Rating")}</th>
-              <th className="px-4 py-2 text-right hidden sm:table-cell" title={t("Rank among listed California teams of this age and gender. Out-of-state teams show their rank in their own state.")}>{t("California rank")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.teams.map((r, i) => (
-              <tr key={r.key} className="border-b last:border-b-0 border-border/50">
-                <td className="px-4 py-2 tabular-nums text-muted-foreground">{i + 1}</td>
-                <td className="px-4 py-2">
-                  {r.teamId !== null
-                    ? <Link href={`/team/${r.teamId}`} className="font-medium hover:text-primary">{r.name}</Link>
-                    : <span className="font-medium">{r.name}</span>}
-                  {r.club && r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="ml-2 text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
-                  {r.rating === null && <span className="ml-2 text-xs text-muted-foreground">({t("no data")})</span>}
-                </td>
-                <td className="px-3 py-2 text-right tabular-nums">{r.rating === null ? "—" : r.rating.toFixed(1)}</td>
-                <td className="px-4 py-2 text-right tabular-nums hidden sm:table-cell">{r.westRank ? `#${r.westRank}` : r.homeRank ?? "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <details className="border-t border-[var(--surface-line)]">
-          <summary className="cursor-pointer px-6 py-4 text-xs text-muted-foreground hover:text-foreground">{t("{n} games", { n: d.games.length })}</summary>
-          <div className="grid gap-x-8 px-6 pb-3 md:grid-cols-2">
-            {d.games.map((g) => <ScheduledMatchRow key={g.id} g={g} l={l} />)}
-          </div>
-        </details>
-      </CardContent>
-    </Card>
   );
 }
 
 const PAGE_SIZE = 300;
 
-function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEventView; sp: { view?: string; age?: string; page?: string }; l: L }) {
+function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEventView; sp: { view?: string; gender?: string; age?: string; bracket?: string; page?: string }; l: L }) {
   const { t, lang } = l;
   const base = `/events/${ev.id}`;
   const tab = segmentItem;
@@ -241,11 +188,23 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
   }
 
   const pill = chip;
-  const short = (g: ScheduledAgeGroup) => `${g.gender === "Girls" ? "G" : "B"}${g.ageGroup}`;
+  const genders = (["Boys", "Girls"] as const).filter((g) => v.groups.some((x) => x.gender === g));
+  const gender = genders.find((g) => g === sp.gender) ?? genders[0];
+  const agesFor = (g: string) => v.groups.filter((x) => x.gender === g).map((x) => x.ageGroup);
+  const ageGroups = v.groups.filter((x) => x.gender === gender);
   const ratedCount = (g: ScheduledAgeGroup) => g.divisions.reduce((n, d) => n + d.rated, 0);
   // no age picked: open the age group with the most predicted games (the youngest groups have almost no ratings yet)
-  const group = v.groups.find((g) => g.key === sp.age) ?? [...v.groups].sort((a, b) => ratedCount(b) - ratedCount(a))[0];
-  const rated = v.groups.reduce((n, g) => n + ratedCount(g), 0);
+  const group = ageGroups.find((x) => x.ageGroup === sp.age) ?? [...ageGroups].sort((a, b) => ratedCount(b) - ratedCount(a))[0];
+  const brackets = group.divisions;
+  const bracket = brackets.find((d) => d.level === sp.bracket) ?? [...brackets].sort((a, b) => b.rated - a.rated)[0];
+  const groups = scheduledGroupPredictions(bracket);
+  const href = (g: string, a?: string, b?: string) => {
+    const q = new URLSearchParams();
+    q.set("gender", g);
+    if (a) q.set("age", a);
+    if (b) q.set("bracket", b);
+    return `${base}?${q}`;
+  };
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       {heading}
@@ -254,26 +213,42 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
         <CardContent className="text-sm text-muted-foreground space-y-1.5">
           <p>
             <span className="font-semibold text-foreground">{t("How these predictions work.")}</span>{" "}
-            {t("Each match is predicted from the two teams' ratings: we look at how often teams with the same rating gap won, drew or lost in real games over the last 15 months.")}
+            {t("Each match is predicted from the two teams' ratings: we look at how often teams with the same rating gap won, drew or lost in real games over the last 15 months. Each group is then played out 10,000 times to get every team's chance of finishing first.")}
           </p>
           <p>
             {t("Each bar shows the chance of a")}{" "}
             <span className="font-medium text-foreground">{t("left-team win")}</span>
             {t(", a draw and a right-team win.")}{" "}
-            {t("{a} of {b} games have a rating for both teams. Games marked “no data” have a team we have no rating for yet. Teams in each division are listed by rating until the games are played.", { a: rated, b: v.games.length })}
+            {t("{a} of {b} teams have a rating. Teams marked “no data” are treated as an average team in their age group.", { a: v.ratedTeams.toLocaleString(), b: v.teams.toLocaleString() })}
           </p>
         </CardContent>
       </Card>
 
-      <div className="mb-6 flex flex-wrap gap-2">
-        {v.groups.map((g) => (
-          <Link key={g.key} href={`${base}?age=${encodeURIComponent(g.key)}`} scroll={false} className={pill(g.key === group.key)}>{short(g)}</Link>
+      <div className="mb-2 flex flex-wrap gap-2">
+        {genders.map((g) => (
+          <Link key={g} href={href(g, agesFor(g).includes(group.ageGroup) ? group.ageGroup : undefined)} scroll={false} className={pill(g === gender)}>{t(g)}</Link>
+        ))}
+      </div>
+      <div className="mb-2 flex flex-wrap gap-2">
+        {ageGroups.map((a) => (
+          <Link key={a.key} href={href(gender, a.ageGroup)} scroll={false} className={pill(a.key === group.key)}>{a.ageGroup}</Link>
+        ))}
+      </div>
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted-foreground">{t("Bracket:")}</span>
+        {brackets.map((d) => (
+          <Link key={d.label} href={href(gender, group.ageGroup, d.level)} scroll={false} className={pill(d.label === bracket.label)}>{d.level || d.label}</Link>
         ))}
       </div>
 
-      <section key={group.key} className="mb-8">
-        <p className="lowbrow mb-3">{t(group.gender)} {group.ageGroup}</p>
-        {group.divisions.map((d) => <ScheduledDivisionCard key={d.label} d={d} l={l} />)}
+      <section key={bracket.label} className="mb-8">
+        <h2 className="heading mb-1">{bracket.label}</h2>
+        <p className="lowbrow mb-4">
+          {t("{n} teams", { n: bracket.teams.length })} · {t("{n} groups", { n: groups.length })} · {t("{n} games", { n: bracket.games.length })}
+        </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {groups.map((g) => <GroupCard key={g.name} g={g} l={l} />)}
+        </div>
       </section>
 
       <p className="mt-10 text-xs text-muted-foreground">
@@ -539,7 +514,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
     const ev = getUpcomingEvents().events.find((x) => x.id === eventId);
     const v = ev ? scheduledEventView(ev.name) : null;
     if (!ev || !v || v.games.length === 0) notFound();
-    const sp = (await searchParams) as { view?: string; age?: string; page?: string };
+    const sp = (await searchParams) as { view?: string; gender?: string; age?: string; bracket?: string; page?: string };
     return <ScheduledEvent ev={ev} v={v} sp={sp} l={l} />;
   }
   const e = p.event;
