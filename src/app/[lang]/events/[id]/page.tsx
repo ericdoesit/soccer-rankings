@@ -8,6 +8,7 @@ import { TrackEventButton } from "@/components/track-event-button";
 import { PairedBars } from "@/components/about/charts";
 import { chip, segment, segmentItem } from "@/lib/ui-classes";
 import { tFor, type T, type Locale } from "@/lib/i18n";
+import { prettyEventName } from "@/lib/event-name";
 
 type L = { t: T; lang: Locale };
 
@@ -162,13 +163,13 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
   const heading = (
     <>
       <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">&larr; {t("Upcoming events")}</Link>
-      <h1 className="display mt-2 mb-2">{ev.name}</h1>
+      <h1 className="display mt-2 mb-2">{prettyEventName(ev.name)}</h1>
       <p className="lowbrow mb-4">
         {formatDates(ev.start, ev.end, lang)}{ev.city ? ` · ${ev.city}, ${ev.state}` : ` · ${ev.state}`} · {t("{n} games", { n: v.games.length.toLocaleString() })} · {t("{n} teams", { n: v.teams.toLocaleString() })} · {t("{n} divisions", { n: v.divisions })}
       </p>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {ev.kind !== "Tournament" && <Badge variant="secondary">{t(ev.kind)}</Badge>}
-        <TrackEventButton event={{ id: ev.id, name: ev.name, start: ev.start, end: ev.end, place: ev.city ? `${ev.city}, ${ev.state}` : ev.state }} />
+        <TrackEventButton event={{ id: ev.id, name: prettyEventName(ev.name), start: ev.start, end: ev.end, place: ev.city ? `${ev.city}, ${ev.state}` : ev.state }} />
       </div>
     </>
   );
@@ -543,12 +544,12 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">&larr; {t("Upcoming events")}</Link>
-      <h1 className="display mt-2">{e.name}</h1>
+      <h1 className="display mt-2">{prettyEventName(e.name)}</h1>
       <p className="mt-1 text-muted-foreground">
         {formatDates(e.start, e.end, lang)}{e.venue ? ` · ${e.venue}` : ""}{e.city ? ` · ${e.city}, ${e.state}` : ""}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <TrackEventButton event={{ id: eventId, name: e.name, start: e.start ?? "", end: e.end ?? null, place: e.city ? `${e.city}, ${e.state}` : (e.state ?? "") }} />
+        <TrackEventButton event={{ id: eventId, name: prettyEventName(e.name), start: e.start ?? "", end: e.end ?? null, place: e.city ? `${e.city}, ${e.state}` : (e.state ?? "") }} />
         {e.league && <Badge variant="secondary">{e.league}</Badge>}
         {e.gender && <Badge variant="outline">{t(e.gender)}</Badge>}
       </div>

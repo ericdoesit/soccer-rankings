@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useT } from "@/components/locale-provider";
 import { useTrackedEvents } from "@/lib/follow-events";
+import { prettyEventName } from "@/lib/event-name";
 
 export function FollowedEvents({ lang }: { lang: "en" | "es" }) {
   const t = useT();
@@ -19,7 +20,7 @@ export function FollowedEvents({ lang }: { lang: "en" | "es" }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map((e) => (
           <Link key={e.id} href={`/events/${e.id}`} className="surface block p-5 hover:text-primary">
-            <p className="break-words font-semibold leading-snug">{e.name}</p>
+            <p className="break-words font-semibold leading-snug">{prettyEventName(e.name)}</p>
             <p className="mt-1 break-words text-xs leading-snug text-muted-foreground">
               {day(e.start)}{e.end && e.end !== e.start ? ` – ${day(e.end)}` : ""}{e.place ? ` · ${e.place}` : ""}
             </p>

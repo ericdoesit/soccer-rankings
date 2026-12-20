@@ -8,6 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { getPastEvents } from "@/lib/past-events";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import { tFor } from "@/lib/i18n";
+import { prettyEventName } from "@/lib/event-name";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/events">) {
   const { t } = await tFor(params);
@@ -67,7 +68,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
             <p className="lowbrow mb-2">{t("Predictions")}</p>
             {withPredictions.map((e) => (
               <Link key={e.id} href={`/events/${e.id}`} className="flex flex-wrap items-baseline justify-between gap-2 py-1 hover:underline">
-                <span className="font-semibold">{e.name}</span>
+                <span className="font-semibold">{prettyEventName(e.name)}</span>
                 <span className="text-sm text-muted-foreground">{formatDates(e.start, e.end, lang)} · {e.city ? `${e.city}, ` : ""}{e.state}</span>
               </Link>
             ))}
@@ -87,7 +88,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
                   const row = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3.5">
                       <span className="w-40 shrink-0 text-sm tabular-nums text-muted-foreground">{formatDates(e.start, e.end, lang)}</span>
-                      <span className="flex-1 min-w-[12rem] text-sm font-medium">{e.name}</span>
+                      <span className="flex-1 min-w-[12rem] text-sm font-medium">{prettyEventName(e.name)}</span>
                       <span className="text-sm text-muted-foreground">{e.city ? `${e.city}, ` : ""}{e.state}</span>
                       {e.kind !== "Tournament" && <Badge variant="secondary">{t(e.kind)}</Badge>}
                       {e.lastEditionGames ? <span className="text-xs text-muted-foreground">{t("last time {n} games", { n: e.lastEditionGames.toLocaleString() })}</span> : null}

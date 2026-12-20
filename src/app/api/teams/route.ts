@@ -30,7 +30,7 @@ export async function GET(request: Request) {
     const next = picks.filter((p) => p.date >= today && (p.homeTeamId === id || p.awayTeamId === id)).sort((a, b) => a.date.localeCompare(b.date))[0];
     out.push({
       id, name: team.name, club: team.club, ageGroup: team.ageGroup, gender: team.gender, state: team.state,
-      rating: team.score, rank, rankChange: rank !== null && lastWeek !== null ? lastWeek - rank : null,
+      rating: team.score, rank, notRankedReason: rank === null ? team.notRankedReason ?? null : null, games: team.gamesPlayed, record: `${team.wins}-${team.losses}-${team.draws}`, rankChange: rank !== null && lastWeek !== null ? lastWeek - rank : null,
       last: g ? { matchId: g.id, date: g.date, opponent: g.opponentName, opponentId: g.opponentId, us: g.teamScore, them: g.opponentScore, result: g.result, event: g.tournamentName } : null,
       next: next ? {
         date: next.date, opponent: next.homeTeamId === id ? next.away : next.home,

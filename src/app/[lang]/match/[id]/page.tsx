@@ -5,6 +5,7 @@ import { clubSlugFor, getListedRank } from "@/lib/explore";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { tFor, type Locale } from "@/lib/i18n";
+import { prettyEventName } from "@/lib/event-name";
 
 function FormBadge({ result, lang }: { result: "W" | "L" | "D"; lang: Locale }) {
   const colors = {
@@ -52,7 +53,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
         <CardContent>
           {/* Tournament + Date */}
           <div className="mb-4 text-center text-xs text-muted-foreground">
-            {match.tournamentName} &middot; {match.date}
+            {prettyEventName(match.tournamentName)} &middot; {match.date}
           </div>
 
           {/* Score Row */}

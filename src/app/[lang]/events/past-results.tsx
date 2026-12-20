@@ -6,6 +6,7 @@ import { AREAS } from "@/lib/explore";
 import { chip } from "@/lib/ui-classes";
 import { ChevronRight } from "lucide-react";
 import type { Locale, T } from "@/lib/i18n";
+import { prettyEventName } from "@/lib/event-name";
 
 /** Finished tournaments, newest first; each links to its results (/tournament/<name>). */
 export function PastResults({ q, state, t, lang }: { q: string; state: string; t: T; lang: Locale }) {
@@ -44,7 +45,7 @@ export function PastResults({ q, state, t, lang }: { q: string; state: string; t
                   <Link key={e.name} href={`/tournament/${encodeURIComponent(e.name)}`}
                     className="group flex flex-wrap items-center gap-x-4 gap-y-1 py-3.5">
                     <span className="w-40 shrink-0 text-sm tabular-nums text-muted-foreground">{formatDates(e.start, e.end, lang)}</span>
-                    <span className="flex-1 min-w-[12rem] text-sm font-medium">{e.name}</span>
+                    <span className="flex-1 min-w-[12rem] text-sm font-medium">{prettyEventName(e.name)}</span>
                     {e.state && <span className="text-sm text-muted-foreground">{label(e.state)}</span>}
                     <span className="text-xs text-muted-foreground tabular-nums">{t("{n} games", { n: e.games.toLocaleString() })} · {t("{n} teams", { n: e.teams.toLocaleString() })}</span>
                     <span className="row-arrow" aria-hidden><ChevronRight strokeWidth={2} /></span>

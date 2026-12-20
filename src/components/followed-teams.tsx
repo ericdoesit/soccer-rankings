@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StarIcon } from "lucide-react";
 import { useT } from "@/components/locale-provider";
+import { reasonT } from "@/lib/reason-text";
 import { useFollowed } from "@/lib/follow";
+import { prettyEventName } from "@/lib/event-name";
 
 interface Summary {
   id: number; name: string; club: string; ageGroup: string; gender: string; state: string;
-  rating: number; rank: number | null; rankChange: number | null;
+  rating: number; rank: number | null; notRankedReason: string | null; games: number; record: string; rankChange: number | null;
   last: { matchId: number; date: string; opponent: string; us: number; them: number; result: "W" | "L" | "D"; event: string } | null;
   next: { date: string; opponent: string; win: number; draw: number; loss: number } | null;
 }
@@ -53,19 +55,27 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
                 <Link href={`/team/${tm.id}`} className="block break-words font-semibold leading-snug hover:text-primary">{tm.name}</Link>
                 <p className="mt-1 break-words text-xs leading-snug text-muted-foreground">{tm.club} · {tm.ageGroup} {G(tm.gender)}</p>
               </div>
-              <div className="text-right">
-                <p className="stat-number text-2xl leading-none">{tm.rank !== null ? `#${tm.rank}` : tm.rating.toFixed(1)}</p>
-                <p className="lowbrow mt-1.5 leading-none">
-                  {tm.rank !== null ? t("California") : t("Rating")}
-                  {tm.rankChange ? <span className={tm.rankChange > 0 ? "text-green-600" : "text-red-500"}> {tm.rankChange > 0 ? "▲" : "▼"}{Math.abs(tm.rankChange)}</span> : null}
-                </p>
-              </div>
+              {tm.rank !== null ? (
+                <div className="text-right">
+                  <p className="stat-number text-2xl leading-none">#{tm.rank}</p>
+                  <p className="lowbrow mt-1.5 leading-none">
+                    {t("California")}
+                    {tm.rankChange ? <span className={tm.rankChange > 0 ? "text-green-600" : "text-red-500"}> {tm.rankChange > 0 ? "▲" : "▼"}{Math.abs(tm.rankChange)}</span> : null}
+                  </p>
+                </div>
+              ) : (
+                <div className="max-w-[9rem] text-right">
+                  <p className="text-lg font-semibold leading-none text-muted-foreground">{t("Not ranked")}</p>
+                  <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{tm.notRankedReason ? reasonT(tm.notRankedReason, t) : t("not enough games")}</p>
+                  <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Rating")} {tm.rating.toFixed(1)} · {tm.record}</p>
+                </div>
+              )}
             </div>
             {tm.last && (
               <Link href={`/match/${tm.last.matchId}`} className="block border-t border-border/60 pt-3 text-sm leading-snug hover:text-primary">
                 <span className="lowbrow mr-2">{t("Last")}</span>
                 <span className="font-semibold">{letter(tm.last.result)} {tm.last.us}–{tm.last.them}</span> {t("vs")} {tm.last.opponent}
-                <span className="mt-1 block text-xs text-muted-foreground">{day(tm.last.date)} · {tm.last.event}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{day(tm.last.date)} · {prettyEventName(tm.last.event)}</span>
               </Link>
             )}
             {tm.next && (

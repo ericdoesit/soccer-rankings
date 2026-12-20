@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
-import { BallMark } from "@/components/ball-mark";
+import { MascotMark } from "@/components/ball-mark";
 import "./globals.css";
 import { TableSorter } from "@/components/table-sorter";
 import { SiteNav } from "@/components/site-nav";
@@ -52,7 +52,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <header className="sticky top-0 z-50 bg-background/85 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
             <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={t("Youth Soccer Rankings home")}>
-              <BallMark />
+              <MascotMark />
               <span className="heading-sm hidden xl:inline">{t("Youth Soccer Rankings")}</span>
             </Link>
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">

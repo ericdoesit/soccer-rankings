@@ -14,6 +14,7 @@ import { FollowedEvents } from "@/components/followed-events";
 import { LeagueOverlap, PairedBars } from "@/components/about/charts";
 import { ChevronRight } from "lucide-react";
 import { tFor, numberLocale, type Locale } from "@/lib/i18n";
+import { prettyEventName } from "@/lib/event-name";
 
 const stateLabel = (code: string) => AREAS.find((a) => a.code === code)?.name ?? code;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -281,7 +282,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                     className="group grid gap-x-6 gap-y-2 px-6 py-4 transition-colors duration-300 hover:bg-muted/50 hover:duration-150 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,2.4fr)_30px] lg:items-center"
                   >
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium">{e.name}</span>
+                      <span className="block text-sm font-medium">{prettyEventName(e.name)}</span>
                       <span className="block text-xs text-muted-foreground">
                         {formatDates(e.start, e.end, lang)}{e.state ? ` · ${e.state}` : ""}
                       </span>

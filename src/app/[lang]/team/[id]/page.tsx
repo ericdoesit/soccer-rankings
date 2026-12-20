@@ -13,18 +13,9 @@ import { UpcomingGames } from "@/components/upcoming-games";
 import { getUpcomingGames } from "@/lib/upcoming-games";
 import { FollowButton } from "@/components/follow-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { tFor, type T } from "@/lib/i18n";
-
-/** reasons are written in English by the data build; numbers and state codes are pulled out first */
-function reasonT(r: string, t: T) {
-  const m = r.match(/^fewer than (\d+) (.+)$/);
-  if (m) return t("fewer than {n} " + m[2].replace(/\d+/g, "#"), { n: m[1] });
-  const st = r.match(/^([A-Z]{2}) teams aren't ranked (.*)$/);
-  if (st) return t("{s} teams aren't ranked (limited competition against the West)", { s: st[1] });
-  const ns = r.match(/^no games yet this season \((.+)\)$/);
-  if (ns) return t("no games yet this season ({s})", { s: ns[1] });
-  return t(r);
-}
+import { tFor } from "@/lib/i18n";
+import { reasonT } from "@/lib/reason-text";
+import { prettyEventName } from "@/lib/event-name";
 
 // Cached after the first visit and rebuilt at most once a week (the data only changes when a new data
 // release is published, which also resets the cache). Pages built on demand: none are prebuilt at deploy.
@@ -252,7 +243,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
               <div>
                 <p className="lowbrow">{t("This season")}</p>
                 <ul className="mt-1 space-y-0.5">
-                  {ctx.divisions.map((d) => <li key={d.event + d.division}>{d.event} · <span className="text-muted-foreground">{d.division}</span></li>)}
+                  {ctx.divisions.map((d) => <li key={d.event + d.division}>{prettyEventName(d.event)} · <span className="text-muted-foreground">{d.division}</span></li>)}
                 </ul>
               </div>
             )}
@@ -355,7 +346,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                       {game.tournamentName && (
                         <Link href={leagueSlugForEvent(game.tournamentName) ? `/league/${leagueSlugForEvent(game.tournamentName)}` : `/tournament/${encodeURIComponent(game.tournamentName)}`}
                           className="hover:text-primary hover:underline transition-colors">
-                          {game.tournamentName}
+                          {prettyEventName(game.tournamentName)}
                         </Link>
                       )}
                     </td>

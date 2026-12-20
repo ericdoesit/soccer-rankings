@@ -7,6 +7,7 @@ import { DivisionView } from "./division-view";
 import { getEventAccuracy } from "@/lib/event-accuracy";
 import { segment, segmentItem } from "@/lib/ui-classes";
 import { tFor } from "@/lib/i18n";
+import { prettyEventName } from "@/lib/event-name";
 
 // Big leagues have 20K+ games; rendering them all produced a 32 MB page.
 const PAGE_SIZE = 300;
@@ -62,7 +63,7 @@ export default async function TournamentPage({ params, searchParams }: PageProps
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="display mb-2">{tournamentName}</h1>
+      <h1 className="display mb-2">{prettyEventName(tournamentName)}</h1>
       {tabs}
       <div className="flex gap-4 mb-8">
         <span className="lowbrow">{t("{n} games", { n: games.length })}</span>
