@@ -1,4 +1,4 @@
-import { getUpcomingEvents } from "@/lib/events";
+import { getUpcomingEvents, hasEventPage } from "@/lib/events";
 import { leagueSlugForEvent } from "@/lib/explore";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -90,7 +90,7 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
       {nextEvent && (
         <p className="mt-2 text-sm text-muted-foreground">
           {t("Next event:")}{" "}
-          {nextEvent.predictions
+          {hasEventPage(nextEvent)
             ? <Link href={`/events/${nextEvent.id}`} className="font-medium text-primary hover:underline">{nextEvent.name}</Link>
             : <span className="font-medium text-foreground">{nextEvent.name}</span>}
           {" · "}{nextEvent.start && fmtDay(nextEvent.start)}{nextEvent.end ? ` – ${fmtDay(nextEvent.end)}` : ""}

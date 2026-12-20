@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { getUpcomingEvents, formatDates, monthLabel } from "@/lib/events";
+import { getUpcomingEvents, hasEventPage, formatDates, monthLabel } from "@/lib/events";
 import { PastResults } from "./past-results";
 import { segment, segmentItem } from "@/lib/ui-classes";
 import { ChevronRight } from "lucide-react";
@@ -48,7 +48,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
     const k = e.start.slice(0, 7);
     byMonth.set(k, [...(byMonth.get(k) ?? []), e]);
   }
-  const withPredictions = events.filter((e) => e.predictions);
+  const withPredictions = events.filter(hasEventPage);
 
   return (
     <div className={PAGE_WRAP}>
@@ -91,11 +91,11 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
                       <span className="text-sm text-muted-foreground">{e.city ? `${e.city}, ` : ""}{e.state}</span>
                       {e.kind !== "Tournament" && <Badge variant="secondary">{t(e.kind)}</Badge>}
                       {e.lastEditionGames ? <span className="text-xs text-muted-foreground">{t("last time {n} games", { n: e.lastEditionGames.toLocaleString() })}</span> : null}
-                      {e.predictions && <Badge>{t("Predictions")}</Badge>}
-                      {e.predictions && <span className="row-arrow ml-auto" aria-hidden><ChevronRight strokeWidth={2} /></span>}
+                      {hasEventPage(e) && <Badge>{t("Predictions")}</Badge>}
+                      {hasEventPage(e) && <span className="row-arrow ml-auto" aria-hidden><ChevronRight strokeWidth={2} /></span>}
                     </div>
                   );
-                  return e.predictions
+                  return hasEventPage(e)
                     ? <Link key={e.id} href={`/events/${e.id}`} className="group block">{row}</Link>
                     : <div key={e.id}>{row}</div>;
                 })}

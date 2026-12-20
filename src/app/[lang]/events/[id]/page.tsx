@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getPrediction, formatDates, type PredTeam, type PredMatch, type PredGroup, type KnockoutRow, type EventScore } from "@/lib/events";
+import { getPrediction, getUpcomingEvents, formatDates, type PredTeam, type PredMatch, type PredGroup, type KnockoutRow, type EventScore, type UpcomingEvent } from "@/lib/events";
+import { hasRating, scheduledChances, scheduledGamesForEvent, type ScheduledGame } from "@/lib/scheduled-games";
+import { AGE_ORDER } from "@/lib/explore";
 import { PairedBars } from "@/components/about/charts";
 import { chip } from "@/lib/ui-classes";
 import { tFor, type T, type Locale } from "@/lib/i18n";
@@ -12,8 +14,11 @@ type L = { t: T; lang: Locale };
 export async function generateMetadata({ params }: PageProps<"/[lang]/events/[id]">) {
   const { id } = await params;
   const { t } = await tFor(params);
-  const p = getPrediction(Number(id));
-  return { title: p ? `${t("{e} predictions", { e: p.event.name })} · Youth Soccer Rankings` : `${t("Event")} · Youth Soccer Rankings` };
+  const eventId = Number(id);
+  const p = getPrediction(eventId);
+  const ev = p ? null : getUpcomingEvents().events.find((e) => e.id === eventId);
+  const name = p?.event.name ?? (ev && scheduledGamesForEvent(ev.name).length ? ev.name : null);
+  return { title: name ? `${t("{e} predictions", { e: name })} · Youth Soccer Rankings` : `${t("Event")} · Youth Soccer Rankings` };
 }
 
 const pct = (x: number | undefined) => `${Math.round(100 * (x ?? 0))}%`;
@@ -39,7 +44,7 @@ function TeamName({ t, l }: { t: PredTeam; l: L }) {
   );
 }
 
-function OutcomeBar({ m }: { m: PredMatch }) {
+function OutcomeBar({ m }: { m: { win: number; draw: number; loss: number } }) {
   return (
     <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
       <div className="bg-primary" style={{ width: pct(m.win) }} />
@@ -82,6 +87,145 @@ function MatchRow({ m: raw, l }: { m: PredMatch; l: L }) {
             <span className={actual === call ? "text-foreground" : undefined}>{actual === call ? t("✓ called it") : t("✗ missed")}</span>
           </>
         )}
+      </p>
+    </div>
+  );
+}
+
+// ---- scheduled events (collected event schedules, no predictions file): the games and our chances ----
+
+/** "Boys U10 Elite Cup II" → gender, age group and flight */
+function parseDivision(division: string) {
+  const m = /^(Boys|Girls)\s+(U\d+)\s*(.*)$/i.exec(division.trim());
+  return m ? { gender: m[1] === "Girls" ? "Girls" : "Boys", age: m[2].toUpperCase(), level: m[3].trim() } : { gender: "Boys", age: division.trim(), level: "" };
+}
+/** flights, top to bottom (Super Cup → Classic Cup); a flight's II comes right after it */
+const FLIGHT_ORDER = ["super cup", "elite cup", "premier cup", "classic cup"];
+const flightRank = (level: string) => {
+  const i = FLIGHT_ORDER.indexOf(level.toLowerCase().replace(/\s+ii$/, ""));
+  return i < 0 ? 999 : i * 10 + (/\sii$/i.test(level) ? 1 : 0);
+};
+
+function ScheduledTeam({ name, teamId, l, right }: { name: string; teamId: number | null; l: L; right?: boolean }) {
+  const rated = hasRating(teamId);
+  return (
+    <span className={`truncate ${right ? "text-right" : ""}`}>
+      {rated ? <Link href={`/team/${teamId}`} className="hover:underline">{name}</Link> : name}
+      {!rated && <span className="ml-1.5 text-[11px] text-muted-foreground">({l.t("no data")})</span>}
+    </span>
+  );
+}
+
+function ScheduledMatchRow({ g, l }: { g: ScheduledGame; l: L }) {
+  const { t, lang } = l;
+  const c = scheduledChances(g.homeTeamId, g.awayTeamId);
+  const gap = c ? Math.abs(c.margin) : 0;
+  const fav = c ? (c.margin >= 0 ? g.home : g.away) : "";
+  return (
+    <div className="py-2.5">
+      <p className="text-[11px] text-muted-foreground mb-1">
+        #{g.id} · {formatDates(g.date, null, lang)} {g.time}{g.location ? ` · ${g.location}` : ""}
+      </p>
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <ScheduledTeam name={g.home} teamId={g.homeTeamId} l={l} />
+        <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{c ? `${pct(c.win)} · ${pct(c.draw)} · ${pct(c.loss)}` : "—"}</span>
+        <ScheduledTeam name={g.away} teamId={g.awayTeamId} l={l} right />
+      </div>
+      {c && <div className="mt-1.5"><OutcomeBar m={c} /></div>}
+      {c && (
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {gap < 0.25 ? t("Even match") : t(gap >= 1.05 ? "{c} by {g} goals" : "{c} by {g} goal", { c: fav, g: gap.toFixed(1) })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ScheduledEvent({ ev, games, sp, l }: { ev: UpcomingEvent; games: ScheduledGame[]; sp: { gender?: string; age?: string; level?: string }; l: L }) {
+  const { t, lang } = l;
+  const divisions = [...games.reduce((m, g) => m.set(g.division, [...(m.get(g.division) ?? []), g]), new Map<string, ScheduledGame[]>())]
+    .map(([label, list]) => ({ label, games: list, rated: list.filter((g) => hasRating(g.homeTeamId) && hasRating(g.awayTeamId)).length, ...parseDivision(label) }))
+    .sort((a, b) => a.gender.localeCompare(b.gender) || AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age) || flightRank(a.level) - flightRank(b.level) || a.label.localeCompare(b.label));
+  const genders = (["Boys", "Girls"] as const).filter((g) => divisions.some((d) => d.gender === g));
+  const agesFor = (g: string) => [...new Set(divisions.filter((d) => d.gender === g).map((d) => d.age))].sort((a, b) => AGE_ORDER.indexOf(a) - AGE_ORDER.indexOf(b));
+  const flightsFor = (g: string, a: string) => divisions.filter((d) => d.gender === g && d.age === a).sort((x, y) => flightRank(x.level) - flightRank(y.level) || x.level.localeCompare(y.level));
+  const mostRated = <T extends { rated: number }>(list: T[]) => list.reduce((a, b) => (b.rated > a.rated ? b : a));
+  // no query params: open the division with the most predicted games (young age groups often have no ratings yet)
+  const gender = genders.find((g) => g === sp.gender) ?? genders[0];
+  const ages = agesFor(gender);
+  const bestAge = mostRated(ages.map((a) => ({ age: a, rated: flightsFor(gender, a).reduce((n, d) => n + d.rated, 0) }))).age;
+  const age = ages.find((a) => a === sp.age) ?? bestAge;
+  const flights = flightsFor(gender, age);
+  const division = flights.find((d) => d.level === sp.level) ?? mostRated(flights);
+  const rated = divisions.reduce((n, d) => n + d.rated, 0);
+  const teams = new Set(division.games.flatMap((g) => [g.home, g.away])).size;
+  const hrefFor = (g: string, a?: string, lv?: string) => {
+    const q = new URLSearchParams();
+    q.set("gender", g);
+    if (a) q.set("age", a);
+    if (lv) q.set("level", lv);
+    return `/events/${ev.id}?${q}#games`;
+  };
+  const pill = chip;
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">&larr; {t("Upcoming events")}</Link>
+      <h1 className="display mt-2">{ev.name}</h1>
+      <p className="mt-1 text-muted-foreground">
+        {formatDates(ev.start, ev.end, lang)}{ev.city ? ` · ${ev.city}, ${ev.state}` : ` · ${ev.state}`}
+      </p>
+      {ev.kind !== "Tournament" && (
+        <div className="mt-2 flex flex-wrap gap-2"><Badge variant="secondary">{t(ev.kind)}</Badge></div>
+      )}
+
+      <Card className="mt-6">
+        <CardContent className="text-sm text-muted-foreground space-y-1.5">
+          <p>
+            <span className="font-semibold text-foreground">{t("How these predictions work.")}</span>{" "}
+            {t("Each match is predicted from the two teams' ratings: we look at how often teams with the same rating gap won, drew or lost in real games over the last 15 months.")}
+          </p>
+          <p>
+            {t("Each bar shows the chance of a")}{" "}
+            <span className="font-medium text-foreground">{t("left-team win")}</span>
+            {t(", a draw and a right-team win.")}{" "}
+            {t("{a} of {b} games have a rating for both teams. Games marked “no data” have a team we have no rating for yet.", { a: rated, b: games.length })}
+          </p>
+        </CardContent>
+      </Card>
+
+      <nav className="mt-6 space-y-2" aria-label={t("Age groups")}>
+        <div className="flex flex-wrap gap-2">
+          {genders.map((g) => (
+            <Link key={g} href={hrefFor(g, agesFor(g).includes(age) ? age : undefined)} scroll={false} className={pill(g === gender)}>{t(g)}</Link>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {ages.map((a) => (
+            <Link key={a} href={hrefFor(gender, a)} scroll={false} className={pill(a === age)}>{a}</Link>
+          ))}
+        </div>
+        {flights.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-muted-foreground">{t("Flight:")}</span>
+            {flights.map((d) => (
+              <Link key={d.label} href={hrefFor(gender, age, d.level)} scroll={false} className={pill(d.level === division.level)}>{d.level}</Link>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      <section id="games" className="mt-10 scroll-mt-20">
+        <h2 className="heading mb-1">{division.label}</h2>
+        <p className="lowbrow mb-4">{t("{n} games", { n: division.games.length })} · {t("{n} teams", { n: teams })}</p>
+        <Card>
+          <CardContent className="grid gap-x-8 md:grid-cols-2">
+            {division.games.map((g) => <ScheduledMatchRow key={g.id} g={g} l={l} />)}
+          </CardContent>
+        </Card>
+      </section>
+
+      <p className="mt-10 text-xs text-muted-foreground">
+        {t("Chances use our current ratings. Games are as scheduled; fields and times can change.")}
       </p>
     </div>
   );
@@ -332,12 +476,20 @@ function BracketCard({ g, l }: { g: PredGroup; l: L }) {
   );
 }
 
-export default async function EventPage({ params }: PageProps<"/[lang]/events/[id]">) {
+export default async function EventPage({ params, searchParams }: PageProps<"/[lang]/events/[id]">) {
   const { id } = await params;
   const l = await tFor(params);
   const { t, lang } = l;
-  const p = getPrediction(Number(id));
-  if (!p) notFound();
+  const eventId = Number(id);
+  const p = getPrediction(eventId);
+  if (!p) {
+    // no predictions file yet: an event with a collected schedule shows its games and our chances
+    const ev = getUpcomingEvents().events.find((x) => x.id === eventId);
+    const games = ev ? scheduledGamesForEvent(ev.name) : [];
+    if (!ev || games.length === 0) notFound();
+    const sp = (await searchParams) as { gender?: string; age?: string; level?: string };
+    return <ScheduledEvent ev={ev} games={games} sp={sp} l={l} />;
+  }
   const e = p.event;
 
   return (

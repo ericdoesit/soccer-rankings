@@ -12,7 +12,7 @@ export interface MlsPick {
   homeTeamId: number | null; awayTeamId: number | null;
   win: number; draw: number; loss: number; margin: number; location: string | null;
   kind: "league" | "flex" | "pro-pathway"; noData: boolean;
-  /** scheduled tournament games (no chances yet): kickoff text and the event */
+  /** scheduled tournament games (from event schedules): kickoff text and the event */
   time?: string; event?: string; division?: string;
 }
 export interface MlsConference { division: string; ageGroup: string; conference: string; west: boolean; teams: MlsTeamRow[]; upcoming: MlsPick[] }
