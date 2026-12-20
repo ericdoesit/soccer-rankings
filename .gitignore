@@ -46,7 +46,6 @@ next-env.d.ts
 
 /scripts/*
 !/scripts/fetch-data.mjs
-/gotsport_exports/
 
 # local project notes
 /docs/
