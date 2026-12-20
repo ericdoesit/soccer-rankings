@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPrediction, getUpcomingEvents, formatDates, type PredTeam, type PredMatch, type PredGroup, type KnockoutRow, type EventScore, type UpcomingEvent } from "@/lib/events";
 import { hasRating, scheduledGameChances, scheduledGamesForEvent, scheduledGroupPredictions, scheduledEventView, type ScheduledGame, type ScheduledAgeGroup, type ScheduledEventView } from "@/lib/scheduled-games";
+import { TrackEventButton } from "@/components/track-event-button";
 import { PairedBars } from "@/components/about/charts";
 import { chip, segment, segmentItem } from "@/lib/ui-classes";
 import { tFor, type T, type Locale } from "@/lib/i18n";
@@ -28,8 +29,13 @@ function displayName(t: PredTeam) {
   return t.team.toLowerCase().startsWith(first) ? t.team : `${t.club} ${t.team}`;
 }
 
-function TeamName({ t, l }: { t: PredTeam; l: L }) {
-  const name = displayName(t);
+/** inside one age group every team is that age: drop the trailing "U11" (kept when a team plays up from another age) */
+function shortName(name: string, age?: string) {
+  return age ? name.replace(new RegExp(`\\s+${age}$`), "") : name;
+}
+
+function TeamName({ t, l, age }: { t: PredTeam; l: L; age?: string }) {
+  const name = shortName(displayName(t), age);
   const note = t.rating === null ? l.t("no data") : t.match === "club" ? l.t("rating from a related team") : null;
   return (
     <span className="min-w-0">
@@ -53,7 +59,20 @@ function OutcomeBar({ m }: { m: { win: number; draw: number; loss: number } }) {
   );
 }
 
-function MatchRow({ m: raw, l }: { m: PredMatch; l: L }) {
+/** one side of a game: colour key, full team name (wraps, never cut off), chance of winning */
+function SideLine({ swatch, p, children }: { swatch: string; p: number; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <span className="flex min-w-0 items-start gap-2">
+        <span className={`mt-[5px] size-2 shrink-0 rounded-full ${swatch}`} aria-hidden />
+        <span className="min-w-0 break-words leading-snug">{children}</span>
+      </span>
+      <span className="shrink-0 tabular-nums font-semibold">{pct(p)}</span>
+    </div>
+  );
+}
+
+function MatchRow({ m: raw, l, age }: { m: PredMatch; l: L; age?: string }) {
   const { t, lang } = l;
   // scheduled matches: home team on the left, as on the event schedule
   const m = raw.schedule && raw.schedule.home === raw.b.label
@@ -63,21 +82,22 @@ function MatchRow({ m: raw, l }: { m: PredMatch; l: L }) {
   const r = m.result;
   const call = (["win", "draw", "loss"] as const).reduce((x, y) => (m[y] > m[x] ? y : x));
   const actual = r ? (r.a > r.b ? "win" : r.a === r.b ? "draw" : "loss") : null;
+  const side = (x: PredTeam) => (m.schedule ? <TeamName t={x} l={l} age={age} /> : x.club);
   return (
-    <div className="py-2.5">
+    <div className="py-3">
       {m.schedule && (
-        <p className="text-[11px] text-muted-foreground mb-1">
+        <p className="text-[11px] text-muted-foreground mb-1.5">
           #{m.schedule.match}{m.schedule.round ? ` · ${m.schedule.round}` : ""} · {formatDates(m.schedule.date, null, lang)} {m.schedule.time} · {m.schedule.field.replace("Arizona Athletic Grounds - ", "")}
         </p>
       )}
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="truncate">{m.a.club}</span>
-        <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{pct(m.win)} · {pct(m.draw)} · {pct(m.loss)}</span>
-        <span className="truncate text-right">{m.b.club}</span>
+      <div className="space-y-1 text-sm">
+        <SideLine swatch="bg-primary" p={m.win}>{side(m.a)}</SideLine>
+        <SideLine swatch="bg-foreground/70" p={m.loss}>{side(m.b)}</SideLine>
       </div>
-      <div className="mt-1.5"><OutcomeBar m={m} /></div>
+      <div className="mt-2"><OutcomeBar m={m} /></div>
       <p className="mt-1 text-[11px] text-muted-foreground">
-        {gap < 0.25 ? t("Even match") : t(gap >= 1.05 ? "{c} by {g} goals" : "{c} by {g} goal", { c: fav.club, g: gap.toFixed(1) })}
+        {gap < 0.25 ? t("Even match") : t(gap >= 1.05 ? "{c} by {g} goals" : "{c} by {g} goal", { c: shortName(fav.club, age), g: gap.toFixed(1) })}
+        {" · "}{t("Draw {p}", { p: pct(m.draw) })}
         {r && (
           <>
             {" · "}
@@ -93,13 +113,13 @@ function MatchRow({ m: raw, l }: { m: PredMatch; l: L }) {
 
 // ---- scheduled events (collected event schedules, no predictions file): the games and our chances ----
 
-function ScheduledTeam({ name, teamId, l, right }: { name: string; teamId: number | null; l: L; right?: boolean }) {
+function ScheduledTeam({ name, teamId, l }: { name: string; teamId: number | null; l: L }) {
   const rated = hasRating(teamId);
   return (
-    <span className={`truncate ${right ? "text-right" : ""}`}>
+    <>
       {rated ? <Link href={`/team/${teamId}`} className="hover:underline">{name}</Link> : name}
       {!rated && <span className="ml-1.5 text-[11px] text-muted-foreground">({l.t("no data")})</span>}
-    </span>
+    </>
   );
 }
 
@@ -109,18 +129,18 @@ function ScheduledMatchRow({ g, l }: { g: ScheduledGame; l: L }) {
   const gap = Math.abs(c.margin);
   const fav = c.margin >= 0 ? g.home : g.away;
   return (
-    <div className="py-2.5">
-      <p className="text-[11px] text-muted-foreground mb-1">
+    <div className="py-3">
+      <p className="text-[11px] text-muted-foreground mb-1.5">
         #{g.id} · {formatDates(g.date, null, lang)} {g.time}{g.location ? ` · ${g.location}` : ""}
       </p>
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <ScheduledTeam name={g.home} teamId={g.homeTeamId} l={l} />
-        <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{pct(c.win)} · {pct(c.draw)} · {pct(c.loss)}</span>
-        <ScheduledTeam name={g.away} teamId={g.awayTeamId} l={l} right />
+      <div className="space-y-1 text-sm">
+        <SideLine swatch="bg-primary" p={c.win}><ScheduledTeam name={g.home} teamId={g.homeTeamId} l={l} /></SideLine>
+        <SideLine swatch="bg-foreground/70" p={c.loss}><ScheduledTeam name={g.away} teamId={g.awayTeamId} l={l} /></SideLine>
       </div>
-      <div className="mt-1.5"><OutcomeBar m={c} /></div>
+      <div className="mt-2"><OutcomeBar m={c} /></div>
       <p className="mt-1 text-[11px] text-muted-foreground">
         {gap < 0.25 ? t("Even match") : t(gap >= 1.05 ? "{c} by {g} goals" : "{c} by {g} goal", { c: fav, g: gap.toFixed(1) })}
+        {" · "}{t("Draw {p}", { p: pct(c.draw) })}
       </p>
     </div>
   );
@@ -146,7 +166,10 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
       <p className="lowbrow mb-4">
         {formatDates(ev.start, ev.end, lang)}{ev.city ? ` · ${ev.city}, ${ev.state}` : ` · ${ev.state}`} · {t("{n} games", { n: v.games.length.toLocaleString() })} · {t("{n} teams", { n: v.teams.toLocaleString() })} · {t("{n} divisions", { n: v.divisions })}
       </p>
-      {ev.kind !== "Tournament" && <div className="mb-4 flex flex-wrap gap-2"><Badge variant="secondary">{t(ev.kind)}</Badge></div>}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {ev.kind !== "Tournament" && <Badge variant="secondary">{t(ev.kind)}</Badge>}
+        <TrackEventButton event={{ id: ev.id, name: ev.name, start: ev.start, end: ev.end, place: ev.city ? `${ev.city}, ${ev.state}` : ev.state }} />
+      </div>
     </>
   );
 
@@ -216,9 +239,7 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
             {t("Each match is predicted from the two teams' ratings: we look at how often teams with the same rating gap won, drew or lost in real games over the last 15 months. Each group is then played out 10,000 times to get every team's chance of finishing first.")}
           </p>
           <p>
-            {t("Each bar shows the chance of a")}{" "}
-            <span className="font-medium text-foreground">{t("left-team win")}</span>
-            {t(", a draw and a right-team win.")}{" "}
+            {t("In each game the bar shows the chance the top team wins, a draw, and the bottom team wins.")}{" "}
             {t("{a} of {b} teams have a rating. Teams marked “no data” are treated as an average team in their age group.", { a: v.ratedTeams.toLocaleString(), b: v.teams.toLocaleString() })}
           </p>
         </CardContent>
@@ -247,7 +268,7 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
           {t("{n} teams", { n: bracket.teams.length })} · {t("{n} groups", { n: groups.length })} · {t("{n} games", { n: bracket.games.length })}
         </p>
         <div className="grid gap-4 md:grid-cols-2">
-          {groups.map((g) => <GroupCard key={g.name} g={g} l={l} />)}
+          {groups.map((g) => <GroupCard key={g.name} g={g} l={l} age={group.ageGroup} />)}
         </div>
       </section>
 
@@ -383,7 +404,7 @@ function ModelResults({ s, generatedAt, teams, l }: { s: EventScore; generatedAt
   );
 }
 
-function GroupCard({ g, l }: { g: PredGroup; l: L }) {
+function GroupCard({ g, l, age }: { g: PredGroup; l: L; age?: string }) {
   const { t } = l;
   return (
     <Card>
@@ -395,7 +416,7 @@ function GroupCard({ g, l }: { g: PredGroup; l: L }) {
           <div className="flex justify-between lowbrow mb-1"><span>{t("Team")}</span><span>{t("Wins group · exp. pts")}</span></div>
           {g.teams.map((tm) => (
             <div key={tm.label} className="flex items-center justify-between gap-3 py-1 text-sm">
-              <TeamName t={tm} l={l} />
+              <TeamName t={tm} l={l} age={age} />
               <span className="shrink-0 tabular-nums">
                 <span className="font-semibold">{pct(tm.winGroup)}</span>
                 <span className="text-muted-foreground"> · {(tm.expPoints ?? 0).toFixed(1)}</span>
@@ -404,7 +425,7 @@ function GroupCard({ g, l }: { g: PredGroup; l: L }) {
           ))}
         </div>
         <div className="divide-y divide-border/50 border-t border-border/50">
-          {g.matches.map((m) => <MatchRow key={`${m.a.label}|${m.b.label}`} m={m} l={l} />)}
+          {g.matches.map((m) => <MatchRow key={`${m.a.label}|${m.b.label}`} m={m} l={l} age={age} />)}
         </div>
       </CardContent>
     </Card>
@@ -526,7 +547,8 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
       <p className="mt-1 text-muted-foreground">
         {formatDates(e.start, e.end, lang)}{e.venue ? ` · ${e.venue}` : ""}{e.city ? ` · ${e.city}, ${e.state}` : ""}
       </p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <TrackEventButton event={{ id: eventId, name: e.name, start: e.start ?? "", end: e.end ?? null, place: e.city ? `${e.city}, ${e.state}` : (e.state ?? "") }} />
         {e.league && <Badge variant="secondary">{e.league}</Badge>}
         {e.gender && <Badge variant="outline">{t(e.gender)}</Badge>}
       </div>
@@ -543,9 +565,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
             <span className="font-semibold text-foreground">{t("How these predictions work.")}</span>{" "}{t("Each match is predicted from the two teams' ratings: we look at how often teams with the same rating gap won, drew or lost in real games over the last 15 months. Each group is then played out 10,000 times to get every team's chance of finishing first.")}
           </p>
           <p>
-            {t("Each bar shows the chance of a")}{" "}
-            <span className="font-medium text-foreground">{t("left-team win")}</span>
-            {t(", a draw and a right-team win.")}{" "}
+            {t("In each game the bar shows the chance the top team wins, a draw, and the bottom team wins.")}{" "}
             {t("{a} of {b} teams have a rating. Teams marked “no data” are treated as an average team in their age group.", { a: p.teams.rated, b: p.teams.total })}
           </p>
           {p.score && !p.score.buckets && (

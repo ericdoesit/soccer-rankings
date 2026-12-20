@@ -10,6 +10,7 @@ import { getHomeHighlights } from "@/lib/home-highlights";
 import { getAboutCharts, SOCAL_LEAGUE_ORDER } from "@/lib/about-charts";
 import { HomeRankings } from "@/components/rankings/home-rankings";
 import { FollowedTeams } from "@/components/followed-teams";
+import { FollowedEvents } from "@/components/followed-events";
 import { LeagueOverlap, PairedBars } from "@/components/about/charts";
 import { ChevronRight } from "lucide-react";
 import { tFor, numberLocale, type Locale } from "@/lib/i18n";
@@ -123,6 +124,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       {/* the visitor's followed teams (kept in their browser) */}
       <section className="mb-20">
         <FollowedTeams lang={lang} />
+        <FollowedEvents lang={lang} />
       </section>
 
       {/* Real-world results */}
