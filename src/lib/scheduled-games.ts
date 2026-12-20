@@ -5,7 +5,8 @@
  */
 import fs from "fs";
 import path from "path";
-import { getDataSet } from "./data";
+import { getDataSet, getHomeRank } from "./data";
+import { AGE_ORDER, clubSlugFor, getListedRank } from "./explore";
 import { outcomeModel, type Outcome } from "./predict";
 
 export interface ScheduledGame {
@@ -78,4 +79,68 @@ export function scheduledChances(homeTeamId: number | null, awayTeamId: number |
 /** whether a scheduled game's team is matched to one of our rated teams */
 export function hasRating(teamId: number | null): boolean {
   return teamId !== null && getModel().rating.has(teamId);
+}
+
+// ---- the event page for a scheduled event: age groups → divisions (flights) → teams and games ----
+
+export interface ScheduledDivisionTeam {
+  key: string; name: string; teamId: number | null; club: string | null; clubSlug: string | null;
+  rating: number | null; westRank: number | null; homeRank: string | null;
+}
+export interface ScheduledDivision { label: string; level: string; games: ScheduledGame[]; teams: ScheduledDivisionTeam[]; rated: number }
+export interface ScheduledAgeGroup { key: string; gender: "Boys" | "Girls"; ageGroup: string; divisions: ScheduledDivision[] }
+export interface ScheduledEventView { games: ScheduledGame[]; teams: number; divisions: number; groups: ScheduledAgeGroup[] }
+
+/** "Boys U10 Elite Cup II" → gender, age group and flight */
+function parseDivision(division: string) {
+  const m = /^(Boys|Girls)\s+(U\d+)\s*(.*)$/i.exec(division.trim());
+  return m ? { gender: (m[1] === "Girls" ? "Girls" : "Boys") as "Boys" | "Girls", ageGroup: m[2].toUpperCase(), level: m[3].trim() }
+    : { gender: "Boys" as const, ageGroup: division.trim(), level: "" };
+}
+/** flights, top to bottom (Super Cup → Classic Cup); a flight's II comes right after it */
+const FLIGHT_ORDER = ["super cup", "elite cup", "premier cup", "classic cup"];
+const flightRank = (level: string) => {
+  const i = FLIGHT_ORDER.indexOf(level.toLowerCase().replace(/\s+ii$/, ""));
+  return i < 0 ? 999 : i * 10 + (/\sii$/i.test(level) ? 1 : 0);
+};
+const ageIdx = (a: string) => { const i = AGE_ORDER.indexOf(a); return i < 0 ? 99 : i; };
+
+/** the event organized like a tournament page: one section per age group, a card per flight with its teams and games */
+export function scheduledEventView(eventName: string): ScheduledEventView {
+  const games = scheduledGamesForEvent(eventName);
+  const ds = getDataSet();
+  const teamById = new Map(ds.teams.map((t) => [t.id, t]));
+  const rating = getModel().rating;
+  const byDiv = new Map<string, ScheduledGame[]>();
+  for (const g of games) byDiv.set(g.division, [...(byDiv.get(g.division) ?? []), g]);
+  const groups = new Map<string, ScheduledAgeGroup>();
+  const seen = new Set<string>();
+  for (const [label, list] of byDiv) {
+    const { gender, ageGroup, level } = parseDivision(label);
+    // teams: the schedule's names, matched to our teams where we can (most appearances win a tie); best rating first
+    const sides = new Map<string, Map<number, number>>();
+    for (const g of list) for (const [name, id] of [[g.home, g.homeTeamId], [g.away, g.awayTeamId]] as const) {
+      const ids = sides.get(name) ?? new Map<number, number>();
+      if (id !== null) ids.set(id, (ids.get(id) ?? 0) + 1);
+      sides.set(name, ids);
+    }
+    const teams: ScheduledDivisionTeam[] = [...sides].map(([name, ids]) => {
+      const id = ids.size ? [...ids].sort((a, b) => b[1] - a[1])[0][0] : null;
+      const team = id !== null ? teamById.get(id) : undefined;
+      const westRank = id !== null ? getListedRank(id) : null;
+      const homeRankNum = id !== null && westRank === null ? getHomeRank(id) : null;
+      return { key: id !== null ? `id:${id}` : `name:${name}`, name: team?.name ?? name, teamId: id, club: team?.club ?? null,
+        clubSlug: team?.clubVerified && team.club ? clubSlugFor(team.club) : null,
+        rating: id !== null ? rating.get(id) ?? null : null, westRank, homeRank: homeRankNum !== null && team ? `${team.state} #${homeRankNum}` : null };
+    }).sort((a, b) => (a.rating === null && b.rating === null ? 0 : a.rating === null ? 1 : b.rating === null ? -1 : b.rating - a.rating) || a.name.localeCompare(b.name));
+    for (const t of teams) seen.add(t.key);
+    const key = `${gender}|${ageGroup}`;
+    const grp = groups.get(key) ?? { key, gender, ageGroup, divisions: [] };
+    grp.divisions.push({ label, level, games: list, teams, rated: list.filter((g) => hasRating(g.homeTeamId) && hasRating(g.awayTeamId)).length });
+    groups.set(key, grp);
+  }
+  const out = [...groups.values()];
+  for (const g of out) g.divisions.sort((a, b) => flightRank(a.level) - flightRank(b.level) || a.label.localeCompare(b.label));
+  out.sort((a, b) => ageIdx(a.ageGroup) - ageIdx(b.ageGroup) || a.gender.localeCompare(b.gender));
+  return { games, teams: seen.size, divisions: out.reduce((n, g) => n + g.divisions.length, 0), groups: out };
 }

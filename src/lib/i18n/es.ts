@@ -486,6 +486,8 @@ export const ES: Record<string, string> = {
   // scheduled events (collected event schedules): same page, games with our chances
   "Each match is predicted from the two teams' ratings: we look at how often teams with the same rating gap won, drew or lost in real games over the last 15 months.": "Cada partido se pronostica con las calificaciones de los dos equipos: vemos cuántas veces equipos con la misma diferencia de calificación ganaron, empataron o perdieron en partidos reales durante los últimos 15 meses.",
   "{a} of {b} games have a rating for both teams. Games marked “no data” have a team we have no rating for yet.": "{a} de {b} partidos tienen calificación para ambos equipos. Los partidos marcados “sin datos” tienen un equipo del que aún no tenemos calificación.",
+  "{a} of {b} games have a rating for both teams. Games marked “no data” have a team we have no rating for yet. Teams in each division are listed by rating until the games are played.": "{a} de {b} partidos tienen calificación para ambos equipos. Los partidos marcados “sin datos” tienen un equipo del que aún no tenemos calificación. Los equipos de cada división aparecen ordenados por calificación hasta que se jueguen los partidos.",
+  "{a} of {b} games with chances": "{a} de {b} partidos con probabilidades",
   "Chances use our current ratings. Games are as scheduled; fields and times can change.": "Las probabilidades usan nuestras calificaciones actuales. Los partidos están según el calendario; las canchas y los horarios pueden cambiar.",
 
   // tournament page

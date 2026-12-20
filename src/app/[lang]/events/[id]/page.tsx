@@ -3,10 +3,9 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPrediction, getUpcomingEvents, formatDates, type PredTeam, type PredMatch, type PredGroup, type KnockoutRow, type EventScore, type UpcomingEvent } from "@/lib/events";
-import { hasRating, scheduledChances, scheduledGamesForEvent, type ScheduledGame } from "@/lib/scheduled-games";
-import { AGE_ORDER } from "@/lib/explore";
+import { hasRating, scheduledChances, scheduledGamesForEvent, scheduledEventView, type ScheduledGame, type ScheduledAgeGroup, type ScheduledDivision, type ScheduledEventView } from "@/lib/scheduled-games";
 import { PairedBars } from "@/components/about/charts";
-import { chip } from "@/lib/ui-classes";
+import { chip, segment, segmentItem } from "@/lib/ui-classes";
 import { tFor, type T, type Locale } from "@/lib/i18n";
 
 type L = { t: T; lang: Locale };
@@ -94,18 +93,6 @@ function MatchRow({ m: raw, l }: { m: PredMatch; l: L }) {
 
 // ---- scheduled events (collected event schedules, no predictions file): the games and our chances ----
 
-/** "Boys U10 Elite Cup II" → gender, age group and flight */
-function parseDivision(division: string) {
-  const m = /^(Boys|Girls)\s+(U\d+)\s*(.*)$/i.exec(division.trim());
-  return m ? { gender: m[1] === "Girls" ? "Girls" : "Boys", age: m[2].toUpperCase(), level: m[3].trim() } : { gender: "Boys", age: division.trim(), level: "" };
-}
-/** flights, top to bottom (Super Cup → Classic Cup); a flight's II comes right after it */
-const FLIGHT_ORDER = ["super cup", "elite cup", "premier cup", "classic cup"];
-const flightRank = (level: string) => {
-  const i = FLIGHT_ORDER.indexOf(level.toLowerCase().replace(/\s+ii$/, ""));
-  return i < 0 ? 999 : i * 10 + (/\sii$/i.test(level) ? 1 : 0);
-};
-
 function ScheduledTeam({ name, teamId, l, right }: { name: string; teamId: number | null; l: L; right?: boolean }) {
   const rated = hasRating(teamId);
   return (
@@ -141,44 +128,129 @@ function ScheduledMatchRow({ g, l }: { g: ScheduledGame; l: L }) {
   );
 }
 
-function ScheduledEvent({ ev, games, sp, l }: { ev: UpcomingEvent; games: ScheduledGame[]; sp: { gender?: string; age?: string; level?: string }; l: L }) {
-  const { t, lang } = l;
-  const divisions = [...games.reduce((m, g) => m.set(g.division, [...(m.get(g.division) ?? []), g]), new Map<string, ScheduledGame[]>())]
-    .map(([label, list]) => ({ label, games: list, rated: list.filter((g) => hasRating(g.homeTeamId) && hasRating(g.awayTeamId)).length, ...parseDivision(label) }))
-    .sort((a, b) => a.gender.localeCompare(b.gender) || AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age) || flightRank(a.level) - flightRank(b.level) || a.label.localeCompare(b.label));
-  const genders = (["Boys", "Girls"] as const).filter((g) => divisions.some((d) => d.gender === g));
-  const agesFor = (g: string) => [...new Set(divisions.filter((d) => d.gender === g).map((d) => d.age))].sort((a, b) => AGE_ORDER.indexOf(a) - AGE_ORDER.indexOf(b));
-  const flightsFor = (g: string, a: string) => divisions.filter((d) => d.gender === g && d.age === a).sort((x, y) => flightRank(x.level) - flightRank(y.level) || x.level.localeCompare(y.level));
-  const mostRated = <T extends { rated: number }>(list: T[]) => list.reduce((a, b) => (b.rated > a.rated ? b : a));
-  // no query params: open the division with the most predicted games (young age groups often have no ratings yet)
-  const gender = genders.find((g) => g === sp.gender) ?? genders[0];
-  const ages = agesFor(gender);
-  const bestAge = mostRated(ages.map((a) => ({ age: a, rated: flightsFor(gender, a).reduce((n, d) => n + d.rated, 0) }))).age;
-  const age = ages.find((a) => a === sp.age) ?? bestAge;
-  const flights = flightsFor(gender, age);
-  const division = flights.find((d) => d.level === sp.level) ?? mostRated(flights);
-  const rated = divisions.reduce((n, d) => n + d.rated, 0);
-  const teams = new Set(division.games.flatMap((g) => [g.home, g.away])).size;
-  const hrefFor = (g: string, a?: string, lv?: string) => {
-    const q = new URLSearchParams();
-    q.set("gender", g);
-    if (a) q.set("age", a);
-    if (lv) q.set("level", lv);
-    return `/events/${ev.id}?${q}#games`;
-  };
-  const pill = chip;
+/** one flight of a scheduled event, laid out like the divisions of a finished tournament (standings table, games below) */
+function ScheduledDivisionCard({ d, l }: { d: ScheduledDivision; l: L }) {
+  const { t } = l;
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">&larr; {t("Upcoming events")}</Link>
-      <h1 className="display mt-2">{ev.name}</h1>
-      <p className="mt-1 text-muted-foreground">
-        {formatDates(ev.start, ev.end, lang)}{ev.city ? ` · ${ev.city}, ${ev.state}` : ` · ${ev.state}`}
-      </p>
-      {ev.kind !== "Tournament" && (
-        <div className="mt-2 flex flex-wrap gap-2"><Badge variant="secondary">{t(ev.kind)}</Badge></div>
-      )}
+    <Card className="mb-4">
+      <CardHeader className="pb-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <CardTitle className="heading-sm">{d.level || d.label}</CardTitle>
+          <span className="text-xs text-muted-foreground">
+            {d.rated ? t("{a} of {b} games with chances", { a: d.rated, b: d.games.length }) : t("no rated matchups")}
+          </span>
+        </div>
+      </CardHeader>
+      <CardContent className="p-0 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
+              <th className="px-4 py-2 w-8">#</th>
+              <th className="px-4 py-2">{t("Team")}</th>
+              <th className="px-3 py-2 text-right" title={t("Current rating")}>{t("Rating")}</th>
+              <th className="px-4 py-2 text-right hidden sm:table-cell" title={t("Rank among listed California teams of this age and gender. Out-of-state teams show their rank in their own state.")}>{t("California rank")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {d.teams.map((r, i) => (
+              <tr key={r.key} className="border-b last:border-b-0 border-border/50">
+                <td className="px-4 py-2 tabular-nums text-muted-foreground">{i + 1}</td>
+                <td className="px-4 py-2">
+                  {r.teamId !== null
+                    ? <Link href={`/team/${r.teamId}`} className="font-medium hover:text-primary">{r.name}</Link>
+                    : <span className="font-medium">{r.name}</span>}
+                  {r.club && r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="ml-2 text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
+                  {r.rating === null && <span className="ml-2 text-xs text-muted-foreground">({t("no data")})</span>}
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums">{r.rating === null ? "—" : r.rating.toFixed(1)}</td>
+                <td className="px-4 py-2 text-right tabular-nums hidden sm:table-cell">{r.westRank ? `#${r.westRank}` : r.homeRank ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <details className="border-t border-[var(--surface-line)]">
+          <summary className="cursor-pointer px-6 py-4 text-xs text-muted-foreground hover:text-foreground">{t("{n} games", { n: d.games.length })}</summary>
+          <div className="grid gap-x-8 px-6 pb-3 md:grid-cols-2">
+            {d.games.map((g) => <ScheduledMatchRow key={g.id} g={g} l={l} />)}
+          </div>
+        </details>
+      </CardContent>
+    </Card>
+  );
+}
 
-      <Card className="mt-6">
+const PAGE_SIZE = 300;
+
+function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEventView; sp: { view?: string; age?: string; page?: string }; l: L }) {
+  const { t, lang } = l;
+  const base = `/events/${ev.id}`;
+  const tab = segmentItem;
+  const allGames = sp.view === "games";
+  const tabs = (
+    <div className={`${segment} mb-6`}>
+      <Link href={base} className={tab(!allGames)}>{t("By division")}</Link>
+      <Link href={`${base}?view=games`} className={tab(allGames)}>{t("All games")}</Link>
+    </div>
+  );
+  const heading = (
+    <>
+      <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">&larr; {t("Upcoming events")}</Link>
+      <h1 className="display mt-2 mb-2">{ev.name}</h1>
+      <p className="lowbrow mb-4">
+        {formatDates(ev.start, ev.end, lang)}{ev.city ? ` · ${ev.city}, ${ev.state}` : ` · ${ev.state}`} · {t("{n} games", { n: v.games.length.toLocaleString() })} · {t("{n} teams", { n: v.teams.toLocaleString() })} · {t("{n} divisions", { n: v.divisions })}
+      </p>
+      {ev.kind !== "Tournament" && <div className="mb-4 flex flex-wrap gap-2"><Badge variant="secondary">{t(ev.kind)}</Badge></div>}
+    </>
+  );
+
+  if (allGames) {
+    const pageCount = Math.ceil(v.games.length / PAGE_SIZE);
+    const requested = Number(sp.page);
+    const page = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), pageCount) : 1;
+    const pageGames = v.games.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    const byDate = new Map<string, ScheduledGame[]>();
+    for (const g of pageGames) byDate.set(g.date, [...(byDate.get(g.date) ?? []), g]);
+    const pageHref = (p: number) => `${base}?view=games&page=${p}`;
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8">
+        {heading}
+        {tabs}
+        <div className="flex gap-4 mb-8">
+          <span className="lowbrow">{t("{n} games", { n: v.games.length.toLocaleString() })}</span>
+          {pageCount > 1 && <span className="lowbrow">{t("page {a} of {b}", { a: page, b: pageCount })}</span>}
+        </div>
+        {[...byDate.entries()].map(([date, list]) => (
+          <div key={date} className="mb-6">
+            <p className="lowbrow mb-3">{formatDates(date, null, lang)}</p>
+            <Card>
+              <CardContent className="grid gap-x-8 md:grid-cols-2">
+                {list.map((g) => <ScheduledMatchRow key={g.id} g={g} l={l} />)}
+              </CardContent>
+            </Card>
+          </div>
+        ))}
+        {pageCount > 1 && (
+          <nav className="flex items-center justify-between mt-8" aria-label={t("Pages")}>
+            {page > 1 ? <Link href={pageHref(page - 1)} className="text-sm text-primary hover:underline">&larr; {t("Newer games")}</Link> : <span />}
+            <span className="lowbrow">{t("page {a} of {b}", { a: page, b: pageCount })}</span>
+            {page < pageCount ? <Link href={pageHref(page + 1)} className="text-sm text-primary hover:underline">{t("Older games")} &rarr;</Link> : <span />}
+          </nav>
+        )}
+      </div>
+    );
+  }
+
+  const pill = chip;
+  const short = (g: ScheduledAgeGroup) => `${g.gender === "Girls" ? "G" : "B"}${g.ageGroup}`;
+  const ratedCount = (g: ScheduledAgeGroup) => g.divisions.reduce((n, d) => n + d.rated, 0);
+  // no age picked: open the age group with the most predicted games (the youngest groups have almost no ratings yet)
+  const group = v.groups.find((g) => g.key === sp.age) ?? [...v.groups].sort((a, b) => ratedCount(b) - ratedCount(a))[0];
+  const rated = v.groups.reduce((n, g) => n + ratedCount(g), 0);
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8">
+      {heading}
+      {tabs}
+      <Card className="mb-6">
         <CardContent className="text-sm text-muted-foreground space-y-1.5">
           <p>
             <span className="font-semibold text-foreground">{t("How these predictions work.")}</span>{" "}
@@ -188,40 +260,20 @@ function ScheduledEvent({ ev, games, sp, l }: { ev: UpcomingEvent; games: Schedu
             {t("Each bar shows the chance of a")}{" "}
             <span className="font-medium text-foreground">{t("left-team win")}</span>
             {t(", a draw and a right-team win.")}{" "}
-            {t("{a} of {b} games have a rating for both teams. Games marked “no data” have a team we have no rating for yet.", { a: rated, b: games.length })}
+            {t("{a} of {b} games have a rating for both teams. Games marked “no data” have a team we have no rating for yet. Teams in each division are listed by rating until the games are played.", { a: rated, b: v.games.length })}
           </p>
         </CardContent>
       </Card>
 
-      <nav className="mt-6 space-y-2" aria-label={t("Age groups")}>
-        <div className="flex flex-wrap gap-2">
-          {genders.map((g) => (
-            <Link key={g} href={hrefFor(g, agesFor(g).includes(age) ? age : undefined)} scroll={false} className={pill(g === gender)}>{t(g)}</Link>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {ages.map((a) => (
-            <Link key={a} href={hrefFor(gender, a)} scroll={false} className={pill(a === age)}>{a}</Link>
-          ))}
-        </div>
-        {flights.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground">{t("Flight:")}</span>
-            {flights.map((d) => (
-              <Link key={d.label} href={hrefFor(gender, age, d.level)} scroll={false} className={pill(d.level === division.level)}>{d.level}</Link>
-            ))}
-          </div>
-        )}
-      </nav>
+      <div className="mb-6 flex flex-wrap gap-2">
+        {v.groups.map((g) => (
+          <Link key={g.key} href={`${base}?age=${encodeURIComponent(g.key)}`} scroll={false} className={pill(g.key === group.key)}>{short(g)}</Link>
+        ))}
+      </div>
 
-      <section id="games" className="mt-10 scroll-mt-20">
-        <h2 className="heading mb-1">{division.label}</h2>
-        <p className="lowbrow mb-4">{t("{n} games", { n: division.games.length })} · {t("{n} teams", { n: teams })}</p>
-        <Card>
-          <CardContent className="grid gap-x-8 md:grid-cols-2">
-            {division.games.map((g) => <ScheduledMatchRow key={g.id} g={g} l={l} />)}
-          </CardContent>
-        </Card>
+      <section key={group.key} className="mb-8">
+        <p className="lowbrow mb-3">{t(group.gender)} {group.ageGroup}</p>
+        {group.divisions.map((d) => <ScheduledDivisionCard key={d.label} d={d} l={l} />)}
       </section>
 
       <p className="mt-10 text-xs text-muted-foreground">
@@ -483,12 +535,12 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
   const eventId = Number(id);
   const p = getPrediction(eventId);
   if (!p) {
-    // no predictions file yet: an event with a collected schedule shows its games and our chances
+    // no predictions file yet: an event with a collected schedule gets a tournament-style page
     const ev = getUpcomingEvents().events.find((x) => x.id === eventId);
-    const games = ev ? scheduledGamesForEvent(ev.name) : [];
-    if (!ev || games.length === 0) notFound();
-    const sp = (await searchParams) as { gender?: string; age?: string; level?: string };
-    return <ScheduledEvent ev={ev} games={games} sp={sp} l={l} />;
+    const v = ev ? scheduledEventView(ev.name) : null;
+    if (!ev || !v || v.games.length === 0) notFound();
+    const sp = (await searchParams) as { view?: string; age?: string; page?: string };
+    return <ScheduledEvent ev={ev} v={v} sp={sp} l={l} />;
   }
   const e = p.event;
 
