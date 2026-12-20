@@ -222,6 +222,8 @@ export const ES: Record<string, string> = {
   "Tournaments & showcases": "Torneos y showcases",
   "State Cups & championships": "State Cups y campeonatos",
   "Which Teams Are Listed": "Qué equipos aparecen",
+  "Rankings and ratings are updated every Wednesday.": "Los rankings y las calificaciones se actualizan cada miércoles.",
+  "We leave out recreational programs: in-house town and parish leagues, AYSO, and the recreation tiers of larger leagues. Their teams aren't picked by tryout, so their games would distort the ratings of competitive teams. A few examples we don't count: Mother Lode Youth Soccer League, Capital Soccer Alliance, and the NorCal Super Rec League and Cup.": "Dejamos fuera los programas recreativos: ligas internas de pueblos y parroquias, AYSO y los niveles recreativos de ligas más grandes. Sus equipos no se eligen por pruebas, así que sus partidos distorsionarían las calificaciones de los equipos competitivos. Algunos ejemplos que no contamos: Mother Lode Youth Soccer League, Capital Soccer Alliance y la NorCal Super Rec League y Cup.",
   "Every team with games gets a rating. The rankings list a Western team when it has:": "Todo equipo con partidos recibe una calificación. La clasificación incluye a un equipo del oeste cuando tiene:",
   "at least {n} rated games in the last 15 months": "al menos {n} partidos calificados en los últimos 15 meses",
   "at least {n} of them in tracked competitions: elite leagues, N1, State Cups, championships and major showcases": "al menos {n} de ellos en competencias que seguimos: ligas de élite, N1, State Cups, campeonatos y showcases importantes",

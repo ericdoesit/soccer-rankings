@@ -37,6 +37,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{rich(t("Youth Soccer Rankings rates competitive youth club teams in California. Each team has a score measured in **goals**. To predict the goal difference when two teams play, subtract one team's score from the other's."))}</p>
               <p>{t("For example, if Team A has a score of 3.6 and Team B has a score of 1.5, expect Team A to win by about 2 goals. Compare teams within the same age group and gender, since older age groups sit higher on the shared rating scale.")}</p>
+              <p>{t("Rankings and ratings are updated every Wednesday.")}</p>
             </div>
           </CardContent>
         </Card>
@@ -78,6 +79,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <h2 className="heading-sm mb-3">{t("What We Count")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("A rating is only as good as the games behind it. We don't rate a league on its own: league games, local leagues, tournaments, showcases and State Cups all go into one rating, so a team that plays a weekend showcase against a team from another league connects the two leagues.")}</p>
+              <p>{t("We leave out recreational programs: in-house town and parish leagues, AYSO, and the recreation tiers of larger leagues. Their teams aren't picked by tryout, so their games would distort the ratings of competitive teams. A few examples we don't count: Mother Lode Youth Soccer League, Capital Soccer Alliance, and the NorCal Super Rec League and Cup.")}</p>
             </div>
 
             <div className="insight-row mt-5">

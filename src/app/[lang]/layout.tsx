@@ -66,9 +66,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <TableSorter />
         <footer className="mt-16 bg-footer text-footer-foreground">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[var(--surface-line)] px-4 py-8">
-            <p className="heading-sm text-foreground">
-              {t("Ranked by results.")} <span className="tail">{t("Nothing else.")}</span>
-            </p>
+            <div>
+              <p className="heading-sm text-foreground">
+                {t("Ranked by results.")} <span className="tail">{t("Nothing else.")}</span>
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("Rankings and ratings are updated every Wednesday.")}</p>
+            </div>
             <nav aria-label={t("Footer")} className="flex flex-wrap gap-2 text-sm">
               {[["/rankings", "Rankings"], ["/events", "Events"], ["/about", "How it works"]].map(([href, label]) => (
                 <Link key={href} href={href} className="rounded-full bg-card px-3.5 py-1.5 shadow-[var(--surface-shadow)] transition-colors hover:text-foreground">

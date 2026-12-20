@@ -39,6 +39,12 @@ function LeagueTable({ rows, area, t }: { rows: StatePageLeague[]; area: Area; t
   );
 }
 
+// Cached after the first visit and rebuilt at most once a week (the data only changes when a new data
+// release is published, which also resets the cache). Pages built on demand: none are prebuilt at deploy.
+// Without this every visit, including every crawler hit, ran a function.
+export const revalidate = 604800;
+export function generateStaticParams() { return []; }
+
 export default async function StatePage({ params }: PageProps<"/[lang]/state/[area]">) {
   const { area: slug } = await params;
   const { t } = await tFor(params);

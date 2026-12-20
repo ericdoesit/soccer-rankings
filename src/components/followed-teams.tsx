@@ -47,32 +47,32 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
       <h2 className="heading mb-5">{t("Your teams")}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(teams ?? ids.map(() => null)).map((tm, i) => tm ? (
-          <div key={tm.id} className="surface flex flex-col gap-3 p-5">
-            <div className="flex items-start justify-between gap-3">
+          <div key={tm.id} className="surface flex flex-col gap-4 p-5">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4">
               <div className="min-w-0">
-                <Link href={`/team/${tm.id}`} className="font-semibold leading-snug hover:text-primary">{tm.name}</Link>
-                <p className="mt-0.5 text-xs text-muted-foreground">{tm.club} · {tm.ageGroup} {G(tm.gender)}</p>
+                <Link href={`/team/${tm.id}`} className="block break-words font-semibold leading-snug hover:text-primary">{tm.name}</Link>
+                <p className="mt-1 break-words text-xs leading-snug text-muted-foreground">{tm.club} · {tm.ageGroup} {G(tm.gender)}</p>
               </div>
-              <div className="shrink-0 text-right">
-                <p className="stat-number text-2xl">{tm.rank !== null ? `#${tm.rank}` : tm.rating.toFixed(1)}</p>
-                <p className="lowbrow">
+              <div className="text-right">
+                <p className="stat-number text-2xl leading-none">{tm.rank !== null ? `#${tm.rank}` : tm.rating.toFixed(1)}</p>
+                <p className="lowbrow mt-1.5 leading-none">
                   {tm.rank !== null ? t("California") : t("Rating")}
                   {tm.rankChange ? <span className={tm.rankChange > 0 ? "text-green-600" : "text-red-500"}> {tm.rankChange > 0 ? "▲" : "▼"}{Math.abs(tm.rankChange)}</span> : null}
                 </p>
               </div>
             </div>
             {tm.last && (
-              <Link href={`/match/${tm.last.matchId}`} className="text-sm hover:text-primary">
+              <Link href={`/match/${tm.last.matchId}`} className="block border-t border-border/60 pt-3 text-sm leading-snug hover:text-primary">
                 <span className="lowbrow mr-2">{t("Last")}</span>
                 <span className="font-semibold">{letter(tm.last.result)} {tm.last.us}–{tm.last.them}</span> {t("vs")} {tm.last.opponent}
-                <span className="block text-xs text-muted-foreground">{day(tm.last.date)} · {tm.last.event}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{day(tm.last.date)} · {tm.last.event}</span>
               </Link>
             )}
             {tm.next && (
-              <p className="text-sm">
+              <p className="border-t border-border/60 pt-3 text-sm leading-snug">
                 <span className="lowbrow mr-2">{t("Next")}</span>
                 {day(tm.next.date)} {t("vs")} {tm.next.opponent}
-                <span className="block text-xs text-muted-foreground">{t("{w} win · {d} draw · {l} loss", { w: pct(tm.next.win), d: pct(tm.next.draw), l: pct(tm.next.loss) })}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{t("{w} win · {d} draw · {l} loss", { w: pct(tm.next.win), d: pct(tm.next.draw), l: pct(tm.next.loss) })}</span>
               </p>
             )}
           </div>
