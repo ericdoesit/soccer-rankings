@@ -465,3 +465,6 @@ html { scrollbar-gutter: stable; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 .marquee { animation: marquee 40s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
+/* every enabled button shows the pointer, like links (pagination, filters, chips) */
+button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }

@@ -19,6 +19,7 @@ export function UpcomingGames({ games, title, t, lang }: {
           <div key={g.matchId} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3 text-sm">
             <span className="w-28 shrink-0 text-xs tabular-nums text-muted-foreground">{day(g.date)}</span>
             <span className="min-w-[12rem] flex-1">{g.home} <span className="text-muted-foreground">{t("vs")}</span> {g.away}</span>
+            {(g.time || g.location) && <span className="basis-full pl-32 text-xs text-muted-foreground">{[g.time, g.location, g.division && g.event ? `${g.event} · ${g.division}` : g.event].filter(Boolean).join(" · ")}</span>}
             {!g.noData && <span className="text-xs tabular-nums text-muted-foreground">{t("{w} win · {d} draw · {l} loss", { w: pct(g.win), d: pct(g.draw), l: pct(g.loss) })}</span>}
           </div>
         ))}

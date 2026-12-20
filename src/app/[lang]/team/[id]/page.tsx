@@ -1,3 +1,4 @@
+import { leagueSlugForEvent } from "@/lib/explore";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTeamById, getVisitingIds, getHomeRank } from "@/lib/data";
@@ -345,7 +346,12 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                       </Link>
                     </td>
                     <td className="px-4 py-2.5 hidden sm:table-cell text-muted-foreground text-xs">
-                      {game.tournamentName}
+                      {game.tournamentName && (
+                        <Link href={leagueSlugForEvent(game.tournamentName) ? `/league/${leagueSlugForEvent(game.tournamentName)}` : `/tournament/${encodeURIComponent(game.tournamentName)}`}
+                          className="hover:text-primary hover:underline transition-colors">
+                          {game.tournamentName}
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}

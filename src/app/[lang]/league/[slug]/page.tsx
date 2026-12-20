@@ -1,3 +1,5 @@
+import { getUpcomingEvents } from "@/lib/events";
+import { leagueSlugForEvent } from "@/lib/explore";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AGE_ORDER, areaBySlug } from "@/lib/explore";
@@ -57,6 +59,11 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
   const accuracy = getLeagueAccuracy(slug);
   const season = league.seasons[0];
 
+  const fmtDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const nextEvent = getUpcomingEvents().events
+    .filter((e) => { const s = leagueSlugForEvent(e.name); return s === league.slug || (league.slug === "socal-soccer-league" && s === "cal-south-state-cup"); })
+    .sort((a, b) => a.start.localeCompare(b.start))[0] ?? null;
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <p className="text-sm text-muted-foreground">
@@ -80,6 +87,15 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
           </>
         )}
       </div>
+      {nextEvent && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t("Next event:")}{" "}
+          {nextEvent.predictions
+            ? <Link href={`/events/${nextEvent.id}`} className="font-medium text-primary hover:underline">{nextEvent.name}</Link>
+            : <span className="font-medium text-foreground">{nextEvent.name}</span>}
+          {" · "}{nextEvent.start && fmtDay(nextEvent.start)}{nextEvent.end ? ` – ${fmtDay(nextEvent.end)}` : ""}
+        </p>
+      )}
       {area && (
         <p className="mt-2 text-sm">
           <Link href={`/league/${league.slug}`} className="text-primary hover:underline">{t("Show clubs from every state")}</Link>

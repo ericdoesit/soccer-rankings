@@ -132,6 +132,9 @@ const NAME_ALIASES: Array<[RegExp, LeagueDef]> = ([
   [/^usl academy\b/i, "usl-academy"],
 ] as Array<[RegExp, string]>).map(([re, slug]) => [re, LEAGUES.find((l) => l.slug === slug)!] as [RegExp, LeagueDef]).filter(([, d]) => d);
 
+/** the league page an event belongs to ("SOCAL Fall League 2026 - 2027" → socal-soccer-league), if it is one */
+export function leagueSlugForEvent(name: string): string | null { return NAME_ALIASES.find(([re]) => re.test(name))?.[1].slug ?? null; }
+
 /** Teams with no game in this many days are left off club pages and counts. */
 const ACTIVE_DAYS = 455;
 

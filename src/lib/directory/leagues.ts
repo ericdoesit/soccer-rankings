@@ -80,7 +80,7 @@ export const LEAGUES: LeagueDef[] = [
     scope: "national", states: null, governingBody: "US Youth Soccer", csvNames: ["USYS Elite 64"] },
 
   // ── L5: West state / regional premier leagues ──
-  { slug: "socal-soccer-league", name: "SoCal Soccer League", shortName: "SoCal", tier: "L5", gender: "Both",
+  { slug: "socal-soccer-league", name: "SoCal Soccer League", shortName: "SoCal", website: "socalsoccerleague.org", tier: "L5", gender: "Both",
     scope: "state", states: ["CA"], csvNames: ["SoCal"],
     events: [
       [43086, "2025-26", "SOCAL Fall League 2025 - 2026"],

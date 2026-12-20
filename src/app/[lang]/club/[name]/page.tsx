@@ -110,7 +110,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
       )}
 
       <div className="mt-6">
-        <UpcomingGames games={getUpcomingGames(club.teams.map((x) => x.id))} title={t("Upcoming games")} t={t} lang={lang} />
+        <UpcomingGames games={getUpcomingGames(club.teams.map((x) => x.id), 60)} title={t("Upcoming games")} t={t} lang={lang} />
       </div>
 
       {club.locations.length > 0 && (
