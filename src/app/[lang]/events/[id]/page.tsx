@@ -195,8 +195,8 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
   const ratedCount = (g: ScheduledAgeGroup) => g.divisions.reduce((n, d) => n + d.rated, 0);
   // no age picked: open the age group with the most predicted games (the youngest groups have almost no ratings yet)
   const group = ageGroups.find((x) => x.ageGroup === sp.age) ?? [...ageGroups].sort((a, b) => ratedCount(b) - ratedCount(a))[0];
-  const brackets = group.divisions;
-  const bracket = brackets.find((d) => d.level === sp.bracket) ?? [...brackets].sort((a, b) => b.rated - a.rated)[0];
+  const brackets = group.divisions; // flight order: Super Cup → Classic Cup
+  const bracket = brackets.find((d) => d.level === sp.bracket) ?? brackets[0]; // the top flight unless one is picked
   const groups = scheduledGroupPredictions(bracket);
   const href = (g: string, a?: string, b?: string) => {
     const q = new URLSearchParams();
