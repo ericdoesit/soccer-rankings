@@ -137,7 +137,8 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  */
 export function formatTeamName(rawName: string, clubName: string | null, ageGroup: string | null): string {
   const parsed = parseTeamName(rawName);
-  let rest = parsed.rest;
+  // registration marks ("GOLD**", "Blue ***") aren't part of the name
+  let rest = parsed.rest.replace(/\s*\*{2,}/g, "").trim();
   let acronym = "";
   if (clubName) {
     // "TOTAL FUTBOL ACADEMY (CA)": the team name has had its state tag removed, so match without it
