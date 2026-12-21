@@ -800,6 +800,7 @@ export const ES: Record<string, string> = {
   "Each week uses only games played before that Monday. The rank is the team's place among today's listed California teams of its age group and gender.": "Cada semana usa solo los partidos jugados antes de ese lunes. El lugar es la posición del equipo entre los equipos de California de su edad y género que aparecen hoy en la lista.",
   "Follow your team: tap Follow on its page and it shows up here, with its rank, last result and next game.": "Sigue a tu equipo: toca Seguir en su página y aparecerá aquí, con su lugar, su último resultado y su próximo partido.",
   "Your teams": "Tus equipos",
+  "Your team": "Tu equipo",
   "Your events": "Tus eventos",
   "Track event": "Seguir evento",
   "Tracking": "Siguiendo",

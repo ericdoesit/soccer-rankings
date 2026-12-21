@@ -19,14 +19,14 @@ export function BallMark() {
   );
 }
 
-/** Trial header mark: the walking-ball mascot (public/mascot.png, 400x385, head and shirt). BallMark above stays for the favicon-style ball. */
+/** Header mark: the shark-and-ball mascot (public/mascot.png, 355x400). BallMark above stays for the favicon-style ball. */
 export function MascotMark() {
   return (
     <Image
       src="/mascot.png"
       alt=""
-      width={400}
-      height={385}
+      width={355}
+      height={400}
       preload
       unoptimized
       className="h-10 w-auto shrink-0 md:h-11 lg:h-12"

@@ -34,11 +34,40 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
   const G = (g: string) => (g === "Boys" ? t("Boys") : t("Girls"));
 
   if (!ids.length) {
+    // a blank version of a followed team's card, so visitors see what following gets them
+    const blank = "h-3 rounded-full bg-muted";
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <StarIcon className="size-4 shrink-0" aria-hidden />
-        {t("Follow your team: tap Follow on its page and it shows up here, with its rank, last result and next game.")}
-      </p>
+      <div>
+        <h2 className="heading mb-5">{t("Your teams")}</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="surface flex flex-col gap-4 p-5">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4">
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 font-semibold leading-snug">
+                  <StarIcon className="size-4 shrink-0" aria-hidden />
+                  {t("Your team")}
+                </p>
+                <p className="mt-1 text-xs leading-snug text-muted-foreground">
+                  {t("Follow your team: tap Follow on its page and it shows up here, with its rank, last result and next game.")}
+                </p>
+              </div>
+              <div className="text-right" aria-hidden>
+                <p className="stat-number text-2xl leading-none text-muted-foreground">#–</p>
+                <p className="lowbrow mt-1.5 leading-none">{t("California")}</p>
+              </div>
+            </div>
+            {[t("Last"), t("Next")].map((label) => (
+              <div key={label} className="border-t border-border/60 pt-3" aria-hidden>
+                <div className="flex items-center gap-2">
+                  <span className="lowbrow">{label}</span>
+                  <span className={`${blank} w-2/3`} />
+                </div>
+                <div className={`${blank} mt-2 w-1/2`} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     );
   }
   // keep the followed order (newest first)

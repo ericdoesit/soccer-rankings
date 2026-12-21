@@ -11,6 +11,7 @@ import { getAboutCharts, SOCAL_LEAGUE_ORDER } from "@/lib/about-charts";
 import { HomeRankings } from "@/components/rankings/home-rankings";
 import { FollowedTeams } from "@/components/followed-teams";
 import { FollowedEvents } from "@/components/followed-events";
+import { Parallax } from "@/components/parallax";
 import { LeagueOverlap, PairedBars } from "@/components/about/charts";
 import { ChevronRight } from "lucide-react";
 import { tFor, numberLocale, type Locale } from "@/lib/i18n";
@@ -34,8 +35,9 @@ const HERO_ART = {
   artist: "",
   artistUrl: "",
   note: "",
-  /** which part stays in view when the first screen crops the art (CSS object-position) */
-  focus: "50% 55%",
+  /** which part stays in view when the first screen crops the art: across, and down (0 top, 1 bottom) */
+  focusX: "50%",
+  focusY: 0.55,
   /** optional pill and line over the bottom of the art; leave empty for none */
   label: "",
   line: "",
@@ -73,17 +75,19 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </h1>
       </section>
 
-      {/* Illustration, edge to edge, filling the rest of the first screen (cropped to fit, see HERO_ART.focus). */}
+      {/* Illustration, edge to edge, filling the rest of the first screen (cropped to fit, see HERO_ART.focusX/Y). */}
       <figure className="full-bleed relative min-h-[200px] flex-1">
-        <Image
-          src={HERO_ART.src}
-          alt={HERO_ART.alt}
-          fill
-          sizes="100vw"
-          className="object-cover"
-          style={{ objectPosition: HERO_ART.focus }}
-          preload
-        />
+        <Parallax ratio={HERO_ART.width / HERO_ART.height} x={HERO_ART.focusX} rest={HERO_ART.focusY}>
+          <Image
+            src={HERO_ART.src}
+            alt={HERO_ART.alt}
+            fill
+            sizes="100vw"
+            className="object-cover"
+            style={{ objectPosition: `${HERO_ART.focusX} ${HERO_ART.focusY * 100}%` }}
+            preload
+          />
+        </Parallax>
         {(HERO_ART.label || HERO_ART.line) && (
           <>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 to-transparent" aria-hidden />
