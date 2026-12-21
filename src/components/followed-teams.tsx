@@ -7,6 +7,7 @@ import { StarIcon } from "lucide-react";
 import { useT } from "@/components/locale-provider";
 import { reasonT } from "@/lib/reason-text";
 import { useFollowed } from "@/lib/follow";
+import { useTrackedEvents } from "@/lib/follow-events";
 import { prettyEventName } from "@/lib/event-name";
 
 interface Summary {
@@ -19,6 +20,7 @@ interface Summary {
 export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
   const t = useT();
   const ids = useFollowed();
+  const tracksEvents = useTrackedEvents().length > 0;
   const key = ids.join(",");
   const [data, setData] = useState<{ key: string; teams: Summary[] } | null>(null);
   useEffect(() => {
@@ -38,16 +40,17 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
     const blank = "h-3 rounded-full bg-muted";
     return (
       <div>
-        <h2 className="heading mb-6">{t("Your teams")}</h2>
+        {/* tracked events have their own "Your events" heading below */}
+        <h2 className="heading mb-6">{tracksEvents ? t("Your teams") : t("Your teams and events")}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="surface flex flex-col gap-4 p-5">
             <div>
               <p className="flex items-center gap-2 font-semibold leading-snug">
                 <StarIcon className="size-4 shrink-0" aria-hidden />
-                {t("Your team")}
+                {t("Your team or event")}
               </p>
               <p className="mt-1 text-xs leading-snug text-muted-foreground">
-                {t("Follow your team: tap Follow on its page and it shows up here, with its rank, last result and next game.")}
+                {t("Tap Follow on a team's page or Track event on an event's page, and it shows up here: a team with its rank, last result and next game, an event with its dates and status.")}
               </p>
             </div>
             {[t("Last"), t("Next")].map((label) => (
