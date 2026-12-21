@@ -7,7 +7,8 @@
  */
 import { useEffect, useRef, type ReactNode } from "react";
 
-const SPEED = 0.3; // share of the scroll distance the picture lags behind
+const SPEED = 0.3; // most the picture lags behind, as a share of the scroll distance
+const HEADER = 64;
 
 /** ratio: the image's width / height. rest: its vertical object-position (0 top, 1 bottom) before scrolling. */
 export function Parallax({ ratio, x, rest, children }: { ratio: number; x: string; rest: number; children: ReactNode }) {
@@ -21,7 +22,13 @@ export function Parallax({ ratio, x, rest, children }: { ratio: number; x: strin
     const move = () => {
       frame = 0;
       const spare = box.offsetWidth / ratio - box.offsetHeight;
-      const y = spare > 0 && !still.matches ? Math.max(0, rest - (SPEED * window.scrollY) / spare) : rest;
+      let y = rest;
+      if (spare > 0 && !still.matches) {
+        // slow enough that the hidden height lasts until the box has scrolled out of view
+        const end = box.getBoundingClientRect().bottom + window.scrollY - HEADER;
+        const speed = Math.min(SPEED, (rest * spare) / end);
+        y = Math.max(0, rest - (speed * Math.min(window.scrollY, end)) / spare);
+      }
       img.style.objectPosition = `${x} ${y * 100}%`;
     };
     const queue = () => { frame ||= requestAnimationFrame(move); };
