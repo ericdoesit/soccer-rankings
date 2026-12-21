@@ -25,17 +25,17 @@ const day = (d: string, lang: Locale = "en") => new Date(`${d}T12:00:00Z`).toLoc
  * The first screen crops it to fit; focus picks the part that stays.
  */
 const HERO_ART = {
-  src: "/art/keyart.jpg",
+  src: "/art/hero_02.jpg",
   width: 2800,
   height: 1400,
-  alt: "Vibrant editorial illustration of youth soccer players in green and blue jerseys competing for the ball in a sunlit stadium, with teammates running and a goalkeeper diving in the background.",
+  alt: "Editorial soccer illustration: a player in a sky-blue number 10 jersey dribbles the ball past a lunging defender in red, with a yellow-clad goalkeeper, teammates, and a referee in the stadium behind them.",
   title: "",
   workUrl: "",
   artist: "",
   artistUrl: "",
   note: "",
   /** which part stays in view when the first screen crops the art (CSS object-position) */
-  focus: "50% 50%",
+  focus: "50% 55%",
   /** optional pill and line over the bottom of the art; leave empty for none */
   label: "",
   line: "",
