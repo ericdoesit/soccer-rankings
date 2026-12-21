@@ -38,26 +38,20 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
     const blank = "h-3 rounded-full bg-muted";
     return (
       <div>
-        <h2 className="heading mb-5">{t("Your teams")}</h2>
+        <h2 className="heading mb-6">{t("Your teams")}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="surface flex flex-col gap-4 p-5">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4">
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 font-semibold leading-snug">
-                  <StarIcon className="size-4 shrink-0" aria-hidden />
-                  {t("Your team")}
-                </p>
-                <p className="mt-1 text-xs leading-snug text-muted-foreground">
-                  {t("Follow your team: tap Follow on its page and it shows up here, with its rank, last result and next game.")}
-                </p>
-              </div>
-              <div className="text-right" aria-hidden>
-                <p className="stat-number text-2xl leading-none text-muted-foreground">#–</p>
-                <p className="lowbrow mt-1.5 leading-none">{t("California")}</p>
-              </div>
+            <div>
+              <p className="flex items-center gap-2 font-semibold leading-snug">
+                <StarIcon className="size-4 shrink-0" aria-hidden />
+                {t("Your team")}
+              </p>
+              <p className="mt-1 text-xs leading-snug text-muted-foreground">
+                {t("Follow your team: tap Follow on its page and it shows up here, with its rank, last result and next game.")}
+              </p>
             </div>
             {[t("Last"), t("Next")].map((label) => (
-              <div key={label} className="border-t border-border/60 pt-3" aria-hidden>
+              <div key={label} className="border-t border-border/60 pt-4" aria-hidden>
                 <div className="flex items-center gap-2">
                   <span className="lowbrow">{label}</span>
                   <span className={`${blank} w-2/3`} />
@@ -75,7 +69,7 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
 
   return (
     <div>
-      <h2 className="heading mb-5">{t("Your teams")}</h2>
+      <h2 className="heading mb-6">{t("Your teams")}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(teams ?? ids.map(() => null)).map((tm, i) => tm ? (
           <div key={tm.id} className="surface flex flex-col gap-4 p-5">
@@ -101,14 +95,14 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
               )}
             </div>
             {tm.last && (
-              <Link href={`/match/${tm.last.matchId}`} className="block border-t border-border/60 pt-3 text-sm leading-snug hover:text-primary">
+              <Link href={`/match/${tm.last.matchId}`} className="block border-t border-border/60 pt-4 text-sm leading-snug hover:text-primary">
                 <span className="lowbrow mr-2">{t("Last")}</span>
                 <span className="font-semibold">{letter(tm.last.result)} {tm.last.us}–{tm.last.them}</span> {t("vs")} {tm.last.opponent}
                 <span className="mt-1 block text-xs text-muted-foreground">{day(tm.last.date)} · {prettyEventName(tm.last.event)}</span>
               </Link>
             )}
             {tm.next && (
-              <p className="border-t border-border/60 pt-3 text-sm leading-snug">
+              <p className="border-t border-border/60 pt-4 text-sm leading-snug">
                 <span className="lowbrow mr-2">{t("Next")}</span>
                 {day(tm.next.date)} {t("vs")} {tm.next.opponent}
                 <span className="mt-1 block text-xs text-muted-foreground">{t("{w} win · {d} draw · {l} loss", { w: pct(tm.next.win), d: pct(tm.next.draw), l: pct(tm.next.loss) })}</span>

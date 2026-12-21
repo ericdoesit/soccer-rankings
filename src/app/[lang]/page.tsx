@@ -126,7 +126,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </div>
       </div>
-      <div className="mb-14" />
+      <div className="mb-20" />
 
       {/* the visitor's followed teams (kept in their browser) */}
       <section className="mb-20">
@@ -135,7 +135,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* Real-world results */}
-      <section className="mb-20 space-y-6 pt-4">
+      <section className="mb-20 space-y-6">
         <h2 className="heading">{t("What the ratings show")} <span className="tail">{t("in real games.")}</span></h2>
 
         {/* How the score works: read this before the numbers. Plain text, no container. */}

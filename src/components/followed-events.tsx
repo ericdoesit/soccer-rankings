@@ -16,7 +16,7 @@ export function FollowedEvents({ lang }: { lang: "en" | "es" }) {
   const sorted = [...list].sort((a, b) => Number(over(a)) - Number(over(b)) || (over(a) ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)));
   return (
     <div className="mt-12">
-      <h2 className="heading mb-5">{t("Your events")}</h2>
+      <h2 className="heading mb-6">{t("Your events")}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map((e) => (
           <Link key={e.id} href={`/events/${e.id}`} className="surface block p-5 hover:text-primary">
