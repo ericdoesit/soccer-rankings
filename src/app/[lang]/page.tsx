@@ -21,21 +21,21 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 const day = (d: string, lang: Locale = "en") => new Date(`${d}T12:00:00Z`).toLocaleDateString(numberLocale(lang), { month: "short", day: "numeric", timeZone: "UTC" });
 
 /**
- * The illustration under the headline: swap it here. The file lives in public/art/ and is kept out of git
- * (.git/info/exclude) until the artist has said yes. The first screen crops it to fit; focus picks the part that stays.
+ * The illustration under the headline: swap it here. The file lives in public/art/.
+ * The first screen crops it to fit; focus picks the part that stays.
  */
 const HERO_ART = {
-  src: "/art/guarisco-football.jpg",
+  src: "/art/keyart.jpg",
   width: 2800,
   height: 1400,
-  alt: "Illustration seen from above: a Brazil player in yellow, number 6, strikes a free kick that curls past a kneeling Argentina wall in sky-blue stripes, while the referee in black points the other way.",
-  title: "Random Football Illustrations 2",
-  workUrl: "https://www.behance.net/gallery/240063027/Random-Football-Illustrations-2/modules/1382689363",
-  artist: "Erik Guarisco",
-  artistUrl: "https://www.behance.net/erikguarisco",
+  alt: "Vibrant editorial illustration of youth soccer players in green and blue jerseys competing for the ball in a sunlit stadium, with teammates running and a goalkeeper diving in the background.",
+  title: "",
+  workUrl: "",
+  artist: "",
+  artistUrl: "",
   note: "",
   /** which part stays in view when the first screen crops the art (CSS object-position) */
-  focus: "50% 0%",
+  focus: "50% 50%",
   /** optional pill and line over the bottom of the art; leave empty for none */
   label: "",
   line: "",
@@ -73,7 +73,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </h1>
       </section>
 
-      {/* Illustration, edge to edge, filling the rest of the first screen (cropped to fit, see HERO_ART.focus). Credit and link required; confirm permission before shipping. */}
+      {/* Illustration, edge to edge, filling the rest of the first screen (cropped to fit, see HERO_ART.focus). */}
       <figure className="full-bleed relative min-h-[200px] flex-1">
         <Image
           src={HERO_ART.src}
@@ -82,7 +82,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           sizes="100vw"
           className="object-cover"
           style={{ objectPosition: HERO_ART.focus }}
-          priority
+          preload
         />
         {(HERO_ART.label || HERO_ART.line) && (
           <>
@@ -93,12 +93,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
           </>
         )}
-        <figcaption className="absolute right-3 bottom-2 rounded bg-black/40 px-2 py-0.5 text-[12.5px] text-white/90 sm:right-5 sm:bottom-3">
-          <a href={HERO_ART.workUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{HERO_ART.title}</a>
-          {" "}{t("by")}{" "}
-          <a href={HERO_ART.artistUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{HERO_ART.artist}</a>
-          {HERO_ART.note ? `, ${HERO_ART.note}` : ""}
-        </figcaption>
+        {HERO_ART.title && HERO_ART.artist && (
+          <figcaption className="absolute right-3 bottom-2 rounded bg-black/40 px-2 py-0.5 text-[12.5px] text-white/90 sm:right-5 sm:bottom-3">
+            <a href={HERO_ART.workUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{HERO_ART.title}</a>
+            {" "}{t("by")}{" "}
+            <a href={HERO_ART.artistUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{HERO_ART.artist}</a>
+            {HERO_ART.note ? `, ${HERO_ART.note}` : ""}
+          </figcaption>
+        )}
       </figure>
 
       {/* Running band of headline numbers */}
@@ -111,7 +113,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 t("{n} games", { n: n(stats.scopeGames) }),
                 h.tournaments ? t("{p} of tournament favorites won", { p: pct(h.tournaments.favWon / h.tournaments.decided) }) : null,
                 t("{n} events tracked", { n: n(charts.competitions) }),
-                t("Ranked by results, nothing else"),
+                t("Ranked by results"),
               ].filter(Boolean).map((x) => (
                 <span key={x} className="flex items-center gap-8">{x}<span aria-hidden>✱</span></span>
               ))}

@@ -34,7 +34,7 @@ export const ES: Record<string, string> = {
   "{n} games": "{n} partidos",
   "{p} of tournament favorites won": "el {p} de los favoritos en torneos ganó",
   "{n} events tracked": "{n} eventos seguidos",
-  "Ranked by results, nothing else": "Clasificados por resultados, nada más",
+  "Ranked by results": "Clasificados por resultados",
   "What the ratings show": "Lo que muestran las calificaciones",
   "in real games.": "en partidos reales.",
   "How the score works": "Cómo funciona la puntuación",
