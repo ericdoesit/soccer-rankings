@@ -1,5 +1,5 @@
 import { getDataSet, leagueFamily, type DataSet } from "@/lib/data";
-import { inScopeEvent } from "@/lib/scope";
+import { eventState, inScopeEvent, inScopeState, playedInScope, SCOPE } from "@/lib/scope";
 
 /**
  * Finished tournaments for the Events tab: every event in our games whose games span at
@@ -8,7 +8,7 @@ import { inScopeEvent } from "@/lib/scope";
  */
 export interface PastEvent {
   name: string; start: string; end: string; games: number; teams: number;
-  /** most common state among its teams ("CAS", "AZ"…), for a hint of where it was */
+  /** most common state among its teams ("CAS", "AZ"…), for a hint of where it was; its own state when it was played outside California */
   state: string | null;
 }
 
@@ -25,6 +25,7 @@ export function getPastEvents(): PastEvent[] {
   const hit = cache.get(data);
   if (hit) return hit;
   const teamState = new Map(data.teams.map((t) => [t.id, t.state]));
+  const listedHere = new Set(data.teams.filter((t) => t.rankable && inScopeState(t.state)).map((t) => t.id));
   const today = new Date().toISOString().slice(0, 10);
   const by = new Map<string, { start: string; end: string; games: number; teams: Set<number> }>();
   for (const g of data.games) {
@@ -39,12 +40,14 @@ export function getPastEvents(): PastEvent[] {
   const out: PastEvent[] = [];
   for (const [name, e] of by) {
     if (e.games < MIN_GAMES || e.end >= today || days(e.start, e.end) > MAX_SPAN_DAYS) continue;
-    if (leagueFamily(name) || NOT_TOURNAMENT.test(name)) continue;
-    // events played inside the site's scope (src/lib/scope.ts)
-    if (!inScopeEvent(name)) continue;
+    // events played inside the site's scope; from elsewhere, the ones enough of our teams played in, or picked by hand (src/lib/scope.ts)
+    const elsewhere = !playedInScope(name), picked = elsewhere && inScopeEvent(name);
+    if (elsewhere && !picked && [...e.teams].filter((id) => listedHere.has(id)).length < SCOPE.minTeamsElsewhere) continue;
+    // a hand-picked event stays even when its name reads like a league ("MLS NEXT Fest", "ECNL Phoenix")
+    if (!picked && (leagueFamily(name) || NOT_TOURNAMENT.test(name))) continue;
     const votes = new Map<string, number>();
     for (const id of e.teams) { const s = teamState.get(id); if (s && s !== "—") votes.set(s, (votes.get(s) ?? 0) + 1); }
-    const state = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    const state = elsewhere ? eventState(name) : [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
     out.push({ name, start: e.start, end: e.end, games: e.games, teams: e.teams.size, state });
   }
   out.sort((a, b) => b.end.localeCompare(a.end) || b.games - a.games);

@@ -1,12 +1,14 @@
 import fs from "fs";
 import path from "path";
-import { inScopeEventState } from "./scope";
+import { inScopeEventState, SCOPE } from "./scope";
 import { scheduledGameCount } from "./scheduled-games";
 
 /** data/upcoming-events.json, written by `npm run events:upcoming` (scripts/upcoming-events.ts). */
 export interface UpcomingEvent {
   id: number; name: string; start: string; end: string | null; city: string | null; state: string;
   kind: string; lastEditionGames: number | null; predictions: boolean;
+  /** listed California teams in its last edition: an event elsewhere is shown when there are enough (src/lib/scope.ts) */
+  caTeams?: number;
   /** the organizer has not confirmed these dates yet: shown with a "Dates to be confirmed" tag */
   datesTentative?: boolean;
   /** scheduled games collected for the event (data/site/upcoming-games.json), added by getUpcomingEvents */
@@ -68,9 +70,9 @@ const readJson = <T>(f: string): T | null => {
 
 export function getUpcomingEvents(): { generatedAt: string | null; until: string | null; events: UpcomingEvent[] } {
   const j = readJson<{ generatedAt: string; until: string; events: UpcomingEvent[] }>(path.join(DATA, "upcoming-events.json"));
-  // events played inside the site's scope (src/lib/scope.ts); `scheduled` counts the games we have for the event
+  // events played inside the site's scope or that our teams travel to (src/lib/scope.ts); `scheduled` counts the games we have for the event
   return { generatedAt: j?.generatedAt ?? null, until: j?.until ?? null,
-    events: (j?.events ?? []).filter((e) => inScopeEventState(e.state)).map((e) => ({ ...e, scheduled: scheduledGameCount(e.name) })) };
+    events: (j?.events ?? []).filter((e) => inScopeEventState(e.state) || (e.caTeams ?? 0) >= SCOPE.minTeamsElsewhere).map((e) => ({ ...e, scheduled: scheduledGameCount(e.name) })) };
 }
 
 /** events with an event page: predictions (data/predictions/<id>.json) or a collected schedule */

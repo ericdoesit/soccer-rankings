@@ -5,6 +5,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { getPastEvents } from "./past-events";
 import { inScopeEvent } from "./scope";
 
 export interface EventAccStats {
@@ -58,8 +59,8 @@ export function getEventAccuracy(name: string): EventAccuracy | null {
   return file?.events[name] ?? file?.events[name.trim()] ?? null;
 }
 
-/** every graded tournament (the home page adds them up) */
-/** graded tournaments inside the site's scope (src/lib/scope.ts) */
+/** every graded tournament the Events page shows (the home page adds them up) */
 export function getAllEventAccuracy(): EventAccuracy[] {
-  return Object.values(readFile()?.events ?? {}).filter((e) => inScopeEvent(e.name));
+  const shown = new Set(getPastEvents().map((e) => e.name));
+  return Object.values(readFile()?.events ?? {}).filter((e) => inScopeEvent(e.name) || shown.has(e.name));
 }

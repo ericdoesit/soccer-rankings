@@ -6,6 +6,7 @@ import { PastResults } from "./past-results";
 import { segment, segmentItem } from "@/lib/ui-classes";
 import { ChevronRight } from "lucide-react";
 import { getPastEvents } from "@/lib/past-events";
+import { SCOPE } from "@/lib/scope";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import { tFor } from "@/lib/i18n";
 import { prettyEventName } from "@/lib/event-name";
@@ -33,7 +34,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
         <PageHeader
           title={t("Events")}
           tail={t("past results.")}
-          intro={<>{t("Tournaments that have finished, newest first: {n} California events with results in our data. Each one shows how the ratings, frozen before it began, called its games. Leagues that run all season are not listed here.", { n: getPastEvents().length.toLocaleString() })}</>}
+          intro={<>{t("Tournaments that have finished, newest first: {n} events in California, or elsewhere with at least {k} of our California teams. Each one with enough rated games shows how the ratings, frozen before it began, called them. Leagues that run all season are not listed here.", { n: getPastEvents().length.toLocaleString(), k: SCOPE.minTeamsElsewhere })}</>}
         >
           {tabs}
         </PageHeader>
@@ -56,7 +57,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
       <PageHeader
         title={t("Events")}
         tail={t("coming up.")}
-        intro={<>{t("Major tournaments, State Cups and showcases in California over the next year")}{until ? ` (${t("through {d}", { d: formatDates(until, null, lang) })})` : ""}.</>}
+        intro={<>{t("Major tournaments, State Cups and showcases over the next year, in California or elsewhere when California teams usually go")}{until ? ` (${t("through {d}", { d: formatDates(until, null, lang) })})` : ""}.</>}
         more={<p>{t("Listed: major competitions, events whose last edition had 300+ games, and events we have predictions for.")}</p>}
       >
         {tabs}

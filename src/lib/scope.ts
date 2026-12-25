@@ -6,6 +6,8 @@
  * appear, and which pages exist. To show more of the country, add its states here:
  *   teamStates   association codes whose teams are listed and ranked ("CAS", "CAN", "AZ", …)
  *   eventStates  states where events are played (data/site/event-states.json: "CA", "AZ", …)
+ *   minTeamsElsewhere  an event played elsewhere is shown when at least this many listed California
+ *                teams played in it (owner decision 2026-12-25)
  *   alsoShownEvents  events played elsewhere that are shown anyway, because so many California
  *                teams play in them (they don't make their other teams "visiting")
  *
@@ -27,6 +29,7 @@ export const SCOPE = {
   name: "California",
   teamStates: ["CAS", "CAN"],
   eventStates: ["CA"],
+  minTeamsElsewhere: 4,
   alsoShownEvents: ["MLS NEXT Fest 2026", "ECNL Phoenix", "2026 Generation adidas Cup U16"],
   homeStates: ["AZ", "NV", "WA", "CO", "UT", "OR", "ID", "NM"],
 } as const;
