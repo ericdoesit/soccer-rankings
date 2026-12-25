@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import { PairedBars } from "@/components/about/charts";
 import { AGE_ORDER } from "@/lib/explore";
 import { formatDates } from "@/lib/events";
@@ -105,11 +107,11 @@ function AgeTable({ rows, t }: { rows: Array<[string, EventAccStats]>; t: T }) {
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b border-border text-left text-xs text-muted-foreground">
-          <th className="py-2 pr-2">{t("Age group")}</th>
-          <th className="py-2 px-2 text-right">{t("Games")}</th>
-          <th className="py-2 px-2 text-right">{t("Right")}</th>
-          <th className="py-2 px-2 text-right">{t("Favorite won")}</th>
-          <th className="py-2 pl-2 text-right hidden sm:table-cell">{t("Margin miss")}</th>
+          <th className="py-2 pr-2"><ColumnHeading label={t("Age group")} tip={t(TIP.ageGroup)} /></th>
+          <th className="py-2 px-2 text-right"><ColumnHeading label={t("Games")} tip={t(TIP.gamesGraded)} /></th>
+          <th className="py-2 px-2 text-right"><ColumnHeading label={t("Right")} tip={t(TIP.right)} /></th>
+          <th className="py-2 px-2 text-right"><ColumnHeading label={t("Favorite won")} tip={t(TIP.favoriteWon)} /></th>
+          <th className="py-2 pl-2 text-right hidden sm:table-cell"><ColumnHeading label={t("Margin miss")} tip={t(TIP.marginMiss)} /></th>
         </tr>
       </thead>
       <tbody>

@@ -52,7 +52,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
   const t2ClubSlug = match.team2.clubVerified ? clubSlugFor(match.team2.club) : null;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       {/* Match Header + Rankings — single card */}
       <Card className="mb-6">
         <CardContent>
@@ -160,7 +160,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
                   {[
                     { left: r1.score.toFixed(1), label: t("Rating"), right: r2.score.toFixed(1) },
                     { left: t1Rank ? `#${t1Rank}` : t("No rank yet"), label: t("California Ranking"), right: t2Rank ? `#${t2Rank}` : t("No rank yet") },
-                    { left: `${r1.wins}-${r1.losses}-${r1.draws}`, label: t("Record (W-L-D)"), right: `${r2.wins}-${r2.losses}-${r2.draws}` },
+                    { left: `${r1.wins}-${r1.losses}-${r1.draws}`, label: t("Record (WLD)"), right: `${r2.wins}-${r2.losses}-${r2.draws}` },
                     { left: String(r1.gamesPlayed), label: t("Games"), right: String(r2.gamesPlayed) },
                   ].map((row) => (
                     <tr key={row.label} className="border-t border-border/30">

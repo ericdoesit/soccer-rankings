@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClubByName, getClubMeta } from "@/lib/data";
@@ -18,7 +20,7 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
       : 0;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       {/* Club Header */}
       <div className="mb-8">
         <h1 className="display">{club.name}</h1>
@@ -77,7 +79,7 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
             <p className="text-2xl font-bold">
               {club.totalWins}-{club.totalLosses}-{club.totalDraws}
             </p>
-            <p className="lowbrow mt-1">{t("W-L-D")}</p>
+            <p className="lowbrow mt-1">{t("WLD")}</p>
           </CardContent>
         </Card>
       </div>
@@ -102,13 +104,13 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                  <th className="px-4 py-2 w-12">#</th>
-                  <th className="px-4 py-2">{t("Team")}</th>
-                  <th className="px-4 py-2 hidden sm:table-cell">{t("Age")}</th>
-                  <th className="px-4 py-2 hidden sm:table-cell">{t("Gender")}</th>
-                  <th className="px-4 py-2 text-right">{t("Rating")}</th>
-                  <th className="px-4 py-2 text-center">{t("W-L-D")}</th>
-                  <th className="px-4 py-2 text-center hidden md:table-cell">{t("California Ranking")}</th>
+                  <th className="px-4 py-2 w-12"><ColumnHeading label="#" tip={t(TIP.placeList)} /></th>
+                  <th className="px-4 py-2"><ColumnHeading label={t("Team")} tip={t(TIP.team)} /></th>
+                  <th className="px-4 py-2 hidden sm:table-cell"><ColumnHeading label={t("Age")} tip={t(TIP.ageGroup)} /></th>
+                  <th className="px-4 py-2 hidden sm:table-cell"><ColumnHeading label={t("Gender")} tip={t(TIP.gender)} /></th>
+                  <th className="px-4 py-2 text-right"><ColumnHeading label={t("Rating")} tip={t(TIP.rating)} /></th>
+                  <th className="px-4 py-2 text-center"><ColumnHeading label={t("WLD")} tip={t(TIP.wldRating)} /></th>
+                  <th className="px-4 py-2 text-center hidden md:table-cell"><ColumnHeading wrap label={t("California Ranking")} tip={t(TIP.california)} /></th>
                 </tr>
               </thead>
               <tbody>

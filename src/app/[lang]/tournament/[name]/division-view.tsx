@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { Check, Cross } from "@/components/marks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,7 +9,6 @@ import type { TournamentView, Division } from "@/lib/tournament-view";
 import { chip } from "@/lib/ui-classes";
 import type { EventAccuracy } from "@/lib/event-accuracy";
 import { EventAccuracyPanel } from "@/components/tournament/event-accuracy";
-import { ColumnHeading } from "@/components/column-heading";
 import { Trophy } from "@/components/trophy";
 import type { T, Locale } from "@/lib/i18n";
 
@@ -35,13 +36,13 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
         <table className="keep-align w-full text-sm md:table-fixed">
           <thead>
             <tr className="border-b border-border text-left text-xs text-muted-foreground">
-              <th className="px-4 py-2 md:w-14"><ColumnHeading label={"#"} tip={t("Place in this group: most points first, then best goal difference.")} align="left" /></th>
-              <th className="px-4 py-2"><ColumnHeading label={t("Team")} tip={t("The team, then its club in gray. Select either one to open its page.")} align="left" /></th>
-              <th className="hidden px-3 py-2 text-center sm:table-cell md:w-[4.75rem]"><ColumnHeading label={t("W-L-D")} tip={t("Wins, losses and draws in this group.")} /></th>
-              <th className="hidden px-3 py-2 text-center sm:table-cell md:w-20"><ColumnHeading label={t("GF-GA")} tip={t("Goals for and goals against: goals the team scored, then goals it gave up, in this group.")} /></th>
-              <th className="px-3 py-2 text-center md:w-14"><ColumnHeading label={t("Pts")} tip={t("Points in this group: 3 for a win, 1 for a draw.")} /></th>
-              <th className="px-3 py-2 text-center md:w-[6.25rem]"><ColumnHeading label={t("Rating")} tip={t("The team's strength today, measured in goals. Subtract one team's rating from another's to get the expected goal difference.")} /></th>
-              <th className="hidden px-4 py-2 text-center sm:table-cell md:w-[7.5rem]"><ColumnHeading wrap label={t("California Ranking")} tip={t("Rank among listed California teams of this age and gender. Out-of-state teams show their rank in their own state.")} /></th>
+              <th className="px-4 py-2 md:w-14"><ColumnHeading label={"#"} tip={t(TIP.placeGroup)} /></th>
+              <th className="px-4 py-2"><ColumnHeading label={t("Team")} tip={t(TIP.teamClub)} /></th>
+              <th className="hidden px-3 py-2 text-center sm:table-cell md:w-[4.75rem]"><ColumnHeading label={t("WLD")} tip={t(TIP.wldGroup)} /></th>
+              <th className="hidden px-3 py-2 text-center sm:table-cell md:w-20"><ColumnHeading label={t("GF-GA")} tip={t(TIP.gfgaGroup)} /></th>
+              <th className="px-3 py-2 text-center md:w-14"><ColumnHeading label={t("Pts")} tip={t(TIP.pts)} /></th>
+              <th className="px-3 py-2 text-center md:w-[6.25rem]"><ColumnHeading label={t("Rating")} tip={t(TIP.rating)} /></th>
+              <th className="hidden px-4 py-2 text-center sm:table-cell md:w-[7.5rem]"><ColumnHeading wrap label={t("California Ranking")} tip={t(TIP.californiaOrState)} /></th>
             </tr>
           </thead>
           <tbody>
@@ -90,7 +91,7 @@ export function DivisionView({ v, age, tabs, accuracy, l }: { v: TournamentView;
   const pill = chip;
   const short = (g: { gender: string; ageGroup: string }) => `${g.gender === "Girls" ? "G" : "B"}${g.ageGroup}`;
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="display mb-2">{v.name.trim()}</h1>
       <p className="lowbrow mb-4">
         {formatDates(v.start, v.end, lang)} · {t("{n} games", { n: v.games.toLocaleString() })} · {t("{n} teams", { n: v.teams.toLocaleString() })} ·{" "}

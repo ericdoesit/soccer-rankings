@@ -4,6 +4,8 @@
  * League page tables (rankings within the league, clubs): same look, 25-row pages and club/team
  * search as the Southern California tables (src/components/table-tools.tsx).
  */
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import type { LeagueRankRow } from "@/lib/league-rankings";
 import { useT } from "@/components/locale-provider";
@@ -22,12 +24,12 @@ export function LeagueTeamTable({ rows, caption }: { rows: LeagueRankRow[]; capt
         <table className="w-full table-fixed text-sm" data-no-sort>
           <thead>
             <tr className="border-b border-border">
-              <th className={`${th} w-12 sm:w-16`}>#</th>
-              <th className={th}>{tr("Team")}</th>
-              <th className={`${th} hidden lg:table-cell w-56`}>{tr("Division")}</th>
-              <th className={`${th} w-16 text-right`}>{tr("Rating")}</th>
-              <th className={`${th} hidden sm:table-cell w-28 text-center`}>{tr("League W-L-D")}</th>
-              <th className={`${th} hidden md:table-cell w-24 text-right`}>{tr("California Ranking")}</th>
+              <th className={`${th} w-12 sm:w-16`}><ColumnHeading label="#" tip={tr(TIP.placeList)} /></th>
+              <th className={th}><ColumnHeading label={tr("Team")} tip={tr(TIP.team)} /></th>
+              <th className={`${th} hidden lg:table-cell w-56`}><ColumnHeading label={tr("Division")} tip={tr(TIP.division)} /></th>
+              <th className={`${th} w-16 text-right`}><ColumnHeading label={tr("Rating")} tip={tr(TIP.rating)} /></th>
+              <th className={`${th} hidden sm:table-cell w-28 text-center`}><ColumnHeading label={tr("League WLD")} tip={tr(TIP.wldLeague)} /></th>
+              <th className={`${th} hidden md:table-cell w-24 text-right`}><ColumnHeading wrap label={tr("California Ranking")} tip={tr(TIP.california)} /></th>
             </tr>
           </thead>
           <tbody>
@@ -37,7 +39,7 @@ export function LeagueTeamTable({ rows, caption }: { rows: LeagueRankRow[]; capt
                 <td className={`${td} min-w-0`}>
                   <Link href={`/team/${r.teamId}`} className="block truncate font-medium hover:text-primary" title={r.name}>{r.name}</Link>
                   <span className="block truncate text-xs text-muted-foreground lg:hidden">
-                    {[r.division, tr("{r} league", { r: `${r.w}-${r.d}-${r.l}` })].filter(Boolean).join(" · ")}
+                    {[r.division, tr("{r} league", { r: `${r.w}-${r.l}-${r.d}` })].filter(Boolean).join(" · ")}
                   </span>
                 </td>
                 <td className={`${td} hidden lg:table-cell truncate text-muted-foreground`} title={r.division ?? undefined}>{r.division ?? "—"}</td>
@@ -69,11 +71,11 @@ export function LeagueClubTable({ rows, caption }: { rows: LeagueClubRow[]; capt
         <table className="w-full table-fixed text-sm" data-no-sort>
           <thead>
             <tr className="border-b border-border">
-              <th className={th}>{tr("Club")}</th>
-              <th className={`${th} hidden sm:table-cell w-20`}>{tr("State")}</th>
-              <th className={`${th} w-20 text-center`}>{tr("Teams")}</th>
-              <th className={`${th} hidden md:table-cell w-28 text-center`}>{tr("Ages")}</th>
-              <th className={`${th} hidden sm:table-cell w-24 text-right`}>{tr("Best rank")}</th>
+              <th className={th}><ColumnHeading label={tr("Club")} tip={tr(TIP.club)} /></th>
+              <th className={`${th} hidden sm:table-cell w-20`}><ColumnHeading label={tr("State")} tip={tr(TIP.state)} /></th>
+              <th className={`${th} w-20 text-center`}><ColumnHeading label={tr("Teams")} tip={tr(TIP.teamsListed)} /></th>
+              <th className={`${th} hidden md:table-cell w-28 text-center`}><ColumnHeading label={tr("Ages")} tip={tr(TIP.agesInLeague)} /></th>
+              <th className={`${th} hidden sm:table-cell w-24 text-right`}><ColumnHeading label={tr("Best rank")} tip={tr(TIP.bestRank)} /></th>
             </tr>
           </thead>
           <tbody>

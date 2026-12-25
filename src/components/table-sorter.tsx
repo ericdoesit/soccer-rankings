@@ -84,6 +84,8 @@ function enhance(table: HTMLTableElement) {
     if (th.hasAttribute("data-no-sort") || !th.textContent?.trim()) continue;
     th.dataset.sortCol = "";
     th.tabIndex = 0;
+    // the heading itself takes the focus and shows the explanation
+    th.querySelector<HTMLElement>(":scope > .col-tip")?.setAttribute("tabindex", "-1");
     th.setAttribute("aria-sort", "none");
   }
 }
@@ -96,7 +98,7 @@ function onActivate(th: HTMLTableCellElement) {
   if (col < 0) return;
   const label = (th.textContent ?? "").toLowerCase();
   const sample = [...table.tBodies[0].rows].map((r) => cellValue(r.cells[col])).find((v) => v !== null);
-  const first: Dir = /rank|#|age/.test(label) || typeof sample !== "number" ? "asc" : "desc";
+  const first: Dir = /rank|#|age|edad/.test(label) || typeof sample !== "number" ? "asc" : "desc";
   s.dir = s.col === col ? (s.dir === "asc" ? "desc" : "asc") : first;
   s.col = col;
   for (const h of headerCells(table)) {

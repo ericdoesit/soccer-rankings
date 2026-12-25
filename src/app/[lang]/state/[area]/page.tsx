@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Area } from "@/lib/explore";
@@ -11,11 +13,11 @@ function LeagueTable({ rows, area, t }: { rows: StatePageLeague[]; area: Area; t
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b border-border text-left text-xs text-muted-foreground">
-          <th className="px-4 py-2">{t("Name")}</th>
-          <th className="px-4 py-2 hidden sm:table-cell">{t("Tier")}</th>
-          <th className="px-4 py-2 text-right">{t("{a} teams", { a: t(area.name) })}</th>
-          <th className="px-4 py-2 text-right hidden sm:table-cell">{t("Clubs")}</th>
-          <th className="px-4 py-2 text-right hidden md:table-cell">{t("Season")}</th>
+          <th className="px-4 py-2"><ColumnHeading label={t("Name")} tip={t(TIP.leagueName)} /></th>
+          <th className="px-4 py-2 hidden sm:table-cell"><ColumnHeading label={t("Tier")} tip={t(TIP.tier)} /></th>
+          <th className="px-4 py-2 text-right"><ColumnHeading label={t("{a} teams", { a: t(area.name) })} tip={t(TIP.teamCount)} /></th>
+          <th className="px-4 py-2 text-right hidden sm:table-cell"><ColumnHeading label={t("Clubs")} tip={t(TIP.clubCount)} /></th>
+          <th className="px-4 py-2 text-right hidden md:table-cell"><ColumnHeading label={t("Season")} tip={t(TIP.seasonOfLeague)} /></th>
         </tr>
       </thead>
       <tbody>
@@ -63,7 +65,7 @@ export default async function StatePage({ params }: PageProps<"/[lang]/state/[ar
   const clubRows = clubs;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <p className="text-sm text-muted-foreground">
         <Link href="/states" className="hover:text-primary">{t("California")}</Link> / {t(area.name)}
       </p>
@@ -94,11 +96,11 @@ export default async function StatePage({ params }: PageProps<"/[lang]/state/[ar
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th className="px-4 py-2">{t("Club")}</th>
-                <th className="px-4 py-2 text-right">{t("Teams")}</th>
-                <th className="px-4 py-2 text-right hidden sm:table-cell">{t("Ranked")}</th>
-                <th className="px-4 py-2 text-right hidden sm:table-cell">{t("Best rank")}</th>
-                <th className="px-4 py-2 text-right hidden md:table-cell">{t("Leagues")}</th>
+                <th className="px-4 py-2"><ColumnHeading label={t("Club")} tip={t(TIP.club)} /></th>
+                <th className="px-4 py-2 text-right"><ColumnHeading label={t("Teams")} tip={t(TIP.teamCount)} /></th>
+                <th className="px-4 py-2 text-right hidden sm:table-cell"><ColumnHeading label={t("Ranked")} tip={t(TIP.rankedCount)} /></th>
+                <th className="px-4 py-2 text-right hidden sm:table-cell"><ColumnHeading label={t("Best rank")} tip={t(TIP.bestRank)} /></th>
+                <th className="px-4 py-2 text-right hidden md:table-cell"><ColumnHeading label={t("Leagues")} tip={t(TIP.leagueCount)} /></th>
               </tr>
             </thead>
             <tbody>

@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import { Card, CardContent } from "@/components/ui/card";
 import { getStats, RANK_RULES } from "@/lib/data";
 import Link from "next/link";
@@ -138,9 +140,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs">
-                    <th>{t("Birth year")}</th>
-                    <th>{t("Born Jan–Jul")}</th>
-                    <th>{t("Born Aug–Dec")}</th>
+                    <th><ColumnHeading label={t("Birth year")} tip={t(TIP.birthYear)} /></th>
+                    <th><ColumnHeading label={t("Born Jan–Jul")} tip={t(TIP.bornEarly)} /></th>
+                    <th><ColumnHeading label={t("Born Aug–Dec")} tip={t(TIP.bornLate)} /></th>
                   </tr>
                 </thead>
                 <tbody>

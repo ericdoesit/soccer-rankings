@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import { MascotMark } from "@/components/ball-mark";
 import "./globals.css";
+import { HeadingTips } from "@/components/heading-tips";
 import { TableSorter } from "@/components/table-sorter";
 import { SiteNav } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -65,6 +66,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </header>
         <main className="flex-1">{children}</main>
         <TableSorter />
+        <HeadingTips />
         <footer className="mt-16 bg-footer text-footer-foreground">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[var(--surface-line)] px-4 py-8">
             <div>

@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PairedBars, PointLine, RegressionChart } from "@/components/about/charts";
 import { AGE_ORDER } from "@/lib/explore";
@@ -9,16 +11,16 @@ const TIER_ORDER = ["Pre-Elite", "F1", "F1/2", "F2", "F2/3", "F3", "F3/4", "F4",
 const weekend = (monday: string, lang: Locale = "en") =>
   new Date(Date.parse(monday) + 5 * 864e5).toLocaleDateString(numberLocale(lang), { month: "short", day: "numeric", timeZone: "UTC" });
 
-function StatsTable({ title, rows, t }: { title: string; rows: Array<[string, AccuracyStats]>; t: T }) {
+function StatsTable({ title, tip, rows, t }: { title: string; tip: string; rows: Array<[string, AccuracyStats]>; t: T }) {
   return (
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b border-border text-left text-xs text-muted-foreground">
-          <th className="py-2 pr-2">{title}</th>
-          <th className="py-2 px-2 text-right">{t("Games")}</th>
-          <th className="py-2 px-2 text-right">{t("Favorite won")}</th>
-          <th className="py-2 px-2 text-right hidden sm:table-cell">{t("Draws")}</th>
-          <th className="py-2 pl-2 text-right">{t("Margin miss")}</th>
+          <th className="py-2 pr-2"><ColumnHeading label={title} tip={tip} /></th>
+          <th className="py-2 px-2 text-right"><ColumnHeading label={t("Games")} tip={t(TIP.gamesGraded)} /></th>
+          <th className="py-2 px-2 text-right"><ColumnHeading label={t("Favorite won")} tip={t(TIP.favoriteWon)} /></th>
+          <th className="py-2 px-2 text-right hidden sm:table-cell"><ColumnHeading label={t("Draws")} tip={t(TIP.draws)} /></th>
+          <th className="py-2 pl-2 text-right"><ColumnHeading label={t("Margin miss")} tip={t(TIP.marginMiss)} /></th>
         </tr>
       </thead>
       <tbody>
@@ -123,9 +125,9 @@ export function PredictionAccuracy({ acc, leagueName, l }: { acc: LeagueAccuracy
         )}
 
         <div className="grid gap-6 md:grid-cols-2">
-          <StatsTable title={t("Age group")} rows={ages} t={t} />
+          <StatsTable title={t("Age group")} tip={t(TIP.ageGroup)} rows={ages} t={t} />
           <div>
-            <StatsTable title={t("Gender")} rows={genders} t={t} />
+            <StatsTable title={t("Gender")} tip={t(TIP.gender)} rows={genders} t={t} />
             <p className="mt-3 text-xs text-muted-foreground">
               {t("Favorite won is among games with a winner. Margin miss is the average gap, in goals, between the predicted and actual goal difference. Ages and flights are the {l} divisions the games were played in.", { l: leagueName })}
             </p>

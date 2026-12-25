@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StarIcon } from "lucide-react";
+import { Arrow } from "@/components/marks";
 import { useT } from "@/components/locale-provider";
 import { reasonT } from "@/lib/reason-text";
 import { useFollowed } from "@/lib/follow";
@@ -86,7 +87,7 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
                   <p className="stat-number text-2xl leading-none">#{tm.rank}</p>
                   <p className="lowbrow mt-1.5 leading-none">
                     {t("California")}
-                    {tm.rankChange ? <span className={tm.rankChange > 0 ? "text-green-600" : "text-red-500"}> {tm.rankChange > 0 ? "▲" : "▼"}{Math.abs(tm.rankChange)}</span> : null}
+                    {tm.rankChange ? <span className={tm.rankChange > 0 ? "text-green-600" : "text-red-500"}> <Arrow down={tm.rankChange < 0} label={t(tm.rankChange > 0 ? "up" : "down")} className="mr-0.5" />{Math.abs(tm.rankChange)}</span> : null}
                   </p>
                 </div>
               ) : (

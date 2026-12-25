@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { CorrectionLink } from "@/components/correction-link";
 import { UpcomingGames } from "@/components/upcoming-games";
@@ -71,7 +73,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
   const leadersChecked = leaders.map((l) => l.checked).sort()[0];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <p className="text-sm text-muted-foreground">
         <Link href="/states" className="hover:text-primary">{t("California")}</Link>
         {club.area && <> / <Link href={`/state/${club.area.slug}`} className="hover:text-primary">{t(club.area.name)}</Link></>}
@@ -93,7 +95,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
       <p className="body-text mt-1 text-muted-foreground">
         {t("{n} teams ({b} boys, {g} girls) · {r} listed", { n: club.teams.length, b: boys, g: club.teams.length - boys, r: ranked.length })}
         {club.bestRank && <> · {t("best rank #{n}", { n: club.bestRank })}</>}
-        {ranked.length > 0 && <> · {rec[0]}-{rec[1]}-{rec[2]} {t("W-L-D")}</>}
+        {ranked.length > 0 && <> · {rec[0]}-{rec[1]}-{rec[2]} {t("WLD")}</>}
       </p>
 
       {club.leagues.length > 0 && (
@@ -167,9 +169,9 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
           <table className="w-full table-fixed text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th className="px-4 py-2 w-14 sm:w-16">{t("Age")}</th>
-                <th className="px-4 py-2">{t("Boys")}</th>
-                <th className="px-4 py-2">{t("Girls")}</th>
+                <th className="px-4 py-2 w-14 sm:w-16"><ColumnHeading label={t("Age")} tip={t(TIP.ageGroup)} /></th>
+                <th className="px-4 py-2"><ColumnHeading label={t("Boys")} tip={t(TIP.boys)} /></th>
+                <th className="px-4 py-2"><ColumnHeading label={t("Girls")} tip={t(TIP.girls)} /></th>
               </tr>
             </thead>
             <tbody>

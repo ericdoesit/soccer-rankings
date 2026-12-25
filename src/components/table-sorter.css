@@ -1,8 +1,15 @@
-/* Click-to-sort tables (src/components/table-sorter.tsx) */
+/* Click-to-sort tables (src/components/table-sorter.tsx). The arrow is the Arrow mark in marks.tsx. */
 th[data-sort-col] { cursor: pointer; user-select: none; white-space: nowrap; }
 th[data-sort-col]:hover, th[data-sort-col]:focus-visible { color: var(--foreground); }
-th[data-sort-col]::after { content: "▲"; font-size: 0.6rem; margin-left: 0.3rem; opacity: 0; }
-th[data-sort-col]:hover::after { opacity: 0.35; }
-th[aria-sort="ascending"]::after { content: "▲"; opacity: 1; }
-th[aria-sort="descending"]::after { content: "▼"; opacity: 1; }
+th[data-sort-col]:not(:has(> .col-tip))::after, th[data-sort-col] > .col-tip::after {
+  content: ""; display: inline-block; width: 0.6rem; height: 0.314rem; margin-left: 0.3rem; vertical-align: middle;
+  background: currentColor; opacity: 0;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 89.41 46.68'%3E%3Cpath d='M87.42,46.68H1.98c-1.76,0-2.64-2.13-1.4-3.38L43.3.58c.78-.77,2.03-.77,2.8,0l42.72,42.72C90.07,44.55,89.18,46.68,87.42,46.68Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* explained headings: the arrow hangs beside the label, so it doesn't push the label off center */
+th[data-sort-col] > .col-tip::after { position: absolute; left: 100%; top: calc(50% - 0.157rem); margin-left: 0.2rem; }
+th[data-sort-col]:hover::after, th[data-sort-col]:hover > .col-tip::after { opacity: 0.35; }
+th[aria-sort]:is([aria-sort="ascending"], [aria-sort="descending"])::after,
+th[aria-sort]:is([aria-sort="ascending"], [aria-sort="descending"]) > .col-tip::after { opacity: 1; }
+th[aria-sort="descending"]::after, th[aria-sort="descending"] > .col-tip::after { transform: rotate(180deg); }
 th[aria-sort="ascending"], th[aria-sort="descending"] { color: var(--foreground); }

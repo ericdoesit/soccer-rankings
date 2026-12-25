@@ -1,7 +1,9 @@
 "use client";
 
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import { useState, useEffect } from "react";
-import { Check } from "@/components/marks";
+import { Arrow, Check } from "@/components/marks";
 import Link from "next/link";
 import { phoneName } from "@/components/rankings/team-name-cell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -83,7 +85,7 @@ export const DEFAULT_FILTERS: RankingsFilters = { region: "National", ageGroup: 
 
 function ProvenMark({ p }: { p: NonNullable<RankedTeam["proven"]> }) {
   const t = useT();
-  const tip = t("Proven: {r} (W-L-D) against teams from other leagues in the last 15 months", { r: `${p.cross.w}-${p.cross.l}-${p.cross.d}` }) +
+  const tip = t("Proven: {r} (WLD) against teams from other leagues in the last 15 months", { r: `${p.cross.w}-${p.cross.l}-${p.cross.d}` }) +
     (p.range ? t("; likely rating {a}–{b}", { a: p.range[0].toFixed(1), b: p.range[1].toFixed(1) }) : "");
   return <span className="proven-tag" title={tip} aria-label={tip}><Check /> {t("Proven")}</span>;
 }
@@ -293,23 +295,23 @@ export function RankingsExplorer({
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   {[
-                    { key: "rank", label: "#", className: "w-11 sm:w-20", align: "" },
-                    { key: "name", label: t("Team"), className: "", align: "" },
-                    { key: "club", label: t("Club"), className: "hidden md:table-cell w-56", align: "" },
-                    { key: "state", label: t("State"), className: "hidden sm:table-cell w-20", align: "" },
+                    { key: "rank", tip: TIP.placeRanking, label: "#", className: "w-11 sm:w-20", align: "" },
+                    { key: "name", tip: TIP.team, label: t("Team"), className: "", align: "" },
+                    { key: "club", tip: TIP.club, label: t("Club"), className: "hidden md:table-cell w-56", align: "" },
+                    { key: "state", tip: TIP.state, label: t("State"), className: "hidden sm:table-cell w-20", align: "" },
                     // "Calificación" needs a wider column
-                    { key: "score", label: t("Rating"), className: lang === "es" ? "w-[6.5rem]" : "w-14 sm:w-20", align: "text-right" },
-                    { key: "record", label: t("W-L-D"), className: "hidden sm:table-cell w-28", align: "text-center" },
-                    { key: "gp", label: t("GP"), className: "hidden md:table-cell w-16", align: "text-center" },
+                    { key: "score", tip: TIP.rating, label: t("Rating"), className: lang === "es" ? "w-[6.5rem]" : "w-14 sm:w-20", align: "text-right" },
+                    { key: "record", tip: TIP.wldRating, label: t("WLD"), className: "hidden sm:table-cell w-28", align: "text-center" },
+                    { key: "gp", tip: TIP.gp, label: t("GP"), className: "hidden md:table-cell w-16", align: "text-center" },
                   ].map((col) => (
                     <th
                       key={col.key}
                       className={`px-4 py-3 ${col.className} ${col.align} ${col.key ? "cursor-pointer hover:text-foreground select-none transition-colors" : ""}`}
                       onClick={() => col.key && handleSort(col.key)}
                     >
-                      {col.label}
+                      <ColumnHeading label={col.label} tip={t(col.tip)} />
                       {sortBy === col.key && (
-                        <span className="ml-1">{sortDir === "asc" ? "▲" : "▼"}</span>
+                        <Arrow down={sortDir === "desc"} className="ml-1" />
                       )}
                     </th>
                   ))}

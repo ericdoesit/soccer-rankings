@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMlsPredictions, type MlsPick, type MlsTeamRow } from "@/lib/mlsnext";
@@ -45,7 +47,7 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
   const data = getMlsPredictions();
   if (!data) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8">
         <h1 className="display mb-4">MLS NEXT</h1>
         <p className="text-muted-foreground">{t("No predictions yet. Check back soon.")}</p>
       </div>
@@ -64,7 +66,7 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
   const href = (d: string, a: string, c?: string) => `/mls-next?division=${d}&age=${a}${c ? `&conf=${encodeURIComponent(c)}` : ""}`;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="display mb-3">{t("MLS NEXT predictions")}</h1>
       <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
         {t("2026-27 season, Homegrown and Academy Divisions. Each upcoming game is predicted from the two teams' ratings, and each conference's remaining schedule is played out 10,000 times to project the final table. Tables rank by points per game, as MLS NEXT does.")}
@@ -91,13 +93,13 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
               <table className="w-full table-fixed text-sm sm:table-auto">
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b">
-                    <th className="px-4 py-2 text-left">{t("Team")}</th>
-                    <th className="hidden px-2 py-2 text-right sm:table-cell">{t("W-L-D")}</th>
-                    <th className="hidden px-2 py-2 text-right sm:table-cell">{t("GF-GA")}</th>
-                    <th className="w-14 px-2 py-2 text-right sm:w-auto">{t("PPG now")}</th>
-                    <th className="w-[4.5rem] px-2 py-2 text-right sm:w-auto">{t("Projected")}</th>
-                    <th className="hidden px-2 py-2 text-right sm:table-cell">{t("1st")}</th>
-                    <th className="w-16 px-4 py-2 text-right sm:w-auto">{t("Top 4")}</th>
+                    <th className="px-4 py-2 text-left"><ColumnHeading label={t("Team")} tip={t(TIP.team)} /></th>
+                    <th className="hidden px-2 py-2 text-right sm:table-cell"><ColumnHeading label={t("WLD")} tip={t(TIP.wldSeason)} /></th>
+                    <th className="hidden px-2 py-2 text-right sm:table-cell"><ColumnHeading label={t("GF-GA")} tip={t(TIP.gfgaSeason)} /></th>
+                    <th className="w-14 px-2 py-2 text-right sm:w-auto"><ColumnHeading label={t("PPG now")} tip={t(TIP.ppgNow)} /></th>
+                    <th className="w-[4.5rem] px-2 py-2 text-right sm:w-auto"><ColumnHeading label={t("Projected")} tip={t(TIP.projected)} /></th>
+                    <th className="hidden px-2 py-2 text-right sm:table-cell"><ColumnHeading label={t("1st")} tip={t(TIP.first)} /></th>
+                    <th className="w-16 px-4 py-2 text-right sm:w-auto"><ColumnHeading label={t("Top 4")} tip={t(TIP.top4)} /></th>
                   </tr>
                 </thead>
                 <tbody>

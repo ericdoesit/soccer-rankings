@@ -184,7 +184,7 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
     for (const g of pageGames) byDate.set(g.date, [...(byDate.get(g.date) ?? []), g]);
     const pageHref = (p: number) => `${base}?view=games&page=${p}`;
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8">
         {heading}
         {tabs}
         <div className="flex gap-4 mb-8">
@@ -231,7 +231,7 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
     return `${base}?${q}`;
   };
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       {heading}
       {tabs}
       <Card className="mb-6">
@@ -543,7 +543,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
   const e = p.event;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">&larr; {t("Upcoming events")}</Link>
       <h1 className="display mt-2">{prettyEventName(e.name)}</h1>
       <p className="mt-1 text-muted-foreground">

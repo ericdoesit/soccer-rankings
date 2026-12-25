@@ -66,7 +66,7 @@ export default async function TournamentPage({ params, searchParams }: PageProps
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="display mb-2">{prettyEventName(tournamentName)}</h1>
       {tabs}
       <div className="flex gap-4 mb-8">

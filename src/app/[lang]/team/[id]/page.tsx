@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import { leagueSlugForEvent } from "@/lib/explore";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -90,7 +92,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
   const seasonEvents = [...eventStart].map(([name, date]) => ({ name, date }));
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       {/* Team Header */}
       <div className="mb-8">
         <div className="flex items-end justify-between gap-6">
@@ -278,11 +280,11 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                    <th className="px-4 py-2">{t("Season")}</th>
-                    <th className="px-4 py-2 text-right">{t("Games")}</th>
-                    <th className="px-4 py-2 text-right">{t("W-L-D")}</th>
-                    <th className="px-4 py-2 text-right">{t("GF-GA")}</th>
-                    <th className="px-4 py-2 hidden sm:table-cell">{t("Main competitions")}</th>
+                    <th className="px-4 py-2"><ColumnHeading label={t("Season")} tip={t(TIP.season)} /></th>
+                    <th className="px-4 py-2 text-right"><ColumnHeading label={t("Games")} tip={t(TIP.gamesSeason)} /></th>
+                    <th className="px-4 py-2 text-right"><ColumnHeading label={t("WLD")} tip={t(TIP.wldSeason)} /></th>
+                    <th className="px-4 py-2 text-right"><ColumnHeading label={t("GF-GA")} tip={t(TIP.gfgaSeason)} /></th>
+                    <th className="px-4 py-2 hidden sm:table-cell"><ColumnHeading label={t("Main competitions")} tip={t(TIP.competitions)} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -314,11 +316,11 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                  <th className="px-4 py-2">{t("Date")}</th>
-                  <th className="px-4 py-2">{t("Opponent")}</th>
-                  <th className="px-4 py-2 text-center">{t("Result")}</th>
-                  <th className="px-4 py-2 text-center">{t("Score")}</th>
-                  <th className="px-4 py-2 hidden sm:table-cell">{t("Event")}</th>
+                  <th className="px-4 py-2"><ColumnHeading label={t("Date")} tip={t(TIP.date)} /></th>
+                  <th className="px-4 py-2"><ColumnHeading label={t("Opponent")} tip={t(TIP.opponent)} /></th>
+                  <th className="px-4 py-2 text-center"><ColumnHeading label={t("Result")} tip={t(TIP.result)} /></th>
+                  <th className="px-4 py-2 text-center"><ColumnHeading label={t("Score")} tip={t(TIP.score)} /></th>
+                  <th className="px-4 py-2 hidden sm:table-cell"><ColumnHeading label={t("Event")} tip={t(TIP.event)} /></th>
                 </tr>
               </thead>
               <tbody>

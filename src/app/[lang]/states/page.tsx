@@ -1,3 +1,5 @@
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { getAreas } from "@/lib/explore";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,7 +14,7 @@ export default async function StatesPage({ params }: PageProps<"/[lang]/states">
   const { t } = await tFor(params);
   const areas = getAreas();
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <h1 className="display mb-3">{t("California")}</h1>
       <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
         {t("Pick Southern or Northern California to see its leagues, clubs and teams. They follow the state's two associations, Cal South and Cal North.")}
@@ -28,11 +30,11 @@ export default async function StatesPage({ params }: PageProps<"/[lang]/states">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                  <th className="px-4 py-2">{t("Area")}</th>
-                  <th className="px-4 py-2 text-right">{t("Leagues")}</th>
-                  <th className="px-4 py-2 text-right">{t("Clubs")}</th>
-                  <th className="px-4 py-2 text-right">{t("Teams")}</th>
-                  <th className="px-4 py-2 text-right hidden sm:table-cell">{t("Ranked teams")}</th>
+                  <th className="px-4 py-2"><ColumnHeading label={t("Area")} tip={t(TIP.area)} /></th>
+                  <th className="px-4 py-2 text-right"><ColumnHeading label={t("Leagues")} tip={t(TIP.leagueCount)} /></th>
+                  <th className="px-4 py-2 text-right"><ColumnHeading label={t("Clubs")} tip={t(TIP.clubCount)} /></th>
+                  <th className="px-4 py-2 text-right"><ColumnHeading label={t("Teams")} tip={t(TIP.teamCount)} /></th>
+                  <th className="px-4 py-2 text-right hidden sm:table-cell"><ColumnHeading label={t("Ranked teams")} tip={t(TIP.rankedCount)} /></th>
                 </tr>
               </thead>
               <tbody>

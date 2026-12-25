@@ -71,7 +71,7 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
     .sort((a, b) => a.start.localeCompare(b.start))[0] ?? null;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <p className="text-sm text-muted-foreground">
         <Link href="/states" className="hover:text-primary">{t("California")}</Link>
         {area && <> / <Link href={`/state/${area.slug}`} className="hover:text-primary">{t(area.name)}</Link></>}

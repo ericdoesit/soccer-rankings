@@ -4,6 +4,8 @@
  * Southern California rankings table: 25 rows a page with club/team search (src/components/table-tools.tsx,
  * shared with the league pages). Rows keep their rank in the full list while filtered.
  */
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import type { SoCalClub, SoCalTeam } from "@/lib/socal";
@@ -30,12 +32,12 @@ export function SoCalTable(props: Props) {
               <>
                 <thead>
                   <tr className="border-b border-border">
-                    <th className={`${th} w-12 sm:w-16`}>#</th>
-                    <th className={th}>{tr("Team")}</th>
-                    <th className={`${th} hidden lg:table-cell w-56`}>{tr("League")}</th>
-                    <th className={`${th} w-16 text-right`}>{tr("Rating")}</th>
-                    <th className={`${th} hidden sm:table-cell w-28 text-center`} title={tr("Wins-losses-draws this season")}>{tr("This season (W-L-D)")}</th>
-                    <th className={`${th} hidden md:table-cell w-24 text-right`}>{tr("California Ranking")}</th>
+                    <th className={`${th} w-12 sm:w-16`}><ColumnHeading label="#" tip={tr(TIP.placeList)} /></th>
+                    <th className={th}><ColumnHeading label={tr("Team")} tip={tr(TIP.team)} /></th>
+                    <th className={`${th} hidden lg:table-cell w-56`}><ColumnHeading label={tr("League")} tip={tr(TIP.leagueOfTeam)} /></th>
+                    <th className={`${th} w-16 text-right`}><ColumnHeading label={tr("Rating")} tip={tr(TIP.rating)} /></th>
+                    <th className={`${th} hidden sm:table-cell w-28 text-center`}><ColumnHeading wrap label={tr("This season (WLD)")} tip={tr(TIP.wldSeason)} /></th>
+                    <th className={`${th} hidden md:table-cell w-24 text-right`}><ColumnHeading wrap label={tr("California Ranking")} tip={tr(TIP.california)} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -58,12 +60,12 @@ export function SoCalTable(props: Props) {
               <>
                 <thead>
                   <tr className="border-b border-border">
-                    <th className={`${th} w-12 sm:w-16`}>#</th>
-                    <th className={th}>{tr("Club")}</th>
-                    <th className={`${th} w-20 text-right`}>{tr("Strength")}</th>
-                    <th className={`${th} hidden sm:table-cell w-24 text-center`}>{tr("Age groups")}</th>
-                    <th className={`${th} hidden sm:table-cell w-20 text-center`}>{tr("Teams")}</th>
-                    <th className={`${th} hidden lg:table-cell w-64`}>{tr("Leagues")}</th>
+                    <th className={`${th} w-12 sm:w-16`}><ColumnHeading label="#" tip={tr(TIP.placeStrength)} /></th>
+                    <th className={th}><ColumnHeading label={tr("Club")} tip={tr(TIP.club)} /></th>
+                    <th className={`${th} w-20 text-right`}><ColumnHeading label={tr("Strength")} tip={tr(TIP.strength)} /></th>
+                    <th className={`${th} hidden sm:table-cell w-24 text-center`}><ColumnHeading label={tr("Age groups")} tip={tr(TIP.ageGroupsFielded)} /></th>
+                    <th className={`${th} hidden sm:table-cell w-20 text-center`}><ColumnHeading label={tr("Teams")} tip={tr(TIP.teamsListed)} /></th>
+                    <th className={`${th} hidden lg:table-cell w-64`}><ColumnHeading label={tr("Leagues")} tip={tr(TIP.leaguesOfClub)} /></th>
                   </tr>
                 </thead>
                 <tbody>

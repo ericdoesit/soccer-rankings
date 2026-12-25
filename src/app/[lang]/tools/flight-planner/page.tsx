@@ -1,11 +1,14 @@
 "use client";
 
+import { ColumnHeading } from "@/components/column-heading";
+import { TIP } from "@/lib/heading-tips";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Arrow } from "@/components/marks";
 import { useT } from "@/components/locale-provider";
 import type { T } from "@/lib/i18n";
 
@@ -181,9 +184,9 @@ export default function FlightPlannerPage() {
                 <table className="keep-align w-full text-sm">
                   <thead>
                     <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                      <th className="px-4 py-2">{t("Pasted")}</th>
-                      <th className="px-4 py-2">{t("Team")}</th>
-                      <th className="px-4 py-2 text-right">{t("Rating")}</th>
+                      <th className="px-4 py-2"><ColumnHeading label={t("Pasted")} tip={t(TIP.pasted)} /></th>
+                      <th className="px-4 py-2"><ColumnHeading label={t("Team")} tip={t(TIP.matched)} /></th>
+                      <th className="px-4 py-2 text-right"><ColumnHeading label={t("Rating")} tip={t(TIP.rating)} /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -266,7 +269,7 @@ export default function FlightPlannerPage() {
                                 <li key={tm.key} className="flex items-baseline gap-2">
                                   <span className="w-4 shrink-0 text-xs tabular-nums text-muted-foreground">{seed}</span>
                                   {tm.id ? <Link href={`/team/${tm.id}`} className="min-w-0 flex-1 truncate hover:text-primary">{tm.name}</Link> : <span className="min-w-0 flex-1 truncate italic">{tm.name}</span>}
-                                  {flag && <span className="shrink-0 text-xs text-amber-600" title={plannerText(flag.note, t)}>{flag.direction === "up" ? "▲" : "▼"}</span>}
+                                  {flag && <span className="shrink-0 text-xs text-amber-600" title={plannerText(flag.note, t)}><Arrow down={flag.direction !== "up"} label={t(flag.direction === "up" ? "move up" : "move down")} /></span>}
                                   {f.groups.length === 1 && <span className="shrink-0 text-xs text-muted-foreground">{tm.league ?? ""}</span>}
                                   <span className="w-10 shrink-0 text-right tabular-nums">{tm.rating.toFixed(1)}</span>
                                 </li>
@@ -284,7 +287,7 @@ export default function FlightPlannerPage() {
                     )}
                     {f.flags.length > 0 && (
                       <ul className="space-y-0.5 text-xs text-amber-600">
-                        {f.flags.map((x) => <li key={x.name}>{x.direction === "up" ? "▲" : "▼"} {x.name}: {plannerText(x.note, t)}</li>)}
+                        {f.flags.map((x) => <li key={x.name}><Arrow down={x.direction !== "up"} label={t(x.direction === "up" ? "move up" : "move down")} /> {x.name}: {plannerText(x.note, t)}</li>)}
                       </ul>
                     )}
                     <details className="text-xs">
@@ -304,7 +307,7 @@ export default function FlightPlannerPage() {
             </div>
           )}
           <p className="mt-4 text-xs text-muted-foreground">
-            {t("Flights are cut from a ladder of ratings, strongest first, so sizes differ by at most one team. Brackets follow common youth-tournament formats: 4 teams play a round robin and the top 2 meet in the final; 5 play a round robin and 1st place wins; 6 split into two seeded groups of 3 with one crossover game each; 8 split into two seeded groups of 4. Seeding keeps the top two teams apart until the final. The likely final is the teams with the most expected points from their group games. “Within a goal” counts games whose predicted margin is one goal or less; “lopsided” ones have a favorite who wins 85% of the time or more, and a team on the wrong end of most of its games is flagged (▲ move up, ▼ move down). Teams placed at a league's level use that league's median rating for this age group. Each tournament sets its own points and tiebreak rules.")}
+            {t("Flights are cut from a ladder of ratings, strongest first, so sizes differ by at most one team. Brackets follow common youth-tournament formats: 4 teams play a round robin and the top 2 meet in the final; 5 play a round robin and 1st place wins; 6 split into two seeded groups of 3 with one crossover game each; 8 split into two seeded groups of 4. Seeding keeps the top two teams apart until the final. The likely final is the teams with the most expected points from their group games. “Within a goal” counts games whose predicted margin is one goal or less; “lopsided” ones have a favorite who wins 85% of the time or more, and a team on the wrong end of most of its games is flagged with an arrow: up if it should move up, down if it should move down. Teams placed at a league's level use that league's median rating for this age group. Each tournament sets its own points and tiebreak rules.")}
           </p>
         </div>
       )}
