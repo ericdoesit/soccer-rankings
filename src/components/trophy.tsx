@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
 /** Trophy mark, in the text color around it. `label` names it for screen readers. */
-export function Trophy({ label, className = "h-4 w-auto" }: { label: string; className?: string }) {
+export function Trophy({ label, className = "h-[1.1rem] w-auto" }: { label: string; className?: string }) {
   return (
     <svg viewBox="0 0 30.5 40.5" fill="currentColor" role="img" aria-label={label} className={`inline-block shrink-0 ${className}`}>
       <path d="M10.25,36.5h10c.69,0,1.25-.56,1.25-1.25s-.56-1.25-1.25-1.25h-10c-.69,0-1.25.56-1.25,1.25S9.56,36.5,10.25,36.5Z" />
@@ -13,5 +13,5 @@ export function Trophy({ label, className = "h-4 w-auto" }: { label: string; cla
 /** Text with the trophy where it says {trophy}. */
 export function withTrophy(s: string, label: string): ReactNode {
   return s.split("{trophy}").map((part, i) => (
-    <Fragment key={i}>{i > 0 && <Trophy label={label} className="h-[1.1em] w-auto align-[-0.15em]" />}{part}</Fragment>));
+    <Fragment key={i}>{i > 0 && <Trophy label={label} className="h-[1.21em] w-auto align-[-0.2em]" />}{part}</Fragment>));
 }
