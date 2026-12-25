@@ -36,6 +36,11 @@ function TeamCell({ teams, clubName, t: tr }: { teams: TeamRow[]; clubName: stri
 }
 
 /** /club/<slug> (or a club name, for older links): teams by age group × gender */
+export async function generateMetadata({ params }: PageProps<"/[lang]/club/[name]">) {
+  const key = decodeURIComponent((await params).name);
+  return { title: `${getClubRow(key)?.name ?? key} · Youth Soccer Rankings` };
+}
+
 export default async function ClubPage({ params, searchParams }: PageProps<"/[lang]/club/[name]">) {
   const { name } = await params;
   const { loc } = (await searchParams) as { loc?: string };
@@ -68,8 +73,8 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <p className="text-sm text-muted-foreground">
-        <Link href="/states" className="hover:text-primary">{t("States")}</Link>
-        {club.area && <> / <Link href={`/state/${club.area.slug}`} className="hover:text-primary">{club.area.name}</Link></>}
+        <Link href="/states" className="hover:text-primary">{t("California")}</Link>
+        {club.area && <> / <Link href={`/state/${club.area.slug}`} className="hover:text-primary">{t(club.area.name)}</Link></>}
         {" "}/ {club.name}
       </p>
       <h1 className="display mt-1">{club.name}</h1>
@@ -86,7 +91,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
         </p>
       )}
       <p className="body-text mt-1 text-muted-foreground">
-        {t("{n} teams ({b} boys, {g} girls) · {r} ranked", { n: club.teams.length, b: boys, g: club.teams.length - boys, r: ranked.length })}
+        {t("{n} teams ({b} boys, {g} girls) · {r} listed", { n: club.teams.length, b: boys, g: club.teams.length - boys, r: ranked.length })}
         {club.bestRank && <> · {t("best rank #{n}", { n: club.bestRank })}</>}
         {ranked.length > 0 && <> · {rec[0]}-{rec[1]}-{rec[2]} {t("W-L-D")}</>}
       </p>
@@ -180,7 +185,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
         </CardContent>
       </Card>
       <p className="mt-3 text-xs text-muted-foreground">
-        {t("Teams that played in the last 15 months. Ranks are within each age group and gender across California. A team is ranked once it has {n}+ games, a schedule above the bottom {p}% of its age group, and a game this season (from Jan 1 for U15+).", { n: RANK_RULES.minGames, p: Math.round(RANK_RULES.minSchedulePercentile * 100) })}
+        {t("Teams that played in the last 15 months. Ranks are within each age group and gender across California. A team gets a rank once it has {n}+ games ({m}+ if it doesn't play in an elite league, N1, State Cup or championship), a schedule above the bottom {p}% of its age group, and a game this season (from Jan 1 for U15+).", { n: RANK_RULES.minGames, m: RANK_RULES.minGamesOther, p: Math.round(RANK_RULES.minSchedulePercentile * 100) })}
       </p>
     </div>
   );

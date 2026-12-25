@@ -3,7 +3,7 @@ import * as path from "path";
 import { leagueName, type RankingResult } from "./ranking/massey";
 import { PROGRAMS } from "./directory/program";
 import { readPrecomputed } from "./precomputed";
-import { inScopeEvent, inScopeState, isHomeState } from "./scope";
+import { inScopeState, isHomeState, playedInScope } from "./scope";
 
 export interface Team {
   id: number;
@@ -21,7 +21,7 @@ export interface Team {
   otherExtTeamIds?: number[];
   /** true when the club comes from a club directory, a league club list or a club-name match */
   clubVerified?: boolean;
-  /** played a tracked competition (src/lib/directory/tracked.ts) in the last 15 months: listed in rankings */
+  /** played a tracked competition (src/lib/directory/tracked.ts) in the last 15 months: listed from fewer games */
   tracked?: boolean;
   /** the tracked competitions that qualified it ("N1", "State Cup", …) */
   trackedVia?: string[];
@@ -127,7 +127,7 @@ function getData(): DataSet {
   return _cache;
 }
 
-/** Rankings list only teams with a tracked-competition game in this many days (15 months). */
+/** A tracked-competition game in this many days (15 months) lowers the games a team needs to be listed. */
 export const TRACKED_DAYS = 455;
 /** a competition running longer than this many days is a season-long league (visiting-team rule) */
 const VISITING_LEAGUE_DAYS = 60;
@@ -149,10 +149,6 @@ export const RANK_RULES = {
   /** teams outside the elite/championship competitions (tracked.ts) need more games to list: five games
    *  at one showcase can produce an extreme rating, and those would top the list */
   minGamesOther: 8,
-  /** of those, games in tracked competitions (elite leagues, N1, State Cups, …) */
-  minTrackedGames: 4,
-  /** games against opponents who themselves play tracked competitions (was 5; 4 = minGames) */
-  minQualityOpponentGames: 4,
   /** average opponent rating must be above this percentile of its age group + gender */
   minSchedulePercentile: 0.2,
   /** games this season (from Aug 1). A team that hasn't played may have folded, merged or
@@ -222,7 +218,8 @@ function getIndex(): DataIndex {
   }
   // visiting teams, in the last 15 months: played an in-scope event, or 2+ games against in-scope
   // teams in a season-long league (MLS NEXT, ECNL and other conferences play home and away, so
-  // an Arizona or Nevada conference rival comes to California)
+  // an Arizona or Nevada conference rival comes to California). A season-long league's own address
+  // doesn't count: Development Player League is registered in California and plays nationwide.
   const since = new Date(Date.now() - TRACKED_DAYS * 864e5).toISOString().slice(0, 10);
   const seasonLong = new Set<string>();
   for (const [name, list] of gamesByTournament) {
@@ -236,7 +233,7 @@ function getIndex(): DataIndex {
     const recent = (gamesByTeam.get(t.id) ?? []).filter((g) => g.date >= since);
     const leagueGamesHere = recent.filter((g) => seasonLong.has(g.tournamentName) &&
       inScopeState(teamById.get(g.team1Id === t.id ? g.team2Id : g.team1Id)?.state)).length;
-    if (!recent.some((g) => inScopeEvent(g.tournamentName)) && leagueGamesHere < 2) continue;
+    if (!recent.some((g) => !seasonLong.has(g.tournamentName) && playedInScope(g.tournamentName)) && leagueGamesHere < 2) continue;
     visitingBase.push({ ...t, score: r.score, rank: 0, previousRank: null, gamesPlayed: r.gamesPlayed, wins: r.wins, losses: r.losses, draws: r.draws, visiting: t.state });
   }
   visitingBase.sort((a, b) => b.score - a.score);
@@ -636,6 +633,16 @@ export function getTournamentGames(name: string): Game[] {
   return getIndex().gamesByTournament.get(name) ?? [];
 }
 
+/** the day the data was built, in California: an evening build was dated the next day in UTC */
+export function getLastUpdated(): string {
+  const day = (x: Date) => x.toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  try {
+    const stamp = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "precomputed", "_stamp.json"), "utf8")) as { builtAt?: string };
+    if (stamp.builtAt) return day(new Date(stamp.builtAt));
+  } catch { /* fall back to snapshot mtime */ }
+  try { return day(fs.statSync(SNAPSHOT_FILE).mtime); } catch { return day(new Date()); }
+}
+
 /**
  * Home page numbers for the site's scope (src/lib/scope.ts): teams listed on /rankings, completed
  * games involving one of its teams, and its teams that played in the last 15 months.
@@ -659,15 +666,7 @@ export function getStats() {
     st = { rankedTeams: getIndex().rankedBase.length, scopeGames, activeScopeTeams: active.size };
     statsCache.set(data, st);
   }
-  let lastUpdated = "";
-  try {
-    const stamp = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "precomputed", "_stamp.json"), "utf8")) as { builtAt?: string };
-    if (stamp.builtAt) lastUpdated = stamp.builtAt.slice(0, 10);
-  } catch { /* fall back to snapshot mtime */ }
-  if (!lastUpdated) {
-    try { lastUpdated = fs.statSync(SNAPSHOT_FILE).mtime.toISOString().slice(0, 10); } catch { lastUpdated = new Date().toISOString().split("T")[0]; }
-  }
-  return { ...st, lastUpdated };
+  return { ...st, lastUpdated: getLastUpdated() };
 }
 
 /**

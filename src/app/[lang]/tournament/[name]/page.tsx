@@ -12,6 +12,10 @@ import { prettyEventName } from "@/lib/event-name";
 // Big leagues have 20K+ games; rendering them all produced a 32 MB page.
 const PAGE_SIZE = 300;
 
+export async function generateMetadata({ params }: PageProps<"/[lang]/tournament/[name]">) {
+  return { title: `${prettyEventName(decodeURIComponent((await params).name))} · Youth Soccer Rankings` };
+}
+
 export default async function TournamentPage({ params, searchParams }: PageProps<"/[lang]/tournament/[name]">) {
   const { name } = await params;
   const l = await tFor(params);

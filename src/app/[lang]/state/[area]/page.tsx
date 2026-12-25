@@ -45,6 +45,12 @@ function LeagueTable({ rows, area, t }: { rows: StatePageLeague[]; area: Area; t
 export const revalidate = 604800;
 export function generateStaticParams() { return []; }
 
+export async function generateMetadata({ params }: PageProps<"/[lang]/state/[area]">) {
+  const { t } = await tFor(params);
+  const data = getStatePage((await params).area);
+  return data ? { title: `${t(data.area.name)} · Youth Soccer Rankings` } : {};
+}
+
 export default async function StatePage({ params }: PageProps<"/[lang]/state/[area]">) {
   const { area: slug } = await params;
   const { t } = await tFor(params);
@@ -59,7 +65,7 @@ export default async function StatePage({ params }: PageProps<"/[lang]/state/[ar
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <p className="text-sm text-muted-foreground">
-        <Link href="/states" className="hover:text-primary">{t("States")}</Link> / {t(area.name)}
+        <Link href="/states" className="hover:text-primary">{t("California")}</Link> / {t(area.name)}
       </p>
       <h1 className="display mt-1">{t(area.name)}</h1>
       <p className="body-text mt-1 text-muted-foreground">

@@ -6,6 +6,7 @@ import type { TournamentView, Division } from "@/lib/tournament-view";
 import { chip } from "@/lib/ui-classes";
 import type { EventAccuracy } from "@/lib/event-accuracy";
 import { EventAccuracyPanel } from "@/components/tournament/event-accuracy";
+import { Trophy, withTrophy } from "@/components/trophy";
 import type { T, Locale } from "@/lib/i18n";
 
 type L = { t: T; lang: Locale };
@@ -33,7 +34,7 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
             <tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="px-4 py-2 w-8">#</th>
               <th className="px-4 py-2">{t("Team")}</th>
-              <th className="px-3 py-2 text-right hidden sm:table-cell">{t("W-D-L")}</th>
+              <th className="px-3 py-2 text-right hidden sm:table-cell">{t("W-L-D")}</th>
               <th className="px-3 py-2 text-right hidden sm:table-cell">{t("GF-GA")}</th>
               <th className="px-3 py-2 text-right">{t("Pts")}</th>
               <th className="px-3 py-2 text-right" title={t("Current rating")}>{t("Rating")}</th>
@@ -43,13 +44,13 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
           <tbody>
             {d.standings.map((r, i) => (
               <tr key={r.teamId} className={`border-b last:border-b-0 border-border/50 ${i === 0 ? "bg-primary/5" : ""}`}>
-                <td className="px-4 py-2 tabular-nums text-muted-foreground">{i === 0 ? "🏆" : i + 1}</td>
+                <td className="px-4 py-2 tabular-nums text-muted-foreground">{i === 0 ? <Trophy label={t("Top of the group")} /> : i + 1}</td>
                 <td className="px-4 py-2">
                   <Link href={`/team/${r.teamId}`} className="font-medium hover:text-primary">{r.name}</Link>
                   {r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="ml-2 text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
-                  <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.d}-{r.l}{r.westRank ? ` · ${t("California")} #${r.westRank}` : r.homeRank ? ` · ${r.homeRank}` : ""}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.l}-{r.d}{r.westRank ? ` · ${t("California")} #${r.westRank}` : r.homeRank ? ` · ${r.homeRank}` : ""}</div>
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums hidden sm:table-cell">{r.w}-{r.d}-{r.l}</td>
+                <td className="px-3 py-2 text-right tabular-nums hidden sm:table-cell">{r.w}-{r.l}-{r.d}</td>
                 <td className="px-3 py-2 text-right tabular-nums text-muted-foreground hidden sm:table-cell">{r.gf}-{r.ga}</td>
                 <td className="px-3 py-2 text-right tabular-nums font-semibold">{r.pts}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{r.rating === null ? "—" : r.rating.toFixed(1)}</td>
@@ -103,14 +104,14 @@ export function DivisionView({ v, age, tabs, accuracy, l }: { v: TournamentView;
               : <>{t("not enough rated teams here to check (young age groups often have no ratings yet).")}</>}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {t("Uses today's ratings, which already include these games, so it flatters the ratings for older events. 🏆 marks the team on top of the group by points (3 for a win, 1 for a draw); playoff and final games are counted the same as group games.")}
+            {withTrophy(t("Uses today's ratings, which already include these games, so it flatters the ratings for older events. {trophy} marks the team on top of the group by points (3 for a win, 1 for a draw); playoff and final games are counted the same as group games."), t("Trophy"))}
           </p>
         </CardContent>
       </Card>
       )}
       {accuracy && (
         <p className="mb-6 -mt-3 text-xs text-muted-foreground">
-          {t("🏆 marks the team on top of each group by points (3 for a win, 1 for a draw); playoff and final games count the same as group games. Ratings and ✓/✗ in the tables below are today's, which include these games.")}
+          {withTrophy(t("{trophy} marks the team on top of each group by points (3 for a win, 1 for a draw); playoff and final games count the same as group games. Ratings and ✓/✗ in the tables below are today's, which include these games."), t("Trophy"))}
         </p>
       )}
       <div className="mb-6 flex flex-wrap gap-2">

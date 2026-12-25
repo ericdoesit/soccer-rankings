@@ -61,13 +61,13 @@ export function Pyramid({ groups, group = "U15|Boys", minTeams = 5, t = (s) => s
     .filter((r) => r.v != null).sort((a, z) => z.v! - a.v!);
   return (
     <figure>
-      <h3 className="heading-sm">{t("The Boys Pyramid, Checked Against Results")}</h3>
+      <h3 className="heading-sm">{t("The boys pyramid, checked against results")}</h3>
       <p className="mt-1 mb-5 text-sm text-muted-foreground">
         {t("Levels from the")}{" "}
         <a href={PYRAMID_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
           {t("Pitfalls on the Pathway pyramid")}
         </a>
-        {t(". The key gives our median team rating for each league’s {age} {gender} Cal South teams, 2026/27.", { age, gender: t(gender.toLowerCase()) })}
+        {t(". The key gives our median team rating for each league's {age} {gender} Cal South teams, 2026-27.", { age, gender: t(gender.toLowerCase()) })}
       </p>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_210px] lg:gap-8">
       <div className="mx-auto flex w-full max-w-[620px] flex-col items-center gap-[3px]">
@@ -106,7 +106,7 @@ export function Pyramid({ groups, group = "U15|Boys", minTeams = 5, t = (s) => s
       </div>
       </div>
       <figcaption className="mt-4 text-xs leading-relaxed text-muted-foreground">
-        {t("Read down the pyramid and the medians should fall. They don’t at the top: ECNL (level 2) and MLS NEXT AD (level 3) rate as high as or higher than MLS NEXT HD (level 1), and the best level 3 leagues sit close behind. The pyramid ranks access to the pro pathway; results show levels 1 to 3 overlapping. Levels 4 and 5 do fall in order. Ratings come from games between leagues, and few games cross leagues, so the top gaps are the least certain.")}
+        {t("Read down the pyramid and the medians should fall. They don't at the top: ECNL (level 2) and MLS NEXT AD (level 3) rate as high as or higher than MLS NEXT HD (level 1), and the best level 3 leagues sit close behind. The pyramid ranks access to the pro pathway; results show levels 1 to 3 overlapping. Levels 4 and 5 do fall in order. Ratings come from games between leagues, and few games cross leagues, so the top gaps are the least certain.")}
       </figcaption>
     </figure>
   );

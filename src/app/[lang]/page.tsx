@@ -113,10 +113,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           {[0, 1].map((copy) => (
             <div key={copy} className="flex gap-8 pr-8" aria-hidden={copy === 1}>
               {[
-                t("{n} teams ranked", { n: n(stats.rankedTeams) }),
+                t("{n} teams in the rankings", { n: n(stats.rankedTeams) }),
                 t("{n} games", { n: n(stats.scopeGames) }),
                 h.tournaments ? t("{p} of tournament favorites won", { p: pct(h.tournaments.favWon / h.tournaments.decided) }) : null,
-                t("{n} events tracked", { n: n(charts.competitions) }),
+                t("{n} competitions", { n: n(charts.competitions) }),
                 t("Ranked by results"),
               ].filter(Boolean).map((x) => (
                 <span key={x} className="flex items-center gap-8">{x}<span aria-hidden>✱</span></span>
@@ -140,12 +140,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
         {/* How the score works: read this before the numbers. Plain text, no container. */}
         <div className="border-b border-[var(--surface-line)] pb-8">
-          <p className="lowbrow mb-2">{t("How the score works")}</p>
+          <p className="lowbrow mb-2">{t("How the rating works")}</p>
           <p className="heading-sm">
-            {t("Scores are goals.")} <span className="tail">{t("Subtract one from the other.")}</span>
+            {t("Ratings are goals.")} <span className="tail">{t("Subtract one from the other.")}</span>
           </p>
           <p className="body-text mt-3 text-muted-foreground md:w-3/4">
-            {t("Each team's score is measured in goals. If Team A has a score of 2.4 and Team B has a score of 0.8, expect Team A to win by about 1.6 goals. Scores come from the Enhanced Massey Rating System: every game result counts, with a 6-goal margin cap, recent games weighted more heavily, and last season's games at a quarter of their weight, since rosters change each August.")}
+            {t("Each team's rating is measured in goals. If Team A has a rating of 2.4 and Team B has a rating of 0.8, expect Team A to win by about 1.6 goals. Ratings come from the Enhanced Massey Rating System: every game result counts, with a 6-goal margin cap, recent games weighted more heavily, and last season's games at a quarter of their weight, since rosters change each August.")}
           </p>
         </div>
 
@@ -169,7 +169,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 <span className="lowbrow">{t("match MLS NEXT Homegrown")}</span>
               </span>
               <span className="text-sm text-muted-foreground">
-                {t("Share of U15 SoCal N1 and Elite Academy boys teams rated at or above the typical MLS NEXT Homegrown team.")}
+                {t("Share of Southern California's U15 boys N1 and Elite Academy teams rated at or above the typical MLS NEXT Homegrown team.")}
               </span>
             </div>
           )}
@@ -234,21 +234,21 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <Link href="/socal" className="surface group flex flex-col justify-between gap-5 p-6">
             <span>
               <span className="stat-number block">{n(h.casTeams)}</span>
-              <span className="lowbrow">{t("teams ranked")}</span>
+              <span className="lowbrow">{t("teams in the rankings")}</span>
             </span>
             <span>
               <span className="heading-sm block">{t("Southern California")}</span>
-              <span className="mt-1 block text-sm text-muted-foreground">{t("Every Cal South team in one list, whatever league it plays in, with a map of the clubs.")}</span>
+              <span className="mt-1 block text-sm text-muted-foreground">{t("Every Cal South club with its strength and where it plays, on a map.")}</span>
             </span>
           </Link>
           <Link href="/events" className="surface group flex flex-col justify-between gap-5 p-6">
             <span>
               <span className="stat-number block">{n(charts.competitions)}</span>
-              <span className="lowbrow">{t("events tracked")}</span>
+              <span className="lowbrow">{t("competitions in the ratings")}</span>
             </span>
             <span>
               <span className="heading-sm block">{t("Events")}</span>
-              <span className="mt-1 block text-sm text-muted-foreground">{t("Every tournament, league and State Cup we track, each graded on how well the ratings called it.")}</span>
+              <span className="mt-1 block text-sm text-muted-foreground">{t("Predictions for upcoming tournaments, and results from the ones that have finished.")}</span>
             </span>
           </Link>
         </div>
@@ -322,7 +322,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <p className="mt-3 text-xs text-muted-foreground">
           {t("Every game predicted with ratings built only from games before the tournament began. Expected: how often the favorites should have won, from their predicted chances. Upsets: the favorite had at least an 80% chance of winning, both teams had 4+ earlier games, and the favorite lost.")}
         </p>
-        {stats.lastUpdated && <p className="lowbrow mt-10">{t("Data updated {d}", { d: d(stats.lastUpdated) })}</p>}
       </section>
     </div>
   );

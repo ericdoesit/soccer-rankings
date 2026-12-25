@@ -1,8 +1,8 @@
 /**
- * Which competitions put a team in the rankings (user decision 2026-11-11).
+ * Which competitions let a team be listed from 4 games instead of 8 (RANK_RULES in src/lib/data.ts;
+ * since 2026-12-18 teams from every league can be listed).
  *
- * Ratings use every game. The rankings LIST only teams that played, in the last
- * 15 months, in a tracked competition:
+ * Ratings use every game. Tracked means played, in the last 15 months, in:
  *   - elite leagues: MLS NEXT, Elite Academy League (EA / EA2), USL Academy,
  *     Girls Academy, GA Aspire, DPL (ECNL / ECNL RL once their data is available)
  *   - N1 League and the USYS National League
@@ -12,7 +12,7 @@
  *   - multi-state showcases: at least 3 West states with 5+ teams each, 150+ West
  *     teams in total, and 15%+ of them from outside the host (largest) state
  * State and district leagues (SoCal, NorCal Premier, NPSL, Nevada State League, …)
- * stay in the directory but don't by themselves make a team ranked.
+ * don't count as tracked: their teams are listed from 8 games.
  */
 
 const NAMED: Array<[RegExp, string]> = [

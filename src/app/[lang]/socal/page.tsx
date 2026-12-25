@@ -82,7 +82,7 @@ export default async function SoCalPage({ params, searchParams }: PageProps<"/[l
 
       <h2 className="heading mt-12 mb-3">{t("Club map")}</h2>
       <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-        {t("Each dot is a club, placed at the field where its teams play most of their home league games (or its city when we don't know the field). Colour is the club's highest league among those switched on, and Boys or Girls uses only that side's teams; click a club to see every league it plays in. Size is its number of teams. Fields shared by many clubs, such as league hubs, aren't used. Clubs that play only friendlies or tournaments may be missing. Locations from OpenStreetMap")}
+        {t("Each dot is a club, placed at the field where its teams play most of their home league games (or its city when we don't know the field). Color is the club's highest league among those switched on, and Boys or Girls uses only that side's teams; click a club to see every league it plays in. Size is its number of teams. Fields shared by many clubs, such as league hubs, aren't used. Clubs that play only friendlies or tournaments may be missing. Locations from OpenStreetMap")}
         {generatedAt ? `, ${new Date(generatedAt).toLocaleDateString(numberLocale(lang), { month: "short", year: "numeric" })}` : ""}.
       </p>
       <ClubMap clubs={mapClubs} token={process.env.NEXT_PUBLIC_MAPBOX_TOKEN} />

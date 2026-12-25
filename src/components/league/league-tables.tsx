@@ -26,7 +26,7 @@ export function LeagueTeamTable({ rows, caption }: { rows: LeagueRankRow[]; capt
               <th className={th}>{tr("Team")}</th>
               <th className={`${th} hidden lg:table-cell w-56`}>{tr("Division")}</th>
               <th className={`${th} w-16 text-right`}>{tr("Rating")}</th>
-              <th className={`${th} hidden sm:table-cell w-28 text-center`}>{tr("League W-D-L")}</th>
+              <th className={`${th} hidden sm:table-cell w-28 text-center`}>{tr("League W-L-D")}</th>
               <th className={`${th} hidden md:table-cell w-24 text-right`}>{tr("California rank")}</th>
             </tr>
           </thead>
@@ -41,8 +41,8 @@ export function LeagueTeamTable({ rows, caption }: { rows: LeagueRankRow[]; capt
                   </span>
                 </td>
                 <td className={`${td} hidden lg:table-cell truncate text-muted-foreground`} title={r.division ?? undefined}>{r.division ?? "—"}</td>
-                <td className={`${td} text-right tabular-nums font-medium`}>{r.rating.toFixed(2)}</td>
-                <td className={`${td} hidden sm:table-cell text-center tabular-nums text-muted-foreground`}>{r.w}-{r.d}-{r.l}</td>
+                <td className={`${td} text-right tabular-nums font-medium`}>{r.rating.toFixed(1)}</td>
+                <td className={`${td} hidden sm:table-cell text-center tabular-nums text-muted-foreground`}>{r.w}-{r.l}-{r.d}</td>
                 <td className={`${td} hidden md:table-cell text-right tabular-nums text-muted-foreground`}>{r.westRank ? `#${r.westRank}` : "—"}</td>
               </tr>
             ))}

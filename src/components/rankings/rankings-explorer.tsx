@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { LeagueStrength } from "@/components/rankings/league-strength";
 import { chip } from "@/lib/ui-classes";
-import { useT } from "@/components/locale-provider";
+import { useLocale, useT } from "@/components/locale-provider";
 
 /**
  * The rankings table with its filters: the /rankings page and the home page (which opens on one
@@ -68,6 +68,7 @@ export const REGIONS = [
   // states whose teams play California events most (scope.homeStates): each has its own ranking
   { value: "AZ", label: "Arizona" }, { value: "NV", label: "Nevada" }, { value: "WA", label: "Washington" },
   { value: "CO", label: "Colorado" }, { value: "UT", label: "Utah" }, { value: "OR", label: "Oregon" },
+  { value: "ID", label: "Idaho" }, { value: "NM", label: "New Mexico" },
 ];
 
 export interface RankingsFilters {
@@ -81,7 +82,7 @@ export const DEFAULT_FILTERS: RankingsFilters = { region: "National", ageGroup: 
 
 function ProvenMark({ p }: { p: NonNullable<RankedTeam["proven"]> }) {
   const t = useT();
-  const tip = t("Proven: {r} (W-D-L) against teams from other leagues in the last 15 months", { r: `${p.cross.w}-${p.cross.d}-${p.cross.l}` }) +
+  const tip = t("Proven: {r} (W-L-D) against teams from other leagues in the last 15 months", { r: `${p.cross.w}-${p.cross.l}-${p.cross.d}` }) +
     (p.range ? t("; likely rating {a}–{b}", { a: p.range[0].toFixed(1), b: p.range[1].toFixed(1) }) : "");
   return <span className="proven-tag" title={tip} aria-label={tip}>✓ {t("Proven")}</span>;
 }
@@ -112,6 +113,7 @@ export function RankingsExplorer({
   footer?: React.ReactNode;
 }) {
   const t = useT();
+  const lang = useLocale();
   const { region, ageGroup, gender, program, proven } = f;
   const set = <K extends keyof RankingsFilters>(k: K) => (v: RankingsFilters[K] | null) => { if (v !== null) setFilters({ ...f, [k]: v }); };
   const setRegion = set("region"), setAgeGroup = set("ageGroup"), setGender = set("gender"), setProgram = set("program");
@@ -137,17 +139,20 @@ export function RankingsExplorer({
     }
   }
 
+  // rank order is the server's: visiting teams sit at their rating but carry rank 0
+  const place = new Map(teams.map((x, i) => [x.id, i]));
+  const byPlace = (a: (typeof teams)[number], b: (typeof teams)[number]) => place.get(a.id)! - place.get(b.id)!;
   const sortedTeams = [...teams].sort((a, b) => {
     let cmp = 0;
     switch (sortBy) {
-      case "rank": cmp = a.rank - b.rank; break;
+      case "rank": cmp = byPlace(a, b); break;
       case "name": cmp = a.name.localeCompare(b.name); break;
       case "club": cmp = a.club.localeCompare(b.club); break;
       case "state": cmp = a.state.localeCompare(b.state); break;
       case "score": cmp = a.score - b.score; break;
       case "record": cmp = a.wins - b.wins; break;
       case "gp": cmp = a.gamesPlayed - b.gamesPlayed; break;
-      default: cmp = a.rank - b.rank;
+      default: cmp = byPlace(a, b);
     }
     return sortDir === "asc" ? cmp : -cmp;
   });
@@ -291,7 +296,8 @@ export function RankingsExplorer({
                     { key: "name", label: t("Team"), className: "", align: "" },
                     { key: "club", label: t("Club"), className: "hidden md:table-cell w-56", align: "" },
                     { key: "state", label: t("State"), className: "hidden sm:table-cell w-20", align: "" },
-                    { key: "score", label: t("Score"), className: "w-14 sm:w-20", align: "text-right" },
+                    // "Calificación" needs a wider column
+                    { key: "score", label: t("Rating"), className: lang === "es" ? "w-[6.5rem]" : "w-14 sm:w-20", align: "text-right" },
                     { key: "record", label: t("W-L-D"), className: "hidden sm:table-cell w-28", align: "text-center" },
                     { key: "gp", label: t("GP"), className: "hidden md:table-cell w-16", align: "text-center" },
                   ].map((col) => (

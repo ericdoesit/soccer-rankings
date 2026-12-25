@@ -5,7 +5,7 @@ import { tFor } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/states">) {
   const { t } = await tFor(params);
-  return { title: `${t("States")} · Youth Soccer Rankings` };
+  return { title: `${t("California")} · Youth Soccer Rankings` };
 }
 
 export default async function StatesPage({ params }: PageProps<"/[lang]/states">) {
@@ -15,10 +15,10 @@ export default async function StatesPage({ params }: PageProps<"/[lang]/states">
     <div className="mx-auto max-w-5xl px-4 py-8">
       <h1 className="display mb-3">{t("California")}</h1>
       <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        {t("Pick Southern or Northern California to see its leagues, clubs and teams. They follow the state’s two associations, Cal South and Cal North.")}
+        {t("Pick Southern or Northern California to see its leagues, clubs and teams. They follow the state's two associations, Cal South and Cal North.")}
       </p>
       <p className="mt-2 text-sm">
-        <Link href="/socal" className="text-primary hover:underline">{t("Southern California: team and club rankings, club map →")}</Link>
+        <Link href="/socal" className="text-primary hover:underline">{t("Southern California: club rankings and club map →")}</Link>
       </p>
 
       <div className="mt-6">

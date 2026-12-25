@@ -312,11 +312,11 @@ export function LeagueOverlap({ groups, order, initial = "U15|Boys", collapseNot
   });
   return (
     <div>
-      <h3 className="heading-sm">{t("How {age} {gender}’ SoCal Leagues Overlap in Quality", { age, gender: t(gender) })}</h3>
+      <h3 className="heading-sm">{t("How {age} {gender}' leagues in Southern California overlap in quality", { age, gender: t(gender) })}</h3>
       <p className="mt-1 mb-4 text-sm text-muted-foreground">
-        {t("Distribution of team ratings for rated {age} {gender} Cal South teams in each league, 2026/27.", { age, gender: t(gender.toLowerCase()) })}
+        {t("Distribution of team ratings for rated {age} {gender} Cal South teams in each league, 2026-27.", { age, gender: t(gender.toLowerCase()) })}
         <br />
-        {t("Triangles mark each league’s median.")}
+        {t("Triangles mark each league's median.")}
       </p>
       <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label={t("Gender")}>
         {["Boys", "Girls"].map((g) => <button key={g} type="button" className={pill(g === gender)} onClick={() => setGender(g)}>{t(g)}</button>)}
@@ -358,7 +358,7 @@ export function LeagueOverlap({ groups, order, initial = "U15|Boys", collapseNot
               {scale === "share"
                 ? t("Each curve is scaled to its own league, so every league has the same area and small leagues are as easy to read as big ones.")
                 : t("The area under each curve equals the league's number of rated {age} {gender} teams, so height shows both quality and quantity.", { age, gender: t(gender.toLowerCase()) })}{" "}
-              {t("Each team counts in the league it played most in 2026/27 (at least 5 games there; summer and winter leagues don’t count) and has at least 10 rated games. MLS NEXT HD is the Homegrown Division (Flex games included), AD the Academy Division.")}
+              {t("Each team counts in the league it played most in 2026-27 (at least 5 games there; summer and winter leagues don't count) and has at least 10 rated games. MLS NEXT HD is the Homegrown Division (Flex games included), AD the Academy Division.")}
             </p>
           )}
           {leagues.length > 0 && gender === "Boys" && (
@@ -465,9 +465,9 @@ export function LeagueRanges({ groups, events, leagues, replicates, initial = "U
   const pill = (on: boolean) => `rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${on ? "bg-foreground text-background" : "bg-muted text-foreground hover:bg-[var(--press)]"}`;
   return (
     <div>
-      <h3 className="heading-sm">{t("How Sure Is Each League’s Level? {age} Boys, Cal South", { age })}</h3>
+      <h3 className="heading-sm">{t("How sure is each league's level? {age} Boys, Cal South", { age })}</h3>
       <p className="mt-1 mb-4 text-sm text-muted-foreground">
-        {t("Dot: the league’s median team rating. Bar: where it landed in 80% of {n} re-runs of the ratings, each with the games between leagues reshuffled. A wide bar means few games tie the league to the others.", { n: replicates })}
+        {t("Dot: the league's median team rating. Bar: where it landed in 80% of {n} re-runs of the ratings, each with the games between leagues reshuffled. A wide bar means few games tie the league to the others.", { n: replicates })}
       </p>
       <div className="mb-5 flex flex-wrap gap-1.5" role="group" aria-label={t("Age group")}>
         {ages.map((a) => <button key={a} type="button" className={pill(a === age)} onClick={() => setAge(a)}>{a}</button>)}
@@ -476,8 +476,8 @@ export function LeagueRanges({ groups, events, leagues, replicates, initial = "U
       {biggest && (
         <p className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm leading-relaxed text-foreground">
           {Math.abs(biggest.d) >= 0.3
-            ? <>{t("One event matters: without")} <strong>{biggest.event}</strong>, {t(biggest.d > 0 ? "{l}’s median moves up {g} goals. Its level leans on that event’s results." : "{l}’s median moves down {g} goals. Its level leans on that event’s results.", { l: biggest.league, g: Math.abs(biggest.d).toFixed(1) })}</>
-            : <>{t("No single tournament carries a league: leaving out each league’s biggest connecting event moves no {age} median by more than {g} goals.", { age, g: Math.abs(biggest.d).toFixed(1) })}</>}
+            ? <>{t("One event matters: without")} <strong>{biggest.event}</strong>, {t(biggest.d > 0 ? "{l}'s median moves up {g} goals. Its level leans on that event's results." : "{l}'s median moves down {g} goals. Its level leans on that event's results.", { l: biggest.league, g: Math.abs(biggest.d).toFixed(1) })}</>
+            : <>{t("No single tournament carries a league: leaving out each league's biggest connecting event moves no {age} median by more than {g} goals.", { age, g: Math.abs(biggest.d).toFixed(1) })}</>}
         </p>
       )}
     </div>

@@ -47,7 +47,7 @@ export function SoCalTable(props: Props) {
                         <span className="block truncate text-xs text-muted-foreground lg:hidden">{t.league}</span>
                       </td>
                       <td className={`${td} hidden lg:table-cell truncate text-muted-foreground`} title={t.league}>{t.league}</td>
-                      <td className={`${td} text-right tabular-nums font-medium`}>{t.rating.toFixed(2)}</td>
+                      <td className={`${td} text-right tabular-nums font-medium`}>{t.rating.toFixed(1)}</td>
                       <td className={`${td} hidden sm:table-cell text-center tabular-nums text-muted-foreground`}>{t.record}</td>
                       <td className={`${td} hidden md:table-cell text-right tabular-nums text-muted-foreground`}>{t.westRank ? `#${t.westRank}` : "—"}</td>
                     </tr>

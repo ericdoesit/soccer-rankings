@@ -29,7 +29,7 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
           {meta?.city && <span>{meta.city}</span>}
           {!meta?.city && <span>{club.state}</span>}
           <span>&middot;</span>
-          <span>{t("{n} ranked teams", { n: club.teams.length })}</span>
+          <span>{t("{n} listed teams", { n: club.teams.length })}</span>
           {meta?.website && (
             <>
               <span>&middot;</span>
@@ -51,25 +51,25 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
         <Card>
           <CardContent className="text-center">
             <p className="text-2xl font-bold">#{club.clubRank}</p>
-            <p className="lowbrow mt-1">{t("Club Rank")}</p>
+            <p className="lowbrow mt-1">{t("Club rank")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="text-center">
             <p className="text-2xl font-bold">{club.avgScore.toFixed(1)}</p>
-            <p className="lowbrow mt-1">{t("Avg Rating")}</p>
+            <p className="lowbrow mt-1">{t("Avg rating")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="text-center">
             <p className="text-2xl font-bold">{winRate}%</p>
-            <p className="lowbrow mt-1">{t("Win Rate")}</p>
+            <p className="lowbrow mt-1">{t("Win rate")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="text-center">
             <p className="text-2xl font-bold">{club.totalGames}</p>
-            <p className="lowbrow mt-1">{t("Total Games")}</p>
+            <p className="lowbrow mt-1">{t("Total games")}</p>
           </CardContent>
         </Card>
         <Card>
@@ -108,7 +108,7 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
                   <th className="px-4 py-2 hidden sm:table-cell">{t("Gender")}</th>
                   <th className="px-4 py-2 text-right">{t("Rating")}</th>
                   <th className="px-4 py-2 text-center">{t("W-L-D")}</th>
-                  <th className="px-4 py-2 text-center hidden md:table-cell">{t("California Rank")}</th>
+                  <th className="px-4 py-2 text-center hidden md:table-cell">{t("California rank")}</th>
                 </tr>
               </thead>
               <tbody>

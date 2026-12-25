@@ -28,6 +28,11 @@ function FormBadge({ result, lang }: { result: "W" | "L" | "D"; lang: Locale }) 
 export const revalidate = 604800;
 export function generateStaticParams() { return []; }
 
+export async function generateMetadata({ params }: PageProps<"/[lang]/match/[id]">) {
+  const m = getMatchById(parseInt((await params).id));
+  return m ? { title: `${m.team1.name} vs ${m.team2.name} · Youth Soccer Rankings` } : {};
+}
+
 export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id]">) {
   const { id } = await params;
   const { t, lang } = await tFor(params);
@@ -154,7 +159,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
                 <tbody>
                   {[
                     { left: r1.score.toFixed(1), label: t("Rating"), right: r2.score.toFixed(1) },
-                    { left: t1Rank ? `#${t1Rank}` : t("No rank yet"), label: t("California Rank"), right: t2Rank ? `#${t2Rank}` : t("No rank yet") },
+                    { left: t1Rank ? `#${t1Rank}` : t("No rank yet"), label: t("California rank"), right: t2Rank ? `#${t2Rank}` : t("No rank yet") },
                     { left: `${r1.wins}-${r1.losses}-${r1.draws}`, label: t("Record (W-L-D)"), right: `${r2.wins}-${r2.losses}-${r2.draws}` },
                     { left: String(r1.gamesPlayed), label: t("Games"), right: String(r2.gamesPlayed) },
                   ].map((row) => (
@@ -170,7 +175,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
               {/* Predicted Margin */}
               {predictedDiff !== null && (
                 <div className="mt-4 rounded-[10px] bg-muted p-3 text-center max-w-sm mx-auto">
-                  <p className="lowbrow">{t("Predicted Margin")}</p>
+                  <p className="lowbrow">{t("Predicted margin")}</p>
                   <p className="text-lg font-bold mt-1">
                     {predictedDiff > 0
                       ? t("{c} by {g}", { c: match.team1.name, g: predictedDiff.toFixed(1) })
@@ -188,7 +193,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
       {/* Head to Head */}
       <Card className="mb-6">
         <CardContent>
-          <h2 className="heading-sm mb-4">{t("Head to Head")}</h2>
+          <h2 className="heading-sm mb-4">{t("Head to head")}</h2>
           {match.h2hGames.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t("No previous meetings found.")}

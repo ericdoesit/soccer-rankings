@@ -6,6 +6,8 @@
  * appear, and which pages exist. To show more of the country, add its states here:
  *   teamStates   association codes whose teams are listed and ranked ("CAS", "CAN", "AZ", …)
  *   eventStates  states where events are played (data/site/event-states.json: "CA", "AZ", …)
+ *   alsoShownEvents  events played elsewhere that are shown anyway, because so many California
+ *                teams play in them (they don't make their other teams "visiting")
  *
  * Teams from elsewhere that played in an in-scope event in the last 15 months are "visiting"
  * teams: they appear in the rankings at their rating, marked with their state, without a rank
@@ -13,7 +15,9 @@
  *
  * homeStates (user decision 2026-12-17, "CA-first + visitors"): the states whose teams come to
  * California most. Their teams get a rank within their own state ("#12 in Arizona"), shown
- * wherever a visiting team appears, and the rankings page lists each of these states.
+ * wherever a visiting team appears, and the rankings page lists each of these states. Idaho and New
+ * Mexico joined on 2026-12-24 (their teams play here in ECNL, Girls Academy and DPL). States outside the
+ * West aren't offered: we only hold their few teams that came here, not enough to rank a state.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,7 +27,8 @@ export const SCOPE = {
   name: "California",
   teamStates: ["CAS", "CAN"],
   eventStates: ["CA"],
-  homeStates: ["AZ", "NV", "WA", "CO", "UT", "OR"],
+  alsoShownEvents: ["MLS NEXT Fest 2026", "ECNL Phoenix", "2026 Generation adidas Cup U16"],
+  homeStates: ["AZ", "NV", "WA", "CO", "UT", "OR", "ID", "NM"],
 } as const;
 
 export const isHomeState = (state: string | null | undefined): boolean =>
@@ -52,4 +57,8 @@ export function eventState(name: string): string | null {
 }
 
 /** whether an event was played inside the scope */
-export const inScopeEvent = (name: string | null | undefined): boolean => !!name && inScopeEventState(eventState(name));
+export const playedInScope = (name: string | null | undefined): boolean => !!name && inScopeEventState(eventState(name));
+
+/** whether the site shows an event: played inside the scope, or one of the few shown anyway */
+export const inScopeEvent = (name: string | null | undefined): boolean =>
+  playedInScope(name) || (!!name && (SCOPE.alsoShownEvents as readonly string[]).includes(name));

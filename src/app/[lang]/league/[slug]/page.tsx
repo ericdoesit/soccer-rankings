@@ -10,7 +10,13 @@ import { getLeagueAccuracy } from "@/lib/league-accuracy";
 import { PredictionAccuracy } from "@/components/league/prediction-accuracy";
 import { LeagueClubTable, LeagueTeamTable } from "@/components/league/league-tables";
 import { chip } from "@/lib/ui-classes";
-import { tFor } from "@/lib/i18n";
+import { numberLocale, tFor } from "@/lib/i18n";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/league/[slug]">) {
+  const { t } = await tFor(params);
+  const league = getLeaguePage((await params).slug);
+  return league ? { title: `${t("{l} rankings", { l: league.name })} · Youth Soccer Rankings` } : {};
+}
 
 export default async function LeaguePage({ params, searchParams }: PageProps<"/[lang]/league/[slug]">) {
   const { slug } = await params;
@@ -59,7 +65,7 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
   const accuracy = getLeagueAccuracy(slug);
   const season = league.seasons[0];
 
-  const fmtDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const fmtDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(numberLocale(l.lang), { month: "short", day: "numeric", year: "numeric" });
   const nextEvent = getUpcomingEvents().events
     .filter((e) => { const s = leagueSlugForEvent(e.name); return s === league.slug || (league.slug === "socal-soccer-league" && s === "cal-south-state-cup"); })
     .sort((a, b) => a.start.localeCompare(b.start))[0] ?? null;
@@ -67,8 +73,8 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <p className="text-sm text-muted-foreground">
-        <Link href="/states" className="hover:text-primary">{t("States")}</Link>
-        {area && <> / <Link href={`/state/${area.slug}`} className="hover:text-primary">{area.name}</Link></>}
+        <Link href="/states" className="hover:text-primary">{t("California")}</Link>
+        {area && <> / <Link href={`/state/${area.slug}`} className="hover:text-primary">{t(area.name)}</Link></>}
         {" "}/ {league.name}
       </p>
       <h1 className="display mt-1">{league.name}</h1>
@@ -114,7 +120,7 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
             <CardTitle className="heading-sm">{t("{l} rankings", { l: league.name })} · {lr.season}</CardTitle>
             <p className="text-xs text-muted-foreground">
               {t("Every team playing {e} that has a rating, ranked by rating within its age group.", { e: lr.events.join(t(" and ")) })}{" "}
-              {t("Ratings use all of a team's games, not just league games. The record is league games only. California rank is the team’s place in the main California rankings, for teams listed there. Search finds a club or team in this age group.")}
+              {t("Ratings use all of a team's games, not just league games. The record is league games only. California rank is the team's place in the main California rankings, for teams listed there. Search finds a club or team in this age group.")}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {genders.map((g) => <Link key={g} href={rankHref(age!, g)} scroll={false} className={pill(g === gender)}>{t(g)}</Link>)}

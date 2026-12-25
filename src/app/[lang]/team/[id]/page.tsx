@@ -13,7 +13,7 @@ import { UpcomingGames } from "@/components/upcoming-games";
 import { getUpcomingGames } from "@/lib/upcoming-games";
 import { FollowButton } from "@/components/follow-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { tFor } from "@/lib/i18n";
+import { numberLocale, tFor } from "@/lib/i18n";
 import { reasonT } from "@/lib/reason-text";
 import { prettyEventName } from "@/lib/event-name";
 
@@ -22,6 +22,11 @@ import { prettyEventName } from "@/lib/event-name";
 // Without this every visit, including every crawler hit, ran a function.
 export const revalidate = 604800;
 export function generateStaticParams() { return []; }
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/team/[id]">) {
+  const team = getTeamById(parseInt((await params).id));
+  return team ? { title: `${team.name}${team.name.includes(team.ageGroup) ? "" : ` ${team.ageGroup}`} · Youth Soccer Rankings` } : {};
+}
 
 export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]">) {
   const { id } = await params;
@@ -132,7 +137,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
               ) : visiting ? (
                 <>
                   <p className="text-2xl font-bold">{t("Visiting")}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{t("from {s}: plays California events, not ranked here", { s: team.state })}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t("from {s}: plays California events, no California rank", { s: team.state })}</p>
                 </>
               ) : (
                 <>
@@ -199,7 +204,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
       {ctx && (
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle className="heading-sm">{t("About This Team")}</CardTitle>
+            <CardTitle className="heading-sm">{t("About this team")}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
@@ -263,7 +268,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
       {seasonRows.length > 0 && (
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle className="heading-sm">{t("By Season")}</CardTitle>
+            <CardTitle className="heading-sm">{t("By season")}</CardTitle>
             <p className="text-xs text-muted-foreground">
               {t("Seasons run Aug 1 – Jul 31. Rosters change between seasons, so earlier records may be a different group of players. The rating counts recent games most: game weight halves every 105 days, and prior-season games count at a quarter of their weight.")}
             </p>
@@ -275,7 +280,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                   <tr className="border-b border-border text-left text-xs text-muted-foreground">
                     <th className="px-4 py-2">{t("Season")}</th>
                     <th className="px-4 py-2 text-right">{t("Games")}</th>
-                    <th className="px-4 py-2 text-right">{t("W-D-L")}</th>
+                    <th className="px-4 py-2 text-right">{t("W-L-D")}</th>
                     <th className="px-4 py-2 text-right">{t("GF-GA")}</th>
                     <th className="px-4 py-2 hidden sm:table-cell">{t("Main competitions")}</th>
                   </tr>
@@ -285,7 +290,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                     <tr key={season} className="border-b last:border-b-0 border-border/50">
                       <td className="whitespace-nowrap px-4 py-2.5 font-medium">{season}{season === currentSeason && <span className="ml-1.5 text-xs text-muted-foreground">({t("current")})</span>}</td>
                       <td className="px-4 py-2.5 text-right tabular-nums">{x.w + x.d + x.l}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">{x.w}-{x.d}-{x.l}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">{x.w}-{x.l}-{x.d}</td>
                       <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">{x.gf}-{x.ga}</td>
                       <td className="px-4 py-2.5 hidden sm:table-cell text-xs text-muted-foreground">
                         {[...x.events].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([e]) => e).join(" · ")}
@@ -302,7 +307,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
       {/* Game History */}
       <Card>
         <CardHeader>
-          <CardTitle className="heading-sm">{t("Game History")}</CardTitle>
+          <CardTitle className="heading-sm">{t("Game history")}</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
@@ -322,7 +327,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                     key={game.id}
                     className="border-b last:border-b-0 border-border/50 hover:bg-muted/50 transition-colors"
                   >
-                    <td className="px-4 py-2.5 text-muted-foreground">{game.date}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground" data-sort={game.date.replaceAll("-", "")}>{new Date(`${game.date}T12:00:00Z`).toLocaleDateString(numberLocale(lang), { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</td>
                     <td className="px-4 py-2.5">
                       <Link
                         href={`/team/${game.opponentId}`}

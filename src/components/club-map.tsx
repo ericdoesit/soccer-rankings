@@ -168,7 +168,7 @@ export function ClubMap({ clubs, token }: { clubs: MapClub[]; token: string | un
         </span>
         <label className="ml-2 flex items-center gap-1.5">
           <input type="checkbox" checked={rankedOnly} onChange={(e) => setRankedOnly(e.target.checked)} />
-          {t("Only clubs with a ranked team")}
+          {t("Only clubs with a listed team")}
         </label>
         <span className="ml-auto text-xs text-muted-foreground">
           {t("{n} clubs shown", { n: new Set(geojson.features.map((f) => f.properties.club)).size })}

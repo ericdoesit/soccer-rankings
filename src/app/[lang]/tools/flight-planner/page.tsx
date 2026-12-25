@@ -140,8 +140,8 @@ export default function FlightPlannerPage() {
       <PageHeader
         title={t("Flight planner")}
         tail={t("seed a tournament.")}
-        intro={<>{t("Paste a tournament’s teams, confirm each match, and split them into flights of similar strength: Premier, Gold, Silver and so on.")}</>}
-        more={<p>{t("Each flight gets a seeded bracket that builds to a final, every game is predicted from the ratings, and teams that don’t fit their flight are flagged.")}</p>}
+        intro={<>{t("Paste a tournament's teams, confirm each match, and split them into flights of similar strength: Premier, Gold, Silver and so on.")}</>}
+        more={<p>{t("Each flight gets a seeded bracket that builds to a final, every game is predicted from the ratings, and teams that don't fit their flight are flagged.")}</p>}
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
@@ -204,7 +204,7 @@ export default function FlightPlannerPage() {
                               <SelectTrigger className={`w-full max-w-[420px] ${!r.candidates.length ? "border-amber-500" : ""}`}><SelectValue /></SelectTrigger>
                               <SelectContent>{items.map((it) => <SelectItem key={it.value} value={it.value}>{it.label}</SelectItem>)}</SelectContent>
                             </Select>
-                            {cand && <Link href={`/team/${cand.id}`} target="_blank" className="mt-1 inline-block text-xs text-muted-foreground hover:text-primary">{cand.club} · {cand.listed ? t("ranked") : t("rated, not listed")} →</Link>}
+                            {cand && <Link href={`/team/${cand.id}`} target="_blank" className="mt-1 inline-block text-xs text-muted-foreground hover:text-primary">{cand.club} · {cand.listed ? t("listed") : t("rated, not listed")} →</Link>}
                             {!r.candidates.length && <p className="mt-1 text-xs text-amber-600">{t("No match found: choose a level or leave it out.")}</p>}
                           </td>
                           <td className="px-4 py-2.5 text-right tabular-nums">{(cand?.rating ?? lv?.median)?.toFixed(2) ?? "—"}</td>
@@ -304,7 +304,7 @@ export default function FlightPlannerPage() {
             </div>
           )}
           <p className="mt-4 text-xs text-muted-foreground">
-            {t("Flights are cut from a ladder of ratings, strongest first, so sizes differ by at most one team. Brackets follow common youth-tournament formats: 4 teams play a round robin and the top 2 meet in the final; 5 play a round robin and 1st place wins; 6 split into two seeded groups of 3 with one crossover game each; 8 split into two seeded groups of 4. Seeding keeps the top two teams apart until the final. The likely final is the teams with the most expected points from their group games. “Within a goal” counts games whose predicted margin is one goal or less; “lopsided” ones have a favorite who wins 85% of the time or more, and a team on the wrong end of most of its games is flagged (▲ move up, ▼ move down). Teams placed at a league’s level use that league’s median rating for this age group. Each tournament sets its own points and tiebreak rules.")}
+            {t("Flights are cut from a ladder of ratings, strongest first, so sizes differ by at most one team. Brackets follow common youth-tournament formats: 4 teams play a round robin and the top 2 meet in the final; 5 play a round robin and 1st place wins; 6 split into two seeded groups of 3 with one crossover game each; 8 split into two seeded groups of 4. Seeding keeps the top two teams apart until the final. The likely final is the teams with the most expected points from their group games. “Within a goal” counts games whose predicted margin is one goal or less; “lopsided” ones have a favorite who wins 85% of the time or more, and a team on the wrong end of most of its games is flagged (▲ move up, ▼ move down). Teams placed at a league's level use that league's median rating for this age group. Each tournament sets its own points and tiebreak rules.")}
           </p>
         </div>
       )}

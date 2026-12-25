@@ -92,7 +92,7 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b">
                     <th className="px-4 py-2 text-left">{t("Team")}</th>
-                    <th className="hidden px-2 py-2 text-right sm:table-cell">{t("W-D-L")}</th>
+                    <th className="hidden px-2 py-2 text-right sm:table-cell">{t("W-L-D")}</th>
                     <th className="hidden px-2 py-2 text-right sm:table-cell">{t("GF-GA")}</th>
                     <th className="w-14 px-2 py-2 text-right sm:w-auto">{t("PPG now")}</th>
                     <th className="w-[4.5rem] px-2 py-2 text-right sm:w-auto">{t("Projected")}</th>
@@ -107,9 +107,9 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
                         <Team name={tm.club} id={tm.teamId} />
                         {tm.assumed && <span className="ml-1.5 text-[11px] text-muted-foreground">({t("no data")})</span>}
                         {tm.provisional && <span className="ml-1.5 text-[11px] text-muted-foreground" title={t("Fewer than 4 games: rating is a rough estimate")}>({t("few games")})</span>}
-                        <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{tm.w}-{tm.d}-{tm.l}{tm.first >= 0.005 ? ` · ${t("1st")} ${pct(tm.first)}` : ""}</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{tm.w}-{tm.l}-{tm.d}{tm.first >= 0.005 ? ` · ${t("1st")} ${pct(tm.first)}` : ""}</div>
                       </td>
-                      <td className="hidden px-2 py-2 text-right tabular-nums sm:table-cell">{tm.w}-{tm.d}-{tm.l}</td>
+                      <td className="hidden px-2 py-2 text-right tabular-nums sm:table-cell">{tm.w}-{tm.l}-{tm.d}</td>
                       <td className="hidden px-2 py-2 text-right tabular-nums text-muted-foreground sm:table-cell">{tm.gf}-{tm.ga}</td>
                       <td className="px-2 py-2 text-right tabular-nums">{tm.ppm.toFixed(2)}</td>
                       <td className="px-2 py-2 text-right tabular-nums font-medium">{tm.expPpm.toFixed(2)}</td>

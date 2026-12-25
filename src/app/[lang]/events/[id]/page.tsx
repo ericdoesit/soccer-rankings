@@ -291,7 +291,7 @@ function ModelResults({ s, generatedAt, teams, l }: { s: EventScore; generatedAt
     <Card className="mt-6">
       <CardContent className="space-y-6">
         <div>
-          <h2 className="heading-sm">{t("How the Model Did")}</h2>
+          <h2 className="heading-sm">{t("How the ratings did")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("These predictions were made on {d}, before the event, and haven't been changed. Here they are checked against {n} results.", { d: formatDates(generatedAt.slice(0, 10), null, lang), n: s.games })}
           </p>
@@ -596,7 +596,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
             {superRR.length > 0 && (
               <div className="grid gap-4 md:grid-cols-2 mb-6">{superRR.map((g) => <GroupCard key={g.name} g={g} l={l} />)}</div>
             )}
-            {showcase.length > 0 && <h3 className="heading-sm mb-3">{t("Showcase Groups")}</h3>}
+            {showcase.length > 0 && <h3 className="heading-sm mb-3">{t("Showcase groups")}</h3>}
             <div className="grid gap-4 md:grid-cols-2">
               {showcase.map((g) => <GroupCard key={g.name} g={g} l={l} />)}
             </div>

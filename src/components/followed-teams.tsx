@@ -91,7 +91,7 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
                 </div>
               ) : (
                 <div className="max-w-[9rem] text-right">
-                  <p className="text-lg font-semibold leading-none text-muted-foreground">{t("Not ranked")}</p>
+                  <p className="text-lg font-semibold leading-none text-muted-foreground">{t("No rank yet")}</p>
                   <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{tm.notRankedReason ? reasonT(tm.notRankedReason, t) : t("not enough games")}</p>
                   <p className="mt-1 text-xs leading-snug text-muted-foreground">{t("Rating")} {tm.rating.toFixed(1)} · {tm.record}</p>
                 </div>

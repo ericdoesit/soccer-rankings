@@ -11,6 +11,11 @@ import { rich } from "@/lib/i18n/rich";
 const SEASON_END = 2027;
 const format = (u: number) => (u >= 13 ? "11v11" : u >= 11 ? "9v9" : u >= 9 ? "7v7" : "4v4 / 5v5");
 
+export async function generateMetadata({ params }: PageProps<"/[lang]/about">) {
+  const { t } = await tFor(params);
+  return { title: `${t("About")} · Youth Soccer Rankings` };
+}
+
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
   const { t } = await tFor(params);
   const stats = getStats();
@@ -33,18 +38,18 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <div className="space-y-6">
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("How It Works")}</h2>
+            <h2 className="heading-sm mb-3">{t("How it works")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
-              <p>{rich(t("Youth Soccer Rankings rates competitive youth club teams in California. Each team has a score measured in **goals**. To predict the goal difference when two teams play, subtract one team's score from the other's."))}</p>
-              <p>{t("For example, if Team A has a score of 3.6 and Team B has a score of 1.5, expect Team A to win by about 2 goals. Compare teams within the same age group and gender, since older age groups sit higher on the shared rating scale.")}</p>
-              <p>{t("Rankings and ratings are updated every Wednesday.")}</p>
+              <p>{rich(t("Youth Soccer Rankings rates competitive youth club teams in California. Each team has a rating measured in **goals**. To predict the goal difference when two teams play, subtract one team's rating from the other's."))}</p>
+              <p>{t("For example, if Team A has a rating of 3.6 and Team B has a rating of 1.5, expect Team A to win by about 2 goals. Compare teams within the same age group and gender, since older age groups sit higher on the shared rating scale.")}</p>
+              <p>{t("The date of the latest update is at the bottom of every page.")}</p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("The Enhanced Massey Rating System")}</h2>
+            <h2 className="heading-sm mb-3">{t("The Enhanced Massey rating system")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("Ratings come from an Enhanced Massey rating system, a long-standing method in sports analytics. It finds the team strengths that best explain the goal differences in every game we have.")}</p>
               <ul className="list-disc pl-5 space-y-2">
@@ -64,19 +69,19 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{rich(t("We rate **{n} games** involving California teams:", { n: stats.scopeGames.toLocaleString() }))}</p>
               <ul className="list-disc pl-5 space-y-1">
-                <li>{t("national leagues: MLS NEXT, ECNL and ECNL Regional League, Girls Academy, Elite Academy League, USL Academy and more")}</li>
+                <li>{t("national leagues: MLS NEXT, ECNL and ECNL RL, Girls Academy, Elite Academy League, USL Academy and more")}</li>
                 <li>{t("state and local leagues, N1 and NPL")}</li>
                 <li>{t("State Cups and regional championships")}</li>
                 <li>{t("tournaments and showcases")}</li>
               </ul>
-              <p>{t("Ratings are recalculated whenever new results come in.")}</p>
+              <p>{t("Ratings are recalculated each time new results are added.")}</p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("What We Count")}</h2>
+            <h2 className="heading-sm mb-3">{t("What we count")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("A rating is only as good as the games behind it. We don't rate a league on its own: league games, local leagues, tournaments, showcases and State Cups all go into one rating, so a team that plays a weekend showcase against a team from another league connects the two leagues.")}</p>
               <p>{t("We leave out recreational programs: in-house town and parish leagues, AYSO, and the recreation tiers of larger leagues. Their teams aren't picked by tryout, so their games would distort the ratings of competitive teams. A few examples we don't count: Mother Lode Youth Soccer League, Capital Soccer Alliance, and the NorCal Super Rec League and Cup.")}</p>
@@ -110,7 +115,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("Which Teams Are Listed")}</h2>
+            <h2 className="heading-sm mb-3">{t("Which teams are listed")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("Every team with games gets a rating. The rankings list a California team, in any league, when it has:")}</p>
               <ul className="list-disc pl-5 space-y-1">
@@ -118,14 +123,14 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                 <li>{t("a schedule stronger than the weakest {p}% in its age group", { p: Math.round(RANK_RULES.minSchedulePercentile * 100) })}</li>
                 <li>{t("a game this season, once the season is two months old (January 1 for U15 and older, whose high school season runs in the fall)")}</li>
               </ul>
-              <p>{t("Teams from other states that played California events in the last 15 months are shown in the rankings as visiting teams, at their rating and without a rank number.")}</p>
+              <p>{t("Teams from other states that came to California in the last 15 months are shown as visiting teams, at their rating and without a California rank. Arizona, Colorado, Idaho, Nevada, New Mexico, Oregon, Utah and Washington teams are ranked in their own state's list: pick the state on the Rankings page.")}</p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("2026-27 Age Groups")}</h2>
+            <h2 className="heading-sm mb-3">{t("2026-27 age groups")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{rich(t("From the 2026-27 season, youth soccer groups players by **school year** (August 1 – July 31) instead of calendar birth year. A player born from January through July plays with their birth year; a player born from August through December plays one group younger, with the next year's birthdays. Age groups move up one every August 1."))}</p>
             </div>
@@ -157,10 +162,10 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("Predictive Power")}</h2>
+            <h2 className="heading-sm mb-3">{t("Predictive power")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("A rating system is only as good as its predictions. Flipping a coin picks the winner half the time; no system gets close to every game, because soccer has a lot of chance in it.")}</p>
-              <p>{rich(t("To test ours, each week from November 2 to December 13, 2026 we rated teams using only games played before that Monday, then predicted that week's games involving California teams: 24,788 games. The higher-rated team won **77% of the games that weren't draws**, and about 90% when it was favored by 2 goals or more."))}</p>
+              <p>{rich(t("To test ours, each week from November 2 to December 13, 2026 we rated teams using only games played before that Monday, then predicted that week's games involving California teams: 24,399 games. The higher-rated team won **77% of the games that weren't draws**, and about 90% when it was favored by 2 goals or more."))}</p>
               <p>{t("National events are harder, because they bring together teams from groups that rarely play each other. At the 2026 MLS NEXT Cup the league ties raised the share of winners picked in the U13/U14 Championship from 69% to 76%, and halved the average miss on the goal margin in the Homegrown brackets, from 3.9 to 1.8 goals.")}</p>
             </div>
           </CardContent>

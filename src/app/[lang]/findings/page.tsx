@@ -51,12 +51,12 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
       <div className="space-y-6">
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("In Short")}</h2>
+            <h2 className="heading-sm mb-3">{t("In short")}</h2>
             <div className="insight-row">
               {below.length > 0 && hdMed !== null && (
                 <div className="insight">
                   <div className="i-num">{Math.round(share * 100)}%</div>
-                  <p>{t("of U15 SoCal N1 and Elite Academy boys teams rate at or above the typical MLS NEXT Homegrown team")}</p>
+                  <p>{t("of Southern California's U15 boys N1 and Elite Academy teams rate at or above the typical MLS NEXT Homegrown team")}</p>
                 </div>
               )}
               {hd && (
@@ -68,7 +68,7 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
               {hdEvent && Math.abs(hdEvent.d) >= 0.3 && (
                 <div className="insight">
                   <div className="i-num">{hdEvent.d > 0 ? "+" : "−"}{Math.abs(hdEvent.d).toFixed(1)}</div>
-                  <p>{t("goals MLS NEXT Homegrown’s U15 level moves without one event ({e})", { e: hdEvent.event })}</p>
+                  <p>{t("goals MLS NEXT Homegrown's U15 level moves without one event ({e})", { e: hdEvent.event })}</p>
                 </div>
               )}
               <div className="insight">
@@ -81,7 +81,7 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("The Pyramid Against the Results")}</h2>
+            <h2 className="heading-sm mb-3">{t("The pyramid against the results")}</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
               {t("Leagues are usually drawn as a pyramid, each level a step up from the one below. Our ratings test that order with results: where the medians fall and how much the leagues overlap.")}
             </p>
@@ -91,7 +91,7 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
 
             <div className="mt-10">
               <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-                {t("The curves overlap: the best teams in a lower league are stronger than typical teams a tier up, which is why we rate teams, not leagues. The pyramid levels (L1–L5) rank a league’s access to the pro pathway, not the strength of its teams: on results, levels 1 to 3 overlap. Hover or tap the chart for team counts.")}
+                {t("The curves overlap: the best teams in a lower league are stronger than typical teams a tier up, which is why we rate teams, not leagues. The pyramid levels (L1–L5) rank a league's access to the pro pathway, not the strength of its teams: on results, levels 1 to 3 overlap. Hover or tap the chart for team counts.")}
               </p>
               {/* SoCal League: first-team flights only (F2–F4 are development teams), as in the pyramid key */}
               <LeagueOverlap groups={charts.socal} order={shownLeagues} />
@@ -102,32 +102,32 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
         {ranges && hd && (
           <Card>
             <CardContent>
-              <h2 className="heading-sm mb-3">{t("How We Compare Leagues")}</h2>
+              <h2 className="heading-sm mb-3">{t("How we compare leagues")}</h2>
               <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                 <p>
                   {t("Games inside a league only put its teams in order. If every team in a league drew with every other, we would learn that they are equal, not how good they are.")}
                 </p>
                 <p>
-                  {t("A league’s level comes from games against other leagues: tournaments, showcases, State Cups and friendlies, and chains of results (if A beats B and B beats C, A sits above C). The best teams meeting each other is enough, because each team’s league games already place it among its league-mates.")}
+                  {t("A league's level comes from games against other leagues: tournaments, showcases, State Cups and friendlies, and chains of results (if A beats B and B beats C, A sits above C). The best teams meeting each other is enough, because each team's league games already place it among its league-mates.")}
                 </p>
                 <p>
-                  {t("Those games are few and uneven, so we test how firm each league’s level is. We re-run the full ratings {n} times, each time reshuffling which games between leagues count, and we leave out each league’s biggest connecting tournament, one at a time.", { n: ranges.replicates })}
+                  {t("Those games are few and uneven, so we test how firm each league's level is. We re-run the full ratings {n} times, each time reshuffling which games between leagues count, and we leave out each league's biggest connecting tournament, one at a time.", { n: ranges.replicates })}
                 </p>
               </div>
 
               <div className="insight-row mt-5">
                 <div className="insight">
                   <div className="i-num">{hd.crossGames}</div>
-                  <p>{t("games tie U15 MLS NEXT HD teams to other leagues")}{mostLinked ? ` (${mostLinked[0]}: ${mostLinked[1].crossGames})` : ""}</p>
+                  <p>{t("games tie U15 MLS NEXT Homegrown teams to other leagues")}{mostLinked ? ` (${mostLinked[0]}: ${mostLinked[1].crossGames})` : ""}</p>
                 </div>
                 <div className="insight">
                   <div className="i-num">{hd.lo.toFixed(1)}–{hd.hi.toFixed(1)}</div>
-                  <p>{t("where U15 MLS NEXT HD’s median of {m} landed in 80% of the re-runs", { m: hd.median.toFixed(1) })}</p>
+                  <p>{t("where U15 MLS NEXT Homegrown's median of {m} landed in 80% of the re-runs", { m: hd.median.toFixed(1) })}</p>
                 </div>
                 {hdEvent && Math.abs(hdEvent.d) >= 0.3 && (
                   <div className="insight">
                     <div className="i-num">{hdEvent.d > 0 ? "+" : "−"}{Math.abs(hdEvent.d).toFixed(1)}</div>
-                    <p>{t("goals U15 MLS NEXT HD moves without one event: {e}", { e: hdEvent.event })}</p>
+                    <p>{t("goals U15 MLS NEXT Homegrown moves without one event: {e}", { e: hdEvent.event })}</p>
                   </div>
                 )}
               </div>
@@ -136,7 +136,7 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
                 <LeagueRanges groups={ranges.ranges} events={ranges.events} leagues={shownLeagues} replicates={ranges.replicates} />
               </div>
               <p className="mt-4 border-t border-[var(--surface-line)] pt-3 text-xs leading-relaxed text-muted-foreground">
-                {t("The ranges show how much each level depends on which games happened to be played. They can’t catch games that misrepresent a team, such as a preseason showcase where teams rotate players. That is what the one-event test is for. Recomputed with each data refresh ({d}).", { d: ranges.builtAt.slice(0, 10) })}
+                {t("The ranges show how much each level depends on which games happened to be played. They can't catch games that misrepresent a team, such as a preseason showcase where teams rotate players. That is what the one-event test is for. Recomputed with each data refresh ({d}).", { d: ranges.builtAt.slice(0, 10) })}
               </p>
             </CardContent>
           </Card>
@@ -144,10 +144,10 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("Even the Bottom Competitive Tier Is Built for Clubs")}</h2>
+            <h2 className="heading-sm mb-3">{t("Even the bottom competitive tier is built for clubs")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>
-                {t("The SoCal League’s lowest level, Flight 4, is described as bridging “the gap between recreational and competitive play.” But teams can’t enter a flight on their own: only member clubs can, and every member club must meet the same requirements, whatever level its teams play.")}
+                {t("The SoCal League's lowest level, Flight 4, is described as bridging “the gap between recreational and competitive play.” But teams can't enter a flight on their own: only member clubs can, and every member club must meet the same requirements, whatever level its teams play.")}
               </p>
             </div>
 
@@ -176,25 +176,25 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
               <li>{rich(t("**A technical staff.** A designated Director of Coaching and a player development program."))}</li>
               <li>{rich(t("**Its own identity.** A common club name, logo and uniform, with every team practicing and playing in the same area."))}</li>
               <li>{rich(t("**Fields every weekend.** Home fields available every Saturday and Sunday of the season, about one game-quality field for every eight teams, insured through US Club Soccer."))}</li>
-              <li>{rich(t("**Players locked to the club.** Each player is registered with one US Club Soccer club, and players can move between teams only within that club. Players from any other league can’t be added."))}</li>
+              <li>{rich(t("**Players locked to the club.** Each player is registered with one US Club Soccer club, and players can move between teams only within that club. Players from any other league can't be added."))}</li>
               <li>{rich(t("**Costly exits.** Dropping a team costs $500 after registration closes, rising to $2,000 plus the registration fee once schedules are out."))}</li>
             </ul>
 
             <p className="mt-5 border-l-2 border-[var(--surface-line)] pl-3 text-sm leading-relaxed text-foreground">
               <strong>{t("Community programs are shut out by structure, not by level.")}</strong>{" "}
               <span className="text-muted-foreground">
-                {t("A volunteer-run program like an AYSO region can’t enter even one strong team: it would have to become a separate club first, with eight teams, a board, a paid technical structure and its own uniform. So AYSO’s competitive alliance teams play in the Coast Soccer League instead, which asks for Cal South membership, five teams and about $500 per team when the club provides fields. This fall AYSO’s S1 Alliance fields {n} teams in Coast and none in the SoCal League. The result is two parallel competitive ladders that rarely meet, and a top tier families reach by changing clubs, not by results.", { n: charts.aysoCoastTeams })}
+                {t("A volunteer-run program like an AYSO region can't enter even one strong team: it would have to become a separate club first, with eight teams, a board, a paid technical structure and its own uniform. So AYSO's competitive alliance teams play in the Coast Soccer League instead, which asks for Cal South membership, five teams and about $500 per team when the club provides fields. This fall AYSO's S1 Alliance fields {n} teams in Coast and none in the SoCal League. The result is two parallel competitive ladders that rarely meet, and a top tier families reach by changing clubs, not by results.", { n: charts.aysoCoastTeams })}
               </span>
             </p>
             <p className="mt-4 border-t border-[var(--surface-line)] pt-3 text-xs leading-relaxed text-muted-foreground">
-              {t("Requirements are from each league’s published 2026–27 rules. Team counts are from this site’s data.")}
+              {t("Requirements are from each league's published 2026-27 rules. Team counts are from this site's data.")}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent>
-            <h2 className="heading-sm mb-3">{t("What This Says About the US System")}</h2>
+            <h2 className="heading-sm mb-3">{t("What this says about the US system")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>
                 {t("Our ratings measure teams, not the system around them. Read next to")}{" "}
@@ -212,7 +212,7 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
               <h3 className="heading-sm pt-2 text-foreground">{t("Why the US is poorly positioned")}</h3>
               <ul className="list-disc space-y-2 pl-5">
                 <li>{rich(t("**Youth soccer is run as a private market, not a public good.** In much of Europe, clubs are member-run and often play on public fields, and federation rules send money back to the clubs that develop players. In the US, clubs are businesses, fees are unregulated, and developing a player earns a club almost nothing, so the system is paid for by families' hopes rather than by producing players. Wealth makes that market possible; the lack of public governance makes it the only model that pays."))}</li>
-                <li>{rich(t("**Leagues are joined, not earned.** MLS NEXT, ECNL, Elite Academy and N1 are memberships clubs apply and pay for, with no promotion or relegation. On results, the top three levels of the pyramid overlap: {p}% of U15 SoCal N1 and Elite Academy boys teams rate as high as a typical MLS NEXT Homegrown team.", { p: Math.round(share * 100) }))}</li>
+                <li>{rich(t("**Leagues are joined, not earned.** MLS NEXT, ECNL, Elite Academy and N1 are memberships clubs apply and pay for, with no promotion or relegation. On results, the top three levels of the pyramid overlap: {p}% of Southern California's U15 boys N1 and Elite Academy teams rate as high as a typical MLS NEXT Homegrown team.", { p: Math.round(share * 100) }))}</li>
                 <li>{rich(t("**The leagues barely test each other.**"))}{" "}{hd ? t("U15 MLS NEXT Homegrown teams have only {n} games against other leagues", { n: hd.crossGames }) : t("MLS NEXT Homegrown teams play very few games against other leagues")}{hdEvent && Math.abs(hdEvent.d) >= 0.3 ? t(", and dropping one event ({e}) moves the league's measured level by {g} goals", { e: hdEvent.event, g: Math.abs(hdEvent.d).toFixed(1) }) : ""}. {t("Nobody, the leagues included, can say with confidence which one is strongest.")}</li>
                 <li>{rich(t("**Price filters before talent does.** Club soccer costs about $3,000–$4,000 a year in a regional league and $5,000–$15,000 at independent MLS NEXT clubs. Households under $50K are roughly 40% of US families but under 8% of club parents."))}</li>
                 <li>{rich(t("**The paid middle tier is an American invention.** In England, Spain, Germany and Brazil, training at this intensity is free once a pro club selects a player, or costs a few hundred euros at a community club. US clubs are businesses paid for retention: more teams, more flights, more tournaments. Second and third teams often pay the same fee as the first team and subsidize it."))}</li>

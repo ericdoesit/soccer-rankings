@@ -8,7 +8,8 @@ import { SiteNav } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
 import { LocaleProvider } from "@/components/locale-provider";
-import { LOCALES, tFor } from "@/lib/i18n";
+import { LOCALES, numberLocale, tFor } from "@/lib/i18n";
+import { getLastUpdated } from "@/lib/data";
 
 // Manrope served from the repo (variable font, latin, SIL OFL: fonts/Manrope-OFL.txt). next/font/google
 // fetched it from Google at build time, and that fetch failed intermittently on Vercel, failing deploys.
@@ -70,7 +71,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               <p className="heading-sm text-foreground">
                 {t("Ranked by results.")} <span className="tail">{t("Nothing else.")}</span>
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">{t("Rankings and ratings are updated every Wednesday.")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("Data updated {d}", { d: new Date(`${getLastUpdated()}T12:00:00Z`).toLocaleDateString(numberLocale(lang), { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) })}</p>
             </div>
             <nav aria-label={t("Footer")} className="flex flex-wrap gap-2 text-sm">
               {[["/rankings", "Rankings"], ["/events", "Events"], ["/about", "How it works"]].map(([href, label]) => (
