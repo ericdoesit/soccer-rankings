@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CorrectionLink } from "@/components/correction-link";
 import { UpcomingGames } from "@/components/upcoming-games";
 import { getUpcomingGames } from "@/lib/upcoming-games";
+import { leadersFor } from "@/lib/club-leaders";
 import { AGE_ORDER, getClubRow, getLeagueName, type TeamRow } from "@/lib/explore";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -61,6 +62,9 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
   const memberOnly = club.memberOf.filter((l) => !club.leagues.includes(l))
     .map((l) => LEAGUES.find((d) => d.slug === l)).filter((d) => d !== undefined);
 
+  const leaders = leadersFor(club.slug);
+  const leadersChecked = leaders.map((l) => l.checked).sort()[0];
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <p className="text-sm text-muted-foreground">
@@ -107,6 +111,26 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[la
             </a>
           ) : <Badge key={d.slug} variant="outline">{d.name}</Badge>)}
         </div>
+      )}
+
+      {leaders.length > 0 && (
+        <section className="mt-6">
+          <h2 className="lowbrow">{t("Club leadership")}</h2>
+          <ul className="mt-2 flex flex-wrap gap-x-8 gap-y-3">
+            {leaders.map((l) => (
+              <li key={l.name}>
+                <p className="text-sm font-semibold">{l.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t(l.role)}{l.side && <> ({t(l.side === "girls" ? "Girls" : "Boys")})</>}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">
+            <a href={leaders[0].url} target="_blank" rel="noopener noreferrer" className="hover:text-primary hover:underline">{t("From the club's website")}</a>
+            {" "}&middot; {t("checked {d}", { d: new Date(`${leadersChecked}T12:00:00`).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", year: "numeric" }) })}
+          </p>
+        </section>
       )}
 
       <div className="mt-6">

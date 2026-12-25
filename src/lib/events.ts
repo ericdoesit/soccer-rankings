@@ -7,6 +7,8 @@ import { scheduledGameCount } from "./scheduled-games";
 export interface UpcomingEvent {
   id: number; name: string; start: string; end: string | null; city: string | null; state: string;
   kind: string; lastEditionGames: number | null; predictions: boolean;
+  /** the organizer has not confirmed these dates yet: shown with a "Dates to be confirmed" tag */
+  datesTentative?: boolean;
   /** scheduled games collected for the event (data/site/upcoming-games.json), added by getUpcomingEvents */
   scheduled?: number;
 }

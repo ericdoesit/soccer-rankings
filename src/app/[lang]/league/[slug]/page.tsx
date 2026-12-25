@@ -93,7 +93,7 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
           {hasEventPage(nextEvent)
             ? <Link href={`/events/${nextEvent.id}`} className="font-medium text-primary hover:underline">{nextEvent.name}</Link>
             : <span className="font-medium text-foreground">{nextEvent.name}</span>}
-          {" · "}{nextEvent.start && fmtDay(nextEvent.start)}{nextEvent.end ? ` – ${fmtDay(nextEvent.end)}` : ""}
+          {" · "}{nextEvent.start && fmtDay(nextEvent.start)}{nextEvent.end ? ` – ${fmtDay(nextEvent.end)}` : ""}{nextEvent.datesTentative ? ` (${t("Dates to be confirmed").toLowerCase()})` : ""}
         </p>
       )}
       {area && (

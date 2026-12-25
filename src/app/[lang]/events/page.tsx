@@ -56,7 +56,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
       <PageHeader
         title={t("Events")}
         tail={t("coming up.")}
-        intro={<>{t("Major tournaments, State Cups and showcases in California over the next nine months")}{until ? ` (${t("through {d}", { d: formatDates(until, null, lang) })})` : ""}.</>}
+        intro={<>{t("Major tournaments, State Cups and showcases in California over the next year")}{until ? ` (${t("through {d}", { d: formatDates(until, null, lang) })})` : ""}.</>}
         more={<p>{t("Listed: major competitions, events whose last edition had 300+ games, and events we have predictions for.")}</p>}
       >
         {tabs}
@@ -91,6 +91,7 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
                       <span className="flex-1 min-w-[12rem] text-sm font-medium">{prettyEventName(e.name)}</span>
                       <span className="text-sm text-muted-foreground">{e.city ? `${e.city}, ` : ""}{e.state}</span>
                       {e.kind !== "Tournament" && <Badge variant="secondary">{t(e.kind)}</Badge>}
+                      {e.datesTentative && <Badge variant="outline">{t("Dates to be confirmed")}</Badge>}
                       {e.lastEditionGames ? <span className="text-xs text-muted-foreground">{t("last time {n} games", { n: e.lastEditionGames.toLocaleString() })}</span> : null}
                       {hasEventPage(e) && <Badge>{t("Predictions")}</Badge>}
                       {hasEventPage(e) && <span className="row-arrow ml-auto" aria-hidden><ChevronRight strokeWidth={2} /></span>}

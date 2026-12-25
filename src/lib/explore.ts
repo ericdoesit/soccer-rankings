@@ -308,9 +308,11 @@ function readJson<T>(file: string, fallback: T): T {
  *  - data/site/club-websites.json: websites found by searching, override the above
  */
 function attachClubInfo(clubs: Map<string, ClubRow>, teams: Team[]) {
-  // website: null means "checked, no working site": don't show the league's dead link
-  const overrides = new Map(readJson<Array<{ orgId?: number; name: string; website: string | null }>>("data/site/club-websites.json", [])
-    .map((o) => [o.orgId ?? o.name.toLowerCase(), o.website] as [number | string, string | null]));
+  // website: null means "checked, no working site": don't show the league's dead link;
+  // a record without a website key is a city-only note and overrides nothing
+  const overrides = new Map(readJson<Array<{ orgId?: number; name: string; website?: string | null }>>("data/site/club-websites.json", [])
+    .filter((o) => o.website !== undefined)
+    .map((o) => [o.orgId ?? o.name.toLowerCase(), o.website as string | null] as [number | string, string | null]));
   const pick = (key: number | string, fallback: string | null | undefined) => (overrides.has(key) ? overrides.get(key) : fallback);
   const extIdOf = new Map(teams.map((t) => [t.id, t.extTeamId]));
 
