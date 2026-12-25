@@ -42,7 +42,7 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
               <th className="hidden px-3 py-2 text-center sm:table-cell md:w-20"><ColumnHeading label={t("GF-GA")} tip={t(TIP.gfgaGroup)} /></th>
               <th className="px-3 py-2 text-center md:w-14"><ColumnHeading label={t("Pts")} tip={t(TIP.pts)} /></th>
               <th className="px-3 py-2 text-center md:w-[6.25rem]"><ColumnHeading label={t("Rating")} tip={t(TIP.rating)} /></th>
-              <th className="hidden px-4 py-2 text-center sm:table-cell md:w-[7.5rem]"><ColumnHeading wrap label={t("California Ranking")} tip={t(TIP.californiaOrState)} /></th>
+              <th className="hidden px-4 py-2 text-center sm:table-cell md:w-[7.5rem]"><ColumnHeading wrap label={t("State Ranking")} tip={t(TIP.stateRank)} /></th>
             </tr>
           </thead>
           <tbody>
@@ -52,13 +52,13 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
                 <td className="px-4 py-2">
                   <Link href={`/team/${r.teamId}`} className="mr-2 font-medium hover:text-primary">{r.name}</Link>
                   {r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="inline-block text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
-                  <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.l}-{r.d}{r.westRank ? ` · ${t("California")} #${r.westRank}` : r.homeRank ? ` · ${r.homeRank}` : ""}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.l}-{r.d}{r.stateRank ? ` · ${r.stateRank}` : ""}</div>
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap text-center tabular-nums hidden sm:table-cell">{r.w}-{r.l}-{r.d}</td>
                 <td className="px-3 py-2 whitespace-nowrap text-center tabular-nums text-muted-foreground hidden sm:table-cell">{r.gf}-{r.ga}</td>
                 <td className="px-3 py-2 text-center tabular-nums font-semibold">{r.pts}</td>
                 <td className="px-3 py-2 text-center tabular-nums">{r.rating === null ? "—" : r.rating.toFixed(1)}</td>
-                <td className="px-4 py-2 text-center tabular-nums hidden sm:table-cell">{r.westRank ? `#${r.westRank}` : <span className="text-muted-foreground">{r.homeRank ?? "—"}</span>}</td>
+                <td className="px-4 py-2 text-center tabular-nums hidden sm:table-cell">{r.stateRank ?? "—"}</td>
               </tr>
             ))}
           </tbody>

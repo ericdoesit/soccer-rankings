@@ -11,7 +11,7 @@ import type { LeagueRankRow } from "@/lib/league-rankings";
 import { useT } from "@/components/locale-provider";
 import { NoMatch, Pager, SearchBox, TableBar, rowClass, td, th, useTable } from "@/components/table-tools";
 
-export function LeagueTeamTable({ rows, caption }: { rows: LeagueRankRow[]; caption: string }) {
+export function LeagueTeamTable({ rows, caption }: { rows: Array<LeagueRankRow & { stateRank: string | null }>; caption: string }) {
   const tr = useT();
   const t = useTable(rows, (r) => [r.name]);
   return (
@@ -29,7 +29,7 @@ export function LeagueTeamTable({ rows, caption }: { rows: LeagueRankRow[]; capt
               <th className={`${th} hidden lg:table-cell w-56`}><ColumnHeading label={tr("Division")} tip={tr(TIP.division)} /></th>
               <th className={`${th} w-16 text-right`}><ColumnHeading label={tr("Rating")} tip={tr(TIP.rating)} /></th>
               <th className={`${th} hidden sm:table-cell w-28 text-center`}><ColumnHeading label={tr("League WLD")} tip={tr(TIP.wldLeague)} /></th>
-              <th className={`${th} hidden md:table-cell w-24 text-right`}><ColumnHeading wrap label={tr("California Ranking")} tip={tr(TIP.california)} /></th>
+              <th className={`${th} hidden md:table-cell w-24 text-right`}><ColumnHeading wrap label={tr("State Ranking")} tip={tr(TIP.stateRank)} /></th>
             </tr>
           </thead>
           <tbody>
@@ -45,7 +45,7 @@ export function LeagueTeamTable({ rows, caption }: { rows: LeagueRankRow[]; capt
                 <td className={`${td} hidden lg:table-cell truncate text-muted-foreground`} title={r.division ?? undefined}>{r.division ?? "—"}</td>
                 <td className={`${td} text-right tabular-nums font-medium`}>{r.rating.toFixed(1)}</td>
                 <td className={`${td} hidden sm:table-cell text-center tabular-nums text-muted-foreground`}>{r.w}-{r.l}-{r.d}</td>
-                <td className={`${td} hidden md:table-cell text-right tabular-nums text-muted-foreground`}>{r.westRank ? `#${r.westRank}` : "—"}</td>
+                <td className={`${td} hidden md:table-cell text-right tabular-nums text-muted-foreground`}>{r.stateRank ?? "—"}</td>
               </tr>
             ))}
           </tbody>

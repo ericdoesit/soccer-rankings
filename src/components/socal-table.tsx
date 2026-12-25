@@ -37,7 +37,7 @@ export function SoCalTable(props: Props) {
                     <th className={`${th} hidden lg:table-cell w-56`}><ColumnHeading label={tr("League")} tip={tr(TIP.leagueOfTeam)} /></th>
                     <th className={`${th} w-16 text-right`}><ColumnHeading label={tr("Rating")} tip={tr(TIP.rating)} /></th>
                     <th className={`${th} hidden sm:table-cell w-28 text-center`}><ColumnHeading wrap label={tr("This season (WLD)")} tip={tr(TIP.wldSeason)} /></th>
-                    <th className={`${th} hidden md:table-cell w-24 text-right`}><ColumnHeading wrap label={tr("California Ranking")} tip={tr(TIP.california)} /></th>
+                    <th className={`${th} hidden md:table-cell w-24 text-right`}><ColumnHeading wrap label={tr("State Ranking")} tip={tr(TIP.stateRank)} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -51,7 +51,7 @@ export function SoCalTable(props: Props) {
                       <td className={`${td} hidden lg:table-cell truncate text-muted-foreground`} title={t.league}>{t.league}</td>
                       <td className={`${td} text-right tabular-nums font-medium`}>{t.rating.toFixed(1)}</td>
                       <td className={`${td} hidden sm:table-cell text-center tabular-nums text-muted-foreground`}>{t.record}</td>
-                      <td className={`${td} hidden md:table-cell text-right tabular-nums text-muted-foreground`}>{t.westRank ? `#${t.westRank}` : "—"}</td>
+                      <td className={`${td} hidden md:table-cell text-right tabular-nums text-muted-foreground`}>{t.westRank ? `CA #${t.westRank}` : "—"}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -27,6 +27,8 @@ import path from "node:path";
 export const SCOPE = {
   /** shown in headings: "California rankings" */
   name: "California",
+  /** in front of a rank: "CA #26", like "AZ #25" for a home state */
+  code: "CA",
   teamStates: ["CAS", "CAN"],
   eventStates: ["CA"],
   minTeamsElsewhere: 4,

@@ -3,7 +3,7 @@ import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClubByName, getClubMeta } from "@/lib/data";
-import { getListedRank } from "@/lib/explore";
+import { stateRankLabel } from "@/lib/explore";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { T, Locale } from "@/lib/i18n";
@@ -110,7 +110,7 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
                   <th className="px-4 py-2 hidden sm:table-cell"><ColumnHeading label={t("Gender")} tip={t(TIP.gender)} /></th>
                   <th className="px-4 py-2 text-right"><ColumnHeading label={t("Rating")} tip={t(TIP.rating)} /></th>
                   <th className="px-4 py-2 text-center"><ColumnHeading label={t("WLD")} tip={t(TIP.wldRating)} /></th>
-                  <th className="px-4 py-2 text-center hidden md:table-cell"><ColumnHeading wrap label={t("California Ranking")} tip={t(TIP.california)} /></th>
+                  <th className="px-4 py-2 text-center hidden md:table-cell"><ColumnHeading wrap label={t("State Ranking")} tip={t(TIP.stateRank)} /></th>
                 </tr>
               </thead>
               <tbody>
@@ -143,7 +143,7 @@ export function LegacyClub({ clubName, t }: { clubName: string; t: T; lang: Loca
                       {team.wins}-{team.losses}-{team.draws}
                     </td>
                     <td className="px-4 py-2.5 text-center hidden md:table-cell text-muted-foreground">
-                      {(() => { const wr = getListedRank(team.id); return wr ? `#${wr}` : "—"; })()}
+                      {stateRankLabel(team.id) ?? "—"}
                     </td>
                   </tr>
                 ))}

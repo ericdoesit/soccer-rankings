@@ -481,12 +481,18 @@ export function getVisitingIds(): Set<number> {
 }
 
 /** a team's rank in its own home state (scope.homeStates), or null */
-let homeRanks: { from: unknown; ranks: Map<number, number> } | null = null;
+let homeRanks: { from: unknown; ranks: Map<number, number>; states: Map<number, string> } | null = null;
 export function getHomeRank(teamId: number): number | null {
   const pre = readPrecomputed<RankingsPrecomputed>("rankings");
   const list = pre ? pre.homeStates ?? [] : getIndex().homeBase;
-  if (!homeRanks || homeRanks.from !== list) homeRanks = { from: list, ranks: new Map(list.map((t) => [t.id, t.rank])) };
+  if (!homeRanks || homeRanks.from !== list) homeRanks = { from: list, ranks: new Map(list.map((t) => [t.id, t.rank])), states: new Map(list.map((t) => [t.id, t.state])) };
   return homeRanks.ranks.get(teamId) ?? null;
+}
+
+/** a team's rank in its own home state as the State Ranking column shows it, "AZ #25", or null */
+export function homeRankLabel(teamId: number): string | null {
+  const rank = getHomeRank(teamId);
+  return rank === null ? null : `${homeRanks!.states.get(teamId)} #${rank}`;
 }
 
 /** two lists sorted by score, highest first → one */

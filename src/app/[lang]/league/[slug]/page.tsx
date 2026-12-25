@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { AGE_ORDER, areaBySlug } from "@/lib/explore";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { homeRankLabel } from "@/lib/data";
 import { getLeaguePage } from "@/lib/page-data";
+import { SCOPE } from "@/lib/scope";
 import { getLeagueAccuracy } from "@/lib/league-accuracy";
 import { PredictionAccuracy } from "@/components/league/prediction-accuracy";
 import { LeagueClubTable, LeagueTeamTable } from "@/components/league/league-tables";
@@ -120,7 +122,7 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
             <CardTitle className="heading-sm">{t("{l} rankings", { l: league.name })} · {lr.season}</CardTitle>
             <p className="text-xs text-muted-foreground">
               {t("Every team playing {e} that has a rating, ranked by rating within its age group.", { e: lr.events.join(t(" and ")) })}{" "}
-              {t("Ratings use all of a team's games, not just league games. The record is league games only. California Ranking is the team's place in the main California rankings, for teams listed there. Search finds a club or team in this age group.")}
+              {t("Ratings use all of a team's games, not just league games. The record is league games only. State Ranking is the team's place among listed teams in its own state. Search finds a club or team in this age group.")}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {genders.map((g) => <Link key={g} href={rankHref(age!, g)} scroll={false} className={pill(g === gender)}>{t(g)}</Link>)}
@@ -138,7 +140,7 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
             )}
           </CardHeader>
           <CardContent className="p-0">
-            <LeagueTeamTable key={`${age}|${gender}|${level ?? ""}`} rows={ranked}
+            <LeagueTeamTable key={`${age}|${gender}|${level ?? ""}`} rows={ranked.map((r) => ({ ...r, stateRank: r.westRank ? `${SCOPE.code} #${r.westRank}` : homeRankLabel(r.teamId) }))}
               caption={t("{n} {level}{age} {g} teams", { n: ranked.length.toLocaleString(), level: level ? `${level} ` : "", age: age ?? "", g: t(gender!.toLowerCase()) })} />
           </CardContent>
         </Card>

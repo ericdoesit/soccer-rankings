@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMatchById } from "@/lib/data";
-import { clubSlugFor, getListedRank } from "@/lib/explore";
+import { clubSlugFor, stateRankLabel } from "@/lib/explore";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { tFor, type Locale } from "@/lib/i18n";
@@ -46,8 +46,8 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
 
   const r1 = match.team1Ranking;
   const r2 = match.team2Ranking;
-  const t1Rank = getListedRank(match.team1.id);
-  const t2Rank = getListedRank(match.team2.id);
+  const t1Rank = stateRankLabel(match.team1.id);
+  const t2Rank = stateRankLabel(match.team2.id);
   const t1ClubSlug = match.team1.clubVerified ? clubSlugFor(match.team1.club) : null;
   const t2ClubSlug = match.team2.clubVerified ? clubSlugFor(match.team2.club) : null;
 
@@ -159,7 +159,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
                 <tbody>
                   {[
                     { left: r1.score.toFixed(1), label: t("Rating"), right: r2.score.toFixed(1) },
-                    { left: t1Rank ? `#${t1Rank}` : t("No rank yet"), label: t("California Ranking"), right: t2Rank ? `#${t2Rank}` : t("No rank yet") },
+                    { left: t1Rank ?? t("No rank yet"), label: t("State Ranking"), right: t2Rank ?? t("No rank yet") },
                     { left: `${r1.wins}-${r1.losses}-${r1.draws}`, label: t("Record (WLD)"), right: `${r2.wins}-${r2.losses}-${r2.draws}` },
                     { left: String(r1.gamesPlayed), label: t("Games"), right: String(r2.gamesPlayed) },
                   ].map((row) => (

@@ -15,7 +15,7 @@
  */
 import * as fs from "fs";
 import * as path from "path";
-import { getDataSet, isListedTeam, type DataSet, type Team } from "./data";
+import { getDataSet, homeRankLabel, isListedTeam, type DataSet, type Team } from "./data";
 import { ASSOCIATIONS, STATE_NAMES, type WestState } from "./directory/geo";
 import { LEAGUES, type LeagueDef } from "./directory/leagues";
 import { slugify } from "./directory/normalize";
@@ -24,7 +24,7 @@ import { clubMatcher } from "./directory/club-match";
 import { normalizeWebsite } from "./directory/url";
 import { coachFor, coachHintFor } from "./team-coaches";
 import { tidyEventName } from "./names";
-import { inScopeState } from "./scope";
+import { SCOPE, inScopeState } from "./scope";
 
 export interface Area { code: string; slug: string; name: string; short: string }
 
@@ -428,4 +428,9 @@ export function getTeamClubInfo(teamId: number, clubName: string, teamName: stri
   return { slug: club.slug, name: club.name, location, area: club.locations.find((l) => l.name === location)?.area ?? null };
 }
 export function getListedRank(teamId: number): number | null { return index().listedRank.get(teamId) ?? null; }
+/** the State Ranking column: the team's rank in its own state ("CA #26", "AZ #25"), or null when it has none */
+export function stateRankLabel(teamId: number): string | null {
+  const rank = getListedRank(teamId);
+  return rank !== null ? `${SCOPE.code} #${rank}` : homeRankLabel(teamId);
+}
 export function clubSlugFor(name: string) { return index().clubSlugByName.get(name.toLowerCase()) ?? null; }

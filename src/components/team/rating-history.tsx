@@ -88,7 +88,7 @@ export function RatingHistory({ points, events, lang }: {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        {hasRank && <button type="button" className={chip(view === "rank")} onClick={() => setView("rank")}>{t("California Ranking")}</button>}
+        {hasRank && <button type="button" className={chip(view === "rank")} onClick={() => setView("rank")}>{t("State Ranking")}</button>}
         <button type="button" className={chip(view === "rating")} onClick={() => setView("rating")}>{t("Rating")}</button>
         <span className="ml-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="inline-block h-3 w-[3px] rounded-full bg-[var(--ch-gold)]" aria-hidden /> {t("events played")}
