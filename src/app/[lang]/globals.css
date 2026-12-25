@@ -261,6 +261,20 @@
   line-height: 1.5;
   white-space: nowrap;
 }
+/* column headings with an explanation (src/components/column-heading.tsx) */
+.col-tip { position: relative; display: inline-block; cursor: help; }
+.col-tip[data-wrap] { white-space: normal; vertical-align: middle; }
+/* the sort arrow hangs beside the label, so it doesn't push the label off center */
+main table th:has(> .col-tip)::after { position: absolute; margin-left: 0.2rem; }
+.col-tip:hover, .col-tip:focus-visible { color: var(--foreground); }
+.col-tip > [role="tooltip"] {
+  display: none; position: absolute; top: 100%; right: 0; z-index: 20; margin-top: 6px;
+  width: 14rem; padding: 0.6rem 0.75rem; border-radius: 0.75rem; text-align: left; font-weight: 400;
+  line-height: 1.45; white-space: normal; background: var(--popover); color: var(--popover-foreground);
+  box-shadow: 0 0 0 1px var(--border), 0 8px 24px rgb(0 0 0 / 0.18);
+}
+.col-tip[data-align="left"] > [role="tooltip"] { right: auto; left: 0; }
+.col-tip:hover > [role="tooltip"], .col-tip:focus > [role="tooltip"] { display: block; }
 /* "Proven" mark next to a team name: tested in 8+ games against other leagues */
 .proven-tag {
   display: inline-flex;

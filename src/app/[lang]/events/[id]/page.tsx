@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Check, Cross } from "@/components/marks";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -104,7 +105,7 @@ function MatchRow({ m: raw, l, age }: { m: PredMatch; l: L; age?: string }) {
             {" · "}
             <span className="font-semibold text-foreground tabular-nums">{t("Final")} {r.a}–{r.b}</span>
             {" · "}
-            <span className={actual === call ? "text-foreground" : undefined}>{actual === call ? t("✓ called it") : t("✗ missed")}</span>
+            <span className={actual === call ? "text-foreground" : undefined}>{actual === call ? <span className="inline-flex items-baseline gap-1"><Check /><span>{t("called it")}</span></span> : <span className="inline-flex items-baseline gap-1"><Cross /><span>{t("missed")}</span></span>}</span>
           </>
         )}
       </p>
@@ -354,7 +355,7 @@ function ModelResults({ s, generatedAt, teams, l }: { s: EventScore; generatedAt
                       <span className="text-muted-foreground">
                         {f.winner === null
                           ? ` · ${t(f.home === f.favorite || f.away === f.favorite ? "favorite reached the final, decided on penalties" : "decided on penalties")}`
-                          : favWon ? ` · ${t("✓ the favorite")}` : f.winnerRank ? ` · ${t("our #{n} pick ({p})", { n: f.winnerRank, p: pct(f.winnerChance ?? 0) })}` : ""}
+                          : favWon ? <> · <span className="inline-flex items-baseline gap-1"><Check /><span>{t("the favorite")}</span></span></> : f.winnerRank ? ` · ${t("our #{n} pick ({p})", { n: f.winnerRank, p: pct(f.winnerChance ?? 0) })}` : ""}
                       </span>
                     </span>
                   </div>

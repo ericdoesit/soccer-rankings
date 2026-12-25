@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Check, Cross } from "@/components/marks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getTeamName } from "@/lib/data";
 import { formatDates } from "@/lib/events";
@@ -6,6 +7,7 @@ import type { TournamentView, Division } from "@/lib/tournament-view";
 import { chip } from "@/lib/ui-classes";
 import type { EventAccuracy } from "@/lib/event-accuracy";
 import { EventAccuracyPanel } from "@/components/tournament/event-accuracy";
+import { ColumnHeading } from "@/components/column-heading";
 import { Trophy } from "@/components/trophy";
 import type { T, Locale } from "@/lib/i18n";
 
@@ -29,16 +31,17 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
         </div>
       </CardHeader>
       <CardContent className="p-0 overflow-x-auto">
-        <table className="w-full text-sm">
+        {/* fixed columns, so every group lines up whatever its team names are */}
+        <table className="keep-align w-full text-sm md:table-fixed">
           <thead>
             <tr className="border-b border-border text-left text-xs text-muted-foreground">
-              <th className="px-4 py-2 w-8">#</th>
-              <th className="px-4 py-2">{t("Team")}</th>
-              <th className="px-3 py-2 text-right hidden sm:table-cell">{t("W-L-D")}</th>
-              <th className="px-3 py-2 text-right hidden sm:table-cell">{t("GF-GA")}</th>
-              <th className="px-3 py-2 text-right">{t("Pts")}</th>
-              <th className="px-3 py-2 text-right" title={t("Current rating")}>{t("Rating")}</th>
-              <th className="px-4 py-2 text-right hidden sm:table-cell" title={t("Rank among listed California teams of this age and gender. Out-of-state teams show their rank in their own state.")}>{t("California rank")}</th>
+              <th className="px-4 py-2 md:w-14"><ColumnHeading label={"#"} tip={t("Place in this group: most points first, then best goal difference.")} align="left" /></th>
+              <th className="px-4 py-2"><ColumnHeading label={t("Team")} tip={t("The team, then its club in gray. Select either one to open its page.")} align="left" /></th>
+              <th className="hidden px-3 py-2 text-center sm:table-cell md:w-[4.75rem]"><ColumnHeading label={t("W-L-D")} tip={t("Wins, losses and draws in this group.")} /></th>
+              <th className="hidden px-3 py-2 text-center sm:table-cell md:w-20"><ColumnHeading label={t("GF-GA")} tip={t("Goals for and goals against: goals the team scored, then goals it gave up, in this group.")} /></th>
+              <th className="px-3 py-2 text-center md:w-14"><ColumnHeading label={t("Pts")} tip={t("Points in this group: 3 for a win, 1 for a draw.")} /></th>
+              <th className="px-3 py-2 text-center md:w-[6.25rem]"><ColumnHeading label={t("Rating")} tip={t("The team's strength today, measured in goals. Subtract one team's rating from another's to get the expected goal difference.")} /></th>
+              <th className="hidden px-4 py-2 text-center sm:table-cell md:w-[7.5rem]"><ColumnHeading wrap label={t("California Ranking")} tip={t("Rank among listed California teams of this age and gender. Out-of-state teams show their rank in their own state.")} /></th>
             </tr>
           </thead>
           <tbody>
@@ -46,15 +49,15 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
               <tr key={r.teamId} className={`border-b last:border-b-0 border-border/50 ${i === 0 ? "bg-primary/5" : ""}`}>
                 <td className="px-4 py-2 tabular-nums text-muted-foreground">{i === 0 ? <Trophy label={t("Top of the group")} /> : i + 1}</td>
                 <td className="px-4 py-2">
-                  <Link href={`/team/${r.teamId}`} className="font-medium hover:text-primary">{r.name}</Link>
-                  {r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="ml-2 text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
+                  <Link href={`/team/${r.teamId}`} className="mr-2 font-medium hover:text-primary">{r.name}</Link>
+                  {r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="inline-block text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
                   <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.l}-{r.d}{r.westRank ? ` · ${t("California")} #${r.westRank}` : r.homeRank ? ` · ${r.homeRank}` : ""}</div>
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums hidden sm:table-cell">{r.w}-{r.l}-{r.d}</td>
-                <td className="px-3 py-2 text-right tabular-nums text-muted-foreground hidden sm:table-cell">{r.gf}-{r.ga}</td>
-                <td className="px-3 py-2 text-right tabular-nums font-semibold">{r.pts}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{r.rating === null ? "—" : r.rating.toFixed(1)}</td>
-                <td className="px-4 py-2 text-right tabular-nums hidden sm:table-cell">{r.westRank ? `#${r.westRank}` : <span className="text-muted-foreground">{r.homeRank ?? "—"}</span>}</td>
+                <td className="px-3 py-2 whitespace-nowrap text-center tabular-nums hidden sm:table-cell">{r.w}-{r.l}-{r.d}</td>
+                <td className="px-3 py-2 whitespace-nowrap text-center tabular-nums text-muted-foreground hidden sm:table-cell">{r.gf}-{r.ga}</td>
+                <td className="px-3 py-2 text-center tabular-nums font-semibold">{r.pts}</td>
+                <td className="px-3 py-2 text-center tabular-nums">{r.rating === null ? "—" : r.rating.toFixed(1)}</td>
+                <td className="px-4 py-2 text-center tabular-nums hidden sm:table-cell">{r.westRank ? `#${r.westRank}` : <span className="text-muted-foreground">{r.homeRank ?? "—"}</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -69,7 +72,7 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
                 <span className="tabular-nums font-semibold">{g.hs}–{g.as}</span>
                 <span className={`flex-1 truncate ${g.as > g.hs ? "font-semibold" : "text-muted-foreground"}`}>{getTeamName(g.away)}</span>
                 <span className="w-5 text-center text-xs" title={t(g.pick === null ? "draw or unrated team" : g.pick ? "higher-rated team won" : "upset: lower-rated team won")}>
-                  {g.pick === null ? "" : g.pick ? "✓" : "✗"}
+                  {g.pick === null ? "" : g.pick ? <Check label={t("higher-rated team won")} /> : <Cross label={t("upset: lower-rated team won")} />}
                 </span>
               </Link>
             ))}
@@ -111,7 +114,7 @@ export function DivisionView({ v, age, tabs, accuracy, l }: { v: TournamentView;
       )}
       {accuracy && (
         <p className="mb-6 text-xs text-muted-foreground">
-          {t("Ratings and ✓/✗ in the tables below are today's, which include these games.")}
+          {t("The ratings and the right or wrong marks in the tables below are today's, which include these games.")}
         </p>
       )}
       <div className="mb-6 flex flex-wrap gap-2">

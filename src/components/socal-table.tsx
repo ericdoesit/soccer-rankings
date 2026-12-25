@@ -35,7 +35,7 @@ export function SoCalTable(props: Props) {
                     <th className={`${th} hidden lg:table-cell w-56`}>{tr("League")}</th>
                     <th className={`${th} w-16 text-right`}>{tr("Rating")}</th>
                     <th className={`${th} hidden sm:table-cell w-28 text-center`} title={tr("Wins-losses-draws this season")}>{tr("This season (W-L-D)")}</th>
-                    <th className={`${th} hidden md:table-cell w-24 text-right`}>{tr("California rank")}</th>
+                    <th className={`${th} hidden md:table-cell w-24 text-right`}>{tr("California Ranking")}</th>
                   </tr>
                 </thead>
                 <tbody>

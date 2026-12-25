@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Check } from "@/components/marks";
 import Link from "next/link";
 import { phoneName } from "@/components/rankings/team-name-cell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -84,14 +85,14 @@ function ProvenMark({ p }: { p: NonNullable<RankedTeam["proven"]> }) {
   const t = useT();
   const tip = t("Proven: {r} (W-L-D) against teams from other leagues in the last 15 months", { r: `${p.cross.w}-${p.cross.l}-${p.cross.d}` }) +
     (p.range ? t("; likely rating {a}–{b}", { a: p.range[0].toFixed(1), b: p.range[1].toFixed(1) }) : "");
-  return <span className="proven-tag" title={tip} aria-label={tip}>✓ {t("Proven")}</span>;
+  return <span className="proven-tag" title={tip} aria-label={tip}><Check /> {t("Proven")}</span>;
 }
 
 export function ProvenExplainer({ className = "" }: { className?: string }) {
   const t = useT();
   return (
     <p className={`text-xs leading-relaxed text-muted-foreground ${className}`}>
-      <span className="proven-tag mr-1.5 align-middle">✓ {t("Proven")}</span>
+      <span className="proven-tag mr-1.5 align-middle"><Check /> {t("Proven")}</span>
       {t("teams have played {n}+ games in the last 15 months against teams from other leagues. Games inside a league only put its teams in order; games between leagues show how strong a team really is. When you compare teams from different leagues, trust proven ratings most.", { n: PROVEN_MIN_CROSS })}{" "}
       <Link href="/findings" className="font-medium text-foreground underline underline-offset-2">{t("Why this matters")}</Link>
     </p>
@@ -267,7 +268,7 @@ export function RankingsExplorer({
 
         <button type="button" onClick={() => setFilters({ ...f, proven: !proven })} aria-pressed={proven}
           className={`${chip(proven)} col-span-2 h-9 justify-center px-4 text-sm sm:col-span-1`}>
-          {proven ? "✓ " : ""}{t("Proven only")}
+          {proven && <Check className="mr-1.5" />}{t("Proven only")}
         </button>
 
         <Input

@@ -6,6 +6,7 @@
  * grid, 10–12px labels, one shared tooltip, redraw on resize. Colours live in globals.css.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Check } from "@/components/marks";
 import * as d3 from "d3";
 import { useT } from "@/components/locale-provider";
 
@@ -328,7 +329,7 @@ export function LeagueOverlap({ groups, order, initial = "U15|Boys", collapseNot
         <button type="button" className={pill(scale === "count")} onClick={() => setScale("count")}>{t("Number of teams")}</button>
         <button type="button" className={pill(scale === "share")} onClick={() => setScale("share")}>{t("Share of each league")}</button>
         <button type="button" aria-pressed={showLocal} className={pill(showLocal)} onClick={() => setShowLocal((v) => !v)}>
-          {showLocal ? "✓ " : "+ "}{t("Local leagues (SoCal F1, CSL, PSSLU, SGV, SWSL)")}
+          {showLocal ? <><Check />{" "}</> : "+ "}{t("Local leagues (SoCal F1, CSL, PSSLU, SGV, SWSL)")}
         </button>
       </div>
       {/* legend beside the chart on wide screens (League → median · teams), above it on phones */}
