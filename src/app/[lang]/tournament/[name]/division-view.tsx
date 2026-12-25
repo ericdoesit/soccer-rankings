@@ -6,7 +6,7 @@ import type { TournamentView, Division } from "@/lib/tournament-view";
 import { chip } from "@/lib/ui-classes";
 import type { EventAccuracy } from "@/lib/event-accuracy";
 import { EventAccuracyPanel } from "@/components/tournament/event-accuracy";
-import { Trophy, withTrophy } from "@/components/trophy";
+import { Trophy } from "@/components/trophy";
 import type { T, Locale } from "@/lib/i18n";
 
 type L = { t: T; lang: Locale };
@@ -104,14 +104,14 @@ export function DivisionView({ v, age, tabs, accuracy, l }: { v: TournamentView;
               : <>{t("not enough rated teams here to check (young age groups often have no ratings yet).")}</>}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {withTrophy(t("Uses today's ratings, which already include these games, so it flatters the ratings for older events. {trophy} marks the team on top of the group by points (3 for a win, 1 for a draw); playoff and final games are counted the same as group games."), t("Trophy"))}
+            {t("Uses today's ratings, which already include these games, so it flatters the ratings for older events.")}
           </p>
         </CardContent>
       </Card>
       )}
       {accuracy && (
-        <p className="mb-6 -mt-3 text-xs text-muted-foreground">
-          {withTrophy(t("{trophy} marks the team on top of each group by points (3 for a win, 1 for a draw); playoff and final games count the same as group games. Ratings and ✓/✗ in the tables below are today's, which include these games."), t("Trophy"))}
+        <p className="mb-6 text-xs text-muted-foreground">
+          {t("Ratings and ✓/✗ in the tables below are today's, which include these games.")}
         </p>
       )}
       <div className="mb-6 flex flex-wrap gap-2">
@@ -119,6 +119,11 @@ export function DivisionView({ v, age, tabs, accuracy, l }: { v: TournamentView;
         {v.groups.map((g) => (
           <Link key={g.key} href={`${base}?age=${encodeURIComponent(g.key)}`} scroll={false} className={pill(age === g.key)}>{short(g)}</Link>
         ))}
+      </div>
+      {/* the key sits with the tables it explains; the icon stays outside the text so browser translation can't move it */}
+      <div className="mb-6 flex items-center gap-2 text-xs text-muted-foreground">
+        <Trophy label={t("Trophy")} />
+        <p>{t("Top of the group by points (3 for a win, 1 for a draw). Playoff and final games count the same as group games.")}</p>
       </div>
       {groups.map((g) => (
         <section key={g.key} className="mb-8">
