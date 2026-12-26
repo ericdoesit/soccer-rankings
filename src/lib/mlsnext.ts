@@ -23,6 +23,22 @@ export interface MlsPredictions {
   conferences: MlsConference[];
 }
 
+export interface MlsNationalRow {
+  teamId: number; club: string; state: string | null; conference: string | null;
+  rating: number; w: number; l: number; d: number; gp: number;
+}
+/** data/predictions/mlsnext-national.json: "division|age" → teams, highest rating first */
+export interface MlsNational { generatedAt: string; lists: Record<string, MlsNationalRow[]> }
+const NATIONAL = path.join(process.cwd(), "data", "predictions", "mlsnext-national.json");
+let national: { mtime: number; data: MlsNational } | null = null;
+export function getMlsNational(): MlsNational | null {
+  try {
+    const mtime = fs.statSync(NATIONAL).mtimeMs;
+    if (!national || national.mtime !== mtime) national = { mtime, data: JSON.parse(fs.readFileSync(NATIONAL, "utf8")) as MlsNational };
+    return national.data;
+  } catch { return null; }
+}
+
 const FILE = path.join(process.cwd(), "data", "predictions", "mlsnext.json");
 let cache: { mtime: number; data: MlsPredictions } | null = null;
 

@@ -66,6 +66,8 @@ interface RankedTeam {
 /** Places the rankings filter offers: the site's scope (src/lib/scope.ts) and its areas. */
 export const REGIONS = [
   { value: "National", label: "All teams" },
+  // California and the home states in one numbered list
+  { value: "West", label: "Western states" },
   { value: "CAS", label: "Southern California" },
   { value: "CAN", label: "Northern California" },
   // states whose teams play California events most (scope.homeStates): each has its own ranking
@@ -168,7 +170,7 @@ export function RankingsExplorer({
       .then(setCoverage)
       .catch(() => {});
   }, []);
-  const places = REGIONS.map((r) => ({ ...r, label: t(r.label) })).filter((r) => r.value === "National" || r.value === region ||
+  const places = REGIONS.map((r) => ({ ...r, label: t(r.label) })).filter((r) => r.value === "National" || r.value === "West" || r.value === region ||
     !coverage || (coverage.states[r.value] ?? 0) > 0);
   // Labels for the closed menus: without items the trigger shows the raw value ("All")
   const ageItems = [...["U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19"].map((a) => ({ value: a, label: a })), { value: "U20", label: "U20 (USL Academy)" }];

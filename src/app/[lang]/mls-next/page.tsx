@@ -2,14 +2,16 @@ import { ColumnHeading } from "@/components/column-heading";
 import { TIP } from "@/lib/heading-tips";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getMlsPredictions, type MlsPick, type MlsTeamRow } from "@/lib/mlsnext";
+import { getMlsNational, getMlsPredictions, type MlsPick, type MlsTeamRow } from "@/lib/mlsnext";
 import { chip } from "@/lib/ui-classes";
 import { getRankings } from "@/lib/data";
 import { tFor, numberLocale, type Locale } from "@/lib/i18n";
+import { NationalRankings } from "./national";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/mls-next">) {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/mls-next">) {
   const { t } = await tFor(params);
-  return { title: `${t("MLS NEXT predictions")} · Youth Soccer Rankings` };
+  const national = (await searchParams).view === "national";
+  return { title: `${t(national ? "MLS NEXT national rankings" : "MLS NEXT predictions")} · Youth Soccer Rankings` };
 }
 
 const pct = (x: number) => `${Math.round(100 * x)}%`;
@@ -55,6 +57,36 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
   }
   const sp = await searchParams;
   const division = DIVISIONS.some((d) => d.key === one(sp.division)) ? one(sp.division)! : "homegrown";
+  const views = (d: string, a: string, on: "predictions" | "national") => (
+    <div className="mb-6 flex flex-wrap gap-2">
+      <Pill href={`/mls-next?division=${d}&age=${a}`} on={on === "predictions"}>{t("Predictions")}</Pill>
+      <Pill href={`/mls-next?view=national&division=${d}&age=${a}`} on={on === "national"}>{t("National rankings")}</Pill>
+    </div>
+  );
+  // every team in the country, by division and age
+  const national = getMlsNational();
+  if (national && one(sp.view) === "national") {
+    const natAges = Object.keys(national.lists).filter((k) => k.startsWith(`${division}|`)).map((k) => k.split("|")[1]).sort();
+    const a = natAges.includes(one(sp.age) ?? "") ? one(sp.age)! : natAges.includes("U15") ? "U15" : natAges[0];
+    const to = (d: string, x: string) => `/mls-next?view=national&division=${d}&age=${x}`;
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        <h1 className="display mb-3">{t("MLS NEXT national rankings")}</h1>
+        <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          {t("Every MLS NEXT team in the country with enough games, by division and age, on the same ratings as the rest of the site.")}
+        </p>
+        {views(division, a, "national")}
+        <div className="mb-3 flex flex-wrap gap-2">
+          {DIVISIONS.map((d) => <Pill key={d.key} href={to(d.key, a)} on={d.key === division}>{t(d.label)}</Pill>)}
+        </div>
+        <div className="mb-6 flex flex-wrap gap-2">
+          {natAges.map((x) => <Pill key={x} href={to(division, x)} on={x === a}>{x}</Pill>)}
+        </div>
+        <NationalRankings rows={national.lists[`${division}|${a}`] ?? []} title={`${t(DIVISIONS.find((d) => d.key === division)!.label)} · ${a}`} t={t} />
+        <p className="mt-4 text-xs text-muted-foreground">{t("Updated {d}.", { d: new Date(national.generatedAt).toLocaleDateString(numberLocale(lang), { month: "short", day: "numeric", year: "numeric" }) })}</p>
+      </div>
+    );
+  }
   // conferences with a California team (src/lib/scope.ts); each shows its whole table
   const scopeTeams = new Set(getRankings({ limit: Number.MAX_SAFE_INTEGER }).filter((x) => !x.visiting).map((x) => x.id));
   const inDiv = data.conferences.filter((c) => c.division === division && c.teams.some((tm) => tm.teamId !== null && scopeTeams.has(tm.teamId)));
@@ -73,6 +105,7 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
         {data.score && <> {t("So far {a} of {b} predicted games ({p}) went the way we said was most likely.", { a: data.score.correct, b: data.score.games, p: pct(data.score.correct / data.score.games) })}</>}
       </p>
 
+      {national && views(division, age, "predictions")}
       <div className="mb-3 flex flex-wrap gap-2">
         {DIVISIONS.map((d) => <Pill key={d.key} href={href(d.key, age)} on={d.key === division}>{t(d.label)}</Pill>)}
       </div>
