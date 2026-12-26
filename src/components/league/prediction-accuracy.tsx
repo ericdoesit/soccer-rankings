@@ -1,6 +1,7 @@
+import { StatCards } from "@/components/stat-cards";
 import { ColumnHeading } from "@/components/column-heading";
 import { TIP } from "@/lib/heading-tips";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { PairedBars, PointLine, RegressionChart } from "@/components/about/charts";
 import { AGE_ORDER } from "@/lib/explore";
 import type { AccuracyStats, LeagueAccuracy } from "@/lib/league-accuracy";
@@ -53,35 +54,22 @@ export function PredictionAccuracy({ acc, leagueName, l }: { acc: LeagueAccuracy
   const worstTier = [...tiers].sort(([, a], [, b]) => (b.expFavWon - b.favWon) - (a.expFavWon - a.favWon))[0];
 
   return (
-    <Card className="mt-6" id="accuracy">
-      <CardHeader>
-        <CardTitle className="heading-sm">{t("How well the ratings predict {l} games", { l: leagueName })}</CardTitle>
-        <p className="text-xs text-muted-foreground">
+    <section className="mt-6 space-y-6" id="accuracy">
+      <div>
+        <h2 className="heading-sm">{t("How well the ratings predict {l} games", { l: leagueName })}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
           {t("Every weekend this season was predicted using only games played before it, so the ratings never saw the results they are graded on. {a} of {b} completed games were predicted; the rest had a team with no earlier games. Updated {d}.", { a: acc.graded.toLocaleString(), b: acc.seasonGames.toLocaleString(), d: acc.generated })}
         </p>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="insight-row">
-          <div className="insight">
-            <div className="i-num">{Math.round(o.favWon * 100)}%</div>
-            <p>{t("of {n} games with a winner went to the higher-rated team", { n: o.decided.toLocaleString() })}</p>
-          </div>
-          {first && laterFav !== null && (
-            <div className="insight">
-              <div className="i-num">{Math.round(first.favWon * 100)}% → {Math.round(laterFav * 100)}%</div>
-              <p>{t("favorite won on opening weekend, then from {d} on, as this season's games fill in the ratings", { d: weekend(later[0][0], lang) })}</p>
-            </div>
-          )}
-          <div className="insight">
-            <div className="i-num">{o.mae.toFixed(1)}</div>
-            <p>{t("goals: the average miss on the final margin (predicted goal difference vs actual)")}</p>
-          </div>
-          <div className="insight">
-            <div className="i-num">{Math.round(o.draws * 100)}%</div>
-            <p>{t("of games were draws, which no favorite-pick can call")}</p>
-          </div>
-        </div>
-
+      </div>
+      <StatCards stats={[
+        { value: `${Math.round(o.favWon * 100)}%`, label: t("higher-rated team won"), detail: t("Out of {n} games with a winner.", { n: o.decided.toLocaleString() }) },
+        first && laterFav !== null && { value: <>{Math.round(first.favWon * 100)}% <span className="text-xl tracking-normal text-muted-foreground">→ {Math.round(laterFav * 100)}%</span></>, label: t("early, then later"),
+          detail: t("How often the favorite won on opening weekend, then from {d} on, as this season's games fill in the ratings.", { d: weekend(later[0][0], lang) }) },
+        { value: o.mae.toFixed(1), label: t("goals off"), detail: t("The average miss on the final margin.") },
+        { value: `${Math.round(o.draws * 100)}%`, label: t("draws"), detail: t("Share of games that were tied, which picking a favorite can't call.") },
+      ]} />
+      <Card>
+        <CardContent className="space-y-6">
         {weeks.length > 1 && (
           <div>
             <div className="chart-title">{t("Favorite won, by weekend")}</div>
@@ -133,7 +121,8 @@ export function PredictionAccuracy({ acc, leagueName, l }: { acc: LeagueAccuracy
             </p>
           </div>
         </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </section>
   );
 }

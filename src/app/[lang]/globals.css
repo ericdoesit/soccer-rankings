@@ -439,28 +439,6 @@ main table tbody tr:last-child { border-bottom-width: 0; }
   max-width: 280px;
   box-shadow: var(--surface-shadow);
 }
-/* key findings: big number + caption, straight on the card (no box inside a box) */
-.insight-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 1.75rem 2rem;
-}
-.insight .i-num {
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--foreground);
-}
-.insight p {
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: var(--muted-foreground);
-  margin-top: 0.4rem;
-}
-
 /* edge-to-edge band inside a centered page (home illustration, number band) */
 html, body { overflow-x: clip; }
 /* opening a menu locks page scroll and removes the scrollbar; keeping its space stops the page (and the full-bleed hero image) shifting a few pixels */

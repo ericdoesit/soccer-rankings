@@ -1,10 +1,11 @@
+import { StatCards } from "@/components/stat-cards";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import { SectionLinks } from "@/components/about/section-links";
 import { tFor } from "@/lib/i18n";
 import { rich } from "@/lib/i18n/rich";
-import { getStats, RANK_RULES } from "@/lib/data";
+import { getCoverage, getStats, RANK_RULES } from "@/lib/data";
 import { getAboutCharts } from "@/lib/about-charts";
 import { HBars } from "@/components/about/charts";
 
@@ -17,6 +18,7 @@ export default async function CoveragePage({ params }: PageProps<"/[lang]/about/
   const { t } = await tFor(params);
   const stats = getStats();
   const charts = getAboutCharts();
+  const { CAS: south = 0, CAN: north = 0 } = getCoverage().states;
   const pct = (n: number) => `${Math.round(n * 100)}%`;
   const typeColor = { "Elite & national leagues": "red", "State & local leagues": "blue", "Tournaments & showcases": "gold", "State Cups & championships": "green" } as const;
 
@@ -25,6 +27,13 @@ export default async function CoveragePage({ params }: PageProps<"/[lang]/about/
       <PageHeader title={t("Teams and games we count")} tail={t("across California.")}
         intro={t("Which games go into the ratings, which teams are listed, and the area we cover.")}><SectionLinks here="/about/coverage" t={t} /></PageHeader>
       <div className="space-y-6">
+        <StatCards stats={[
+          { value: charts.scopeGames.toLocaleString(), label: t("games counted"), detail: t("Every game we have with a California team in it.") },
+          { value: charts.competitions.toLocaleString(), label: t("competitions"), detail: t("The leagues, tournaments, showcases and cups those games come from.") },
+          { value: (south + north).toLocaleString(), label: t("California teams ranked"),
+            detail: t("{s} in Southern California and {n} in Northern California.", { s: south.toLocaleString(), n: north.toLocaleString() }) },
+        ]} />
+
         <Card>
           <CardContent>
             <h2 className="heading-sm mb-3">{t("Games counted")}</h2>
@@ -47,21 +56,6 @@ export default async function CoveragePage({ params }: PageProps<"/[lang]/about/
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("A rating is only as good as the games behind it. We don't rate a league on its own: league games, local leagues, tournaments, showcases and State Cups all go into one rating, so a team that plays a weekend showcase against a team from another league connects the two leagues.")}</p>
               <p>{t("We leave out recreational programs: in-house town and parish leagues, AYSO, and the recreation tiers of larger leagues. Their teams aren't picked by tryout, so their games would distort the ratings of competitive teams. A few examples we don't count: Mother Lode Youth Soccer League, Capital Soccer Alliance, and the NorCal Super Rec League and Cup.")}</p>
-            </div>
-
-            <div className="insight-row mt-5">
-              <div className="insight">
-                <div className="i-num">{charts.scopeGames.toLocaleString()}</div>
-                <p>{t("games involving California teams, every one counted in the ratings")}</p>
-              </div>
-              <div className="insight">
-                <div className="i-num">{charts.competitions.toLocaleString()}</div>
-                <p>{t("leagues, tournaments, showcases and cups those games come from")}</p>
-              </div>
-              <div className="insight">
-                <div className="i-num">{charts.socalTeams.toLocaleString()}</div>
-                <p>{t("Southern California teams with 10+ rated games and 5+ games in one league this season, local leagues included")}</p>
-              </div>
             </div>
 
             <div className="mt-8">

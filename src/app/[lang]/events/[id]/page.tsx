@@ -1,3 +1,4 @@
+import { StatCards } from "@/components/stat-cards";
 import Link from "next/link";
 import { Check, Cross } from "@/components/marks";
 import { notFound } from "next/navigation";
@@ -332,40 +333,25 @@ function ModelResults({ s, generatedAt, teams, l }: { s: EventScore; generatedAt
   const big = s.bigUpsets;
   const nm = (label: string | null | undefined) => (label ? (teams.has(label) ? displayName(teams.get(label)!) : label) : "");
   return (
-    <Card className="mt-6">
-      <CardContent className="space-y-6">
-        <div>
-          <h2 className="heading-sm">{t("How the ratings did")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("These predictions were made on {d}, before the event, and haven't been changed. Here they are checked against {n} results.", { d: formatDates(generatedAt.slice(0, 10), null, lang), n: s.games })}
-          </p>
-        </div>
-
-        <div className="insight-row">
-          <div className="insight">
-            <div className="i-num">{pct1(s.correct, s.games)}</div>
-            <p>{t("of games ended in the result we rated most likely (win, draw or loss): {a} of {b}. A random pick gets about a third.", { a: s.correct, b: s.games })}</p>
-          </div>
-          {s.favGames ? (
-            <div className="insight">
-              <div className="i-num">{pct1(s.favWon ?? 0, s.favGames)}</div>
-              <p>{t("of games with a winner went to the team we favored; {n} more were draws", { n: s.draws ?? 0 })}</p>
-            </div>
-          ) : null}
-          {s.rated && s.noData && s.noData.games > 0 && (
-            <div className="insight">
-              <div className="i-num">{pct1(s.rated.correct, s.rated.games)} <span className="text-muted-foreground text-xl">{t("vs")} {pct1(s.noData.correct, s.noData.games)}</span></div>
-              <p>{t("right when both teams had a rating, against games with a “no data” team ({a} of {b} games)", { a: s.noData.games, b: s.games })}</p>
-            </div>
-          )}
-          {big && big.games > 0 && (
-            <div className="insight">
-              <div className="i-num">{big.lost} <span className="text-muted-foreground text-xl">{t("of {n}", { n: big.games })}</span></div>
-              <p>{t("strong favorites (70%+) lost")}{big.lostNoData ? t(", {n} of them in games with a team we had no data on", { n: big.lostNoData }) : ""}</p>
-            </div>
-          )}
-        </div>
-
+    <section className="mt-6 space-y-6">
+      <div>
+        <h2 className="heading-sm">{t("How the ratings did")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t("These predictions were made on {d}, before the event, and haven't been changed. Here they are checked against {n} results.", { d: formatDates(generatedAt.slice(0, 10), null, lang), n: s.games })}
+        </p>
+      </div>
+      <StatCards stats={[
+        { value: pct1(s.correct, s.games), label: t("called right"),
+          detail: t("{a} of {b} games ended in the result we rated most likely (win, draw or loss). A random pick gets about a third.", { a: s.correct, b: s.games }) },
+        !!s.favGames && { value: pct1(s.favWon ?? 0, s.favGames), label: t("higher-rated team won"),
+          detail: t("Games with a winner that went to our favorite. {n} more were draws.", { n: s.draws ?? 0 }) },
+        !!s.rated && !!s.noData && s.noData.games > 0 && { value: <>{pct1(s.rated.correct, s.rated.games)} <span className="text-xl tracking-normal text-muted-foreground">{t("vs")} {pct1(s.noData.correct, s.noData.games)}</span></>, label: t("with and without data"),
+          detail: t("Called right when both teams had a rating, compared with games that had a “no data” team ({a} of {b} games).", { a: s.noData.games, b: s.games }) },
+        !!big && big.games > 0 && { value: <>{big.lost} <span className="text-xl tracking-normal text-muted-foreground">{t("of {n}", { n: big.games })}</span></>, label: t("big upsets"),
+          detail: <>{t("Strong favorites (70%+) that lost")}{big.lostNoData ? t(", {n} of them in games with a team we had no data on", { n: big.lostNoData }) : ""}</> },
+      ]} />
+      <Card>
+        <CardContent className="space-y-6">
         {s.buckets && s.buckets.length > 1 && (
           <div>
             <p className="chart-title">{t("Predicted vs actual favorite win rate")}</p>
@@ -427,7 +413,7 @@ function ModelResults({ s, generatedAt, teams, l }: { s: EventScore; generatedAt
           </div>
         )}
 
-        <div className="rounded-xl border border-border/60 bg-muted/40 p-4 text-sm">
+        <div className="border-t border-border/50 pt-5 text-sm">
           <p>
             <span className="font-semibold">{t("What this tells us.")}</span>{" "}
             {s.noData && s.noData.games > 0 ? (
@@ -444,8 +430,9 @@ function ModelResults({ s, generatedAt, teams, l }: { s: EventScore; generatedAt
             )}
           </p>
         </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </section>
   );
 }
 

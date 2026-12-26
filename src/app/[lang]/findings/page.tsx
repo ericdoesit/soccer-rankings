@@ -1,3 +1,4 @@
+import { StatCards } from "@/components/stat-cards";
 import type { Metadata } from "next";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,31 +43,16 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
         intro={t("League names can be hard to tell apart from the sideline. We rate every team on one scale, so families and coaches can see where the leagues overlap.")}><SectionLinks here="/findings" t={t} /></PageHeader>
 
       <div className="space-y-6">
-        <Card>
-          <CardContent>
-            <h2 className="heading-sm mb-3">{t("In short")}</h2>
-            <div className="insight-row">
-              {below.length > 0 && hdMed !== null && (
-                <div className="insight">
-                  <div className="i-num">{Math.round(share * 100)}%</div>
-                  <p>{t("of Southern California's U15 boys N1 and Elite Academy teams rate at or above the typical MLS NEXT Homegrown team")}</p>
-                </div>
-              )}
-              {hd && (
-                <div className="insight">
-                  <div className="i-num">{hd.crossGames}</div>
-                  <p>{t("games tie U15 MLS NEXT Homegrown teams to other leagues")}{mostLinked ? t(", against {n} for {l}", { n: mostLinked[1].crossGames, l: mostLinked[0] }) : ""}</p>
-                </div>
-              )}
-              {hdEvent && Math.abs(hdEvent.d) >= 0.3 && (
-                <div className="insight">
-                  <div className="i-num">{hdEvent.d > 0 ? "+" : "−"}{Math.abs(hdEvent.d).toFixed(1)}</div>
-                  <p>{t("goals MLS NEXT Homegrown's U15 level moves without one event ({e})", { e: hdEvent.event })}</p>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <StatCards stats={[
+          below.length > 0 && hdMed !== null && { value: `${Math.round(share * 100)}%`, label: t("match MLS NEXT Homegrown"),
+            detail: t("Share of Southern California's U15 boys N1 and Elite Academy teams rated at or above the typical MLS NEXT Homegrown team.") },
+          hd && { value: hd.crossGames, label: t("games against other leagues"),
+            detail: mostLinked ? t("Games that tie U15 MLS NEXT Homegrown teams to other leagues. {l} has {n}.", { n: mostLinked[1].crossGames, l: mostLinked[0] }) : t("Games that tie U15 MLS NEXT Homegrown teams to other leagues.") },
+          ranges && hd && { value: `${hd.lo.toFixed(1)}–${hd.hi.toFixed(1)}`, label: t("MLS NEXT Homegrown's level"),
+            detail: t("The U15 boys median is {m}. When we reshuffle which games between leagues count, it lands in this range 80% of the time.", { m: hd.median.toFixed(1) }) },
+          hdEvent && Math.abs(hdEvent.d) >= 0.3 && { value: `${hdEvent.d > 0 ? "+" : "−"}${Math.abs(hdEvent.d).toFixed(1)}`, label: t("goals from one event"),
+            detail: t("How far MLS NEXT Homegrown's U15 level moves without one event ({e}).", { e: hdEvent.event }) },
+        ]} />
 
         <Card>
           <CardContent>
@@ -102,23 +88,6 @@ export default async function FindingsPage({ params }: PageProps<"/[lang]/findin
                 <p>
                   {t("Those games are few and uneven, so we test how firm each league's level is. We re-run the full ratings {n} times, each time reshuffling which games between leagues count, and we leave out each league's biggest connecting tournament, one at a time.", { n: ranges.replicates })}
                 </p>
-              </div>
-
-              <div className="insight-row mt-5">
-                <div className="insight">
-                  <div className="i-num">{hd.crossGames}</div>
-                  <p>{t("games tie U15 MLS NEXT Homegrown teams to other leagues")}{mostLinked ? ` (${mostLinked[0]}: ${mostLinked[1].crossGames})` : ""}</p>
-                </div>
-                <div className="insight">
-                  <div className="i-num">{hd.lo.toFixed(1)}–{hd.hi.toFixed(1)}</div>
-                  <p>{t("where U15 MLS NEXT Homegrown's median of {m} landed in 80% of the re-runs", { m: hd.median.toFixed(1) })}</p>
-                </div>
-                {hdEvent && Math.abs(hdEvent.d) >= 0.3 && (
-                  <div className="insight">
-                    <div className="i-num">{hdEvent.d > 0 ? "+" : "−"}{Math.abs(hdEvent.d).toFixed(1)}</div>
-                    <p>{t("goals U15 MLS NEXT Homegrown moves without one event: {e}", { e: hdEvent.event })}</p>
-                  </div>
-                )}
               </div>
 
               <div className="mt-10">

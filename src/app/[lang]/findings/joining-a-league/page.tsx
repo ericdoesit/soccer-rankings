@@ -1,3 +1,4 @@
+import { StatCards } from "@/components/stat-cards";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import { SectionLinks } from "@/components/about/section-links";
@@ -19,6 +20,13 @@ export default async function JoiningPage({ params }: PageProps<"/[lang]/finding
       <PageHeader title={t("How clubs join a league")} tail={t("and what it means for smaller programs.")}
         intro={t("Using the SoCal League as an example: what a club has to have in place before its teams can play.")}><SectionLinks here="/findings/joining-a-league" t={t} /></PageHeader>
       <div className="space-y-6">
+        <StatCards stats={[
+          { value: "8", label: t("teams to join"), detail: t("How many teams a club needs before it can join, at any flight.") },
+          { value: "$3,500", label: t("to join"), detail: t("One-time membership fee for a new club, before any team fees.") },
+          { value: t("6 weeks"), label: t("to apply"), detail: t("Once a year: new-club applications open January 15 and close February 28.") },
+          { value: "0", label: t("guest players"), detail: t("None are allowed: every player must be registered with the club through US Club Soccer.") },
+        ]} />
+
         <Card>
           <CardContent>
             <h2 className="heading-sm mb-3">{t("What a club needs to join")}</h2>
@@ -26,25 +34,6 @@ export default async function JoiningPage({ params }: PageProps<"/[lang]/finding
               <p>
                 {t("The SoCal League's entry level, Flight 4, is described as bridging “the gap between recreational and competitive play.” Teams join through a member club rather than on their own, and every member club meets the same requirements, whatever level its teams play. The rules keep the league organized. They also ask a lot of a small program.")}
               </p>
-            </div>
-
-            <div className="insight-row mt-5">
-              <div className="insight">
-                <div className="i-num">8</div>
-                <p>{t("teams a club needs before it can join, at any flight")}</p>
-              </div>
-              <div className="insight">
-                <div className="i-num">$3,500</div>
-                <p>{t("one-time membership fee for a new club, before any team fees")}</p>
-              </div>
-              <div className="insight">
-                <div className="i-num">{t("6 weeks")}</div>
-                <p>{t("a year to apply: new-club applications open January 15 and close February 28")}</p>
-              </div>
-              <div className="insight">
-                <div className="i-num">0</div>
-                <p>{t("guest players allowed: every player must be registered with the club through US Club Soccer")}</p>
-              </div>
             </div>
 
             <h3 className="heading-sm pt-6 text-foreground">{t("What a member club must have")}</h3>
