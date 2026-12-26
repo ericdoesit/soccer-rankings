@@ -756,6 +756,7 @@ export const ES: Record<string, string> = {
   "So far {a} of {b} predicted games ({p}) went the way we said was most likely.": "Hasta ahora, {a} de {b} partidos pronosticados ({p}) terminaron como dijimos que era más probable.",
   "Homegrown Division": "Homegrown Division",
   "Academy Division": "Academy Division",
+  "HG is the MLS NEXT Homegrown Division and AD is the Academy Division: the one each team played for here.": "HG es la Homegrown Division de MLS NEXT y AD es la Academy Division: la división con la que jugó aquí cada equipo.",
   "projected final table": "tabla final proyectada",
   "PPG now": "PPP actual",
   "Projected": "Proyectado",

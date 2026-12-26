@@ -9,12 +9,15 @@ import { tidyEventName } from "./names";
  * own flights/brackets where the source names them, else teams that played each other) →
  * standings, the group winner, and how often current ratings pick the winner.
  */
+export type Side = "HG" | "AD";
 export interface StandingRow {
   teamId: number; name: string; club: string; clubSlug: string | null;
   w: number; d: number; l: number; gf: number; ga: number; pts: number;
   rating: number | null;
   /** the team's rank in its own state ("CA #26", "AZ #12") */
   stateRank: string | null;
+  /** MLS NEXT Fest: the league division the team played for, Homegrown or Academy */
+  side: Side | null;
 }
 export interface ViewGame {
   id: number; date: string; home: number; away: number; hs: number; as: number;
@@ -29,6 +32,8 @@ export interface AgeGroupView { key: string; gender: string; ageGroup: string; d
 export interface TournamentView {
   name: string; start: string; end: string; games: number; teams: number;
   groups: AgeGroupView[]; picks: { correct: number; decided: number; draws: number };
+  /** team id → Homegrown or Academy, for events that mix the two */
+  sides: Record<string, Side>;
 }
 
 // ---- division labels from the event schedules (data/site) ----
@@ -74,6 +79,14 @@ function divisionLookup(eventName: string): { byGs: Map<string, string>; byName:
   return { byGs, byName };
 }
 
+/** data/site/event-divisions.json: Homegrown / Academy per team and the bracket of each game */
+function eventSides(eventName: string): { teams: Record<string, Side>; brackets: Record<string, string> } {
+  try {
+    const all = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "site", "event-divisions.json"), "utf8")) as Record<string, { teams: Record<string, Side>; brackets: Record<string, string> }>;
+    return all[eventName] ?? { teams: {}, brackets: {} };
+  } catch { return { teams: {}, brackets: {} }; }
+}
+
 // ---- level order inside an age group: Premier/Elite/Gold/Flight 1 … before lower flights ----
 const LEVEL_WORDS = ["premier", "elite", "platinum", "gold", "silver", "bronze", "copper"];
 function levelRank(label: string): number {
@@ -94,6 +107,7 @@ export function getTournamentView(name: string): TournamentView | null {
   const teamById = new Map(data.teams.map((t) => [t.id, t]));
   const rating = new Map(data.rankings.map((r) => [r.teamId, r.score]));
   const { byGs, byName } = divisionLookup(name);
+  const { teams: sides, brackets } = eventSides(name);
 
   const divisionOf = (g: Game, a: Team | undefined, b: Team | undefined): string | null => {
     if (a?.extTeamId && b?.extTeamId) { const d = byGs.get(pairKey(g.date, a.extTeamId, b.extTeamId)); if (d) return d; }
@@ -131,7 +145,11 @@ export function getTournamentView(name: string): TournamentView | null {
   const autoCount = new Map<string, number>();
   for (const c of [...comps.values()].sort((a, b) => b.length - a.length)) {
     const t = teamById.get(c[0].team1Id) ?? teamById.get(c[0].team2Id);
-    const base = t ? `${t.gender === "Girls" ? "G" : "B"}${t.ageGroup}` : "Other";
+    // the bracket most of the group's games were played in ("Homegrown Showcase", "AD Cup")
+    const names = new Map<string, number>();
+    for (const g of c) if (brackets[g.id]) names.set(brackets[g.id], (names.get(brackets[g.id]) ?? 0) + 1);
+    const bracket = [...names].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const base = (t ? `${t.gender === "Girls" ? "G" : "B"}${t.ageGroup}` : "Other") + (bracket ? ` ${bracket}` : "");
     const k = (autoCount.get(base) ?? 0) + 1; autoCount.set(base, k);
     byDiv.set(`${base} · group ${k}`, c);
   }
@@ -158,7 +176,7 @@ export function getTournamentView(name: string): TournamentView | null {
       if (!r) {
         const t = teamById.get(id);
         r = { teamId: id, name: t?.name ?? `#${id}`, club: t?.club ?? "", clubSlug: t?.clubVerified && t.club ? clubSlugFor(t.club) : null,
-          w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, rating: rating.get(id) ?? null, stateRank: stateRankLabel(id) };
+          w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, rating: rating.get(id) ?? null, stateRank: stateRankLabel(id), side: sides[id] ?? null };
         rows.set(id, r);
       }
       return r;
@@ -189,7 +207,7 @@ export function getTournamentView(name: string): TournamentView | null {
   const teams = new Set<number>(); for (const g of games) { teams.add(g.team1Id); teams.add(g.team2Id); }
   const dates = games.map((g) => g.date).filter(Boolean).sort();
   const picks = out.flatMap((a) => a.divisions).reduce((s, d) => ({ correct: s.correct + d.picks.correct, decided: s.decided + d.picks.decided }), { correct: 0, decided: 0 });
-  const view: TournamentView = { name, start: dates[0] ?? "", end: dates.at(-1) ?? "", games: games.length, teams: teams.size, groups: out, picks: { ...picks, draws } };
+  const view: TournamentView = { name, start: dates[0] ?? "", end: dates.at(-1) ?? "", games: games.length, teams: teams.size, groups: out, picks: { ...picks, draws }, sides };
   cache.set(name, { at: data, view });
   return view;
 }

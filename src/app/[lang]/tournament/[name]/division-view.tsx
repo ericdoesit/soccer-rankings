@@ -5,7 +5,7 @@ import { Check, Cross } from "@/components/marks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getTeamName } from "@/lib/data";
 import { formatDates } from "@/lib/events";
-import type { TournamentView, Division } from "@/lib/tournament-view";
+import type { TournamentView, Division, Side } from "@/lib/tournament-view";
 import { chip } from "@/lib/ui-classes";
 import type { EventAccuracy } from "@/lib/event-accuracy";
 import { EventAccuracyPanel } from "@/components/tournament/event-accuracy";
@@ -21,7 +21,16 @@ function Picks({ c, n, t }: { c: number; n: number; t: T }) {
   return <span className="text-xs text-muted-foreground">{t("ratings picked {a} of {b} winners ({p})", { a: c, b: n, p: pct(c, n) })}</span>;
 }
 
-function DivisionCard({ d, l }: { d: Division; l: L }) {
+/** Homegrown or Academy, beside each team at events that mix the two */
+function SideTag({ side, t }: { side: Side | null | undefined; t: T }) {
+  if (!side) return null;
+  return (
+    <span className={`shrink-0 rounded-sm border px-1 text-[11px] font-medium ${side === "HG" ? "border-primary text-primary" : "border-border text-muted-foreground"}`}
+      title={t(side === "HG" ? "Homegrown Division" : "Academy Division")}>{side}</span>
+  );
+}
+
+function DivisionCard({ d, l, sides }: { d: Division; l: L; sides: TournamentView["sides"] }) {
   const { t, lang } = l;
   return (
     <Card className="mb-4">
@@ -51,6 +60,7 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
                 <td className="px-4 py-2 tabular-nums text-muted-foreground">{i === 0 ? <Trophy label={t("Top of the group")} /> : i + 1}</td>
                 <td className="px-4 py-2">
                   <Link href={`/team/${r.teamId}`} className="mr-2 font-medium hover:text-primary">{r.name}</Link>
+                  {r.side && <span className="mr-2"><SideTag side={r.side} t={t} /></span>}
                   {r.clubSlug && <Link href={`/club/${r.clubSlug}`} className="inline-block text-xs text-muted-foreground hover:text-primary">{r.club}</Link>}
                   <div className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:hidden">{r.w}-{r.l}-{r.d}{r.stateRank ? ` · ${r.stateRank}` : ""}</div>
                 </td>
@@ -69,9 +79,15 @@ function DivisionCard({ d, l }: { d: Division; l: L }) {
             {d.games.map((g) => (
               <Link key={g.id} href={`/match/${g.id}`} className="flex items-center gap-3 px-6 py-2 text-sm hover:bg-muted/50">
                 <span className="w-24 shrink-0 text-xs text-muted-foreground tabular-nums">{formatDates(g.date, null, lang)}</span>
-                <span className={`flex-1 truncate text-right ${g.hs > g.as ? "font-semibold" : "text-muted-foreground"}`}>{getTeamName(g.home)}</span>
+                <span className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                  <span className={`truncate ${g.hs > g.as ? "font-semibold" : "text-muted-foreground"}`}>{getTeamName(g.home)}</span>
+                  <SideTag side={sides[g.home]} t={t} />
+                </span>
                 <span className="tabular-nums font-semibold">{g.hs}–{g.as}</span>
-                <span className={`flex-1 truncate ${g.as > g.hs ? "font-semibold" : "text-muted-foreground"}`}>{getTeamName(g.away)}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  <SideTag side={sides[g.away]} t={t} />
+                  <span className={`truncate ${g.as > g.hs ? "font-semibold" : "text-muted-foreground"}`}>{getTeamName(g.away)}</span>
+                </span>
                 <span className="w-5 text-center text-xs" title={t(g.pick === null ? "draw or unrated team" : g.pick ? "higher-rated team won" : "upset: lower-rated team won")}>
                   {g.pick === null ? "" : g.pick ? <Check label={t("higher-rated team won")} /> : <Cross label={t("upset: lower-rated team won")} />}
                 </span>
@@ -129,10 +145,13 @@ export function DivisionView({ v, age, tabs, accuracy, l }: { v: TournamentView;
         <Trophy label={t("Trophy")} />
         <p>{t("Top of the group by points (3 for a win, 1 for a draw). Playoff and final games count the same as group games.")}</p>
       </div>
+      {Object.keys(v.sides).length > 0 && (
+        <p className="mb-6 text-xs text-muted-foreground">{t("HG is the MLS NEXT Homegrown Division and AD is the Academy Division: the one each team played for here.")}</p>
+      )}
       {groups.map((g) => (
         <section key={g.key} className="mb-8">
           <p className="lowbrow mb-3">{t(g.gender)} {g.ageGroup}</p>
-          {g.divisions.map((d) => <DivisionCard key={d.key} d={d} l={l} />)}
+          {g.divisions.map((d) => <DivisionCard key={d.key} d={d} l={l} sides={v.sides} />)}
         </section>
       ))}
     </div>
