@@ -5,13 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMlsNational, getMlsPredictions, type MlsPick, type MlsTeamRow } from "@/lib/mlsnext";
 import { chip } from "@/lib/ui-classes";
 import { getRankings } from "@/lib/data";
+import { getAllEventAccuracy } from "@/lib/event-accuracy";
 import { tFor, numberLocale, type Locale } from "@/lib/i18n";
 import { NationalRankings } from "./national";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/mls-next">) {
   const { t } = await tFor(params);
-  const national = (await searchParams).view === "national";
-  return { title: `${t(national ? "MLS NEXT national rankings" : "MLS NEXT predictions")} · Youth Soccer Rankings` };
+  const sp = await searchParams;
+  return { title: `${leagueTitle(one(sp.division))} · ${t(isSeason(sp) ? "Season" : "Rankings")} · Youth Soccer Rankings` };
 }
 
 const pct = (x: number) => `${Math.round(100 * x)}%`;
@@ -20,6 +21,9 @@ const fmtDate = (iso: string, lang: Locale) => new Date(iso).toLocaleString(numb
 
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+/** one page per league: the rankings, and the season (table and coming games) on its own tab. Older links name a conference only. */
+const isSeason = (sp: Record<string, string | string[] | undefined>) => one(sp.view) === "season" || (!sp.view && !!sp.conf);
+const leagueTitle = (division?: string) => `MLS NEXT ${division === "academy" ? "Academy" : "Homegrown"}`;
 
 function Pill({ href, on, children }: { href: string; on: boolean; children: React.ReactNode }) {
   return (
@@ -57,25 +61,25 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
   }
   const sp = await searchParams;
   const division = DIVISIONS.some((d) => d.key === one(sp.division)) ? one(sp.division)! : "homegrown";
-  const views = (d: string, a: string, on: "predictions" | "national") => (
+  const views = (d: string, a: string, on: "season" | "rankings") => (
     <div className="mb-6 flex flex-wrap gap-2">
-      <Pill href={`/mls-next?division=${d}&age=${a}`} on={on === "predictions"}>{t("Predictions")}</Pill>
-      <Pill href={`/mls-next?view=national&division=${d}&age=${a}`} on={on === "national"}>{t("National rankings")}</Pill>
+      <Pill href={`/mls-next?division=${d}&age=${a}`} on={on === "rankings"}>{t("Rankings")}</Pill>
+      <Pill href={`/mls-next?view=season&division=${d}&age=${a}`} on={on === "season"}>{t("Season")}</Pill>
     </div>
   );
   // every team in the country, by division and age
   const national = getMlsNational();
-  if (national && one(sp.view) === "national") {
+  if (national && !isSeason(sp)) {
     const natAges = Object.keys(national.lists).filter((k) => k.startsWith(`${division}|`)).map((k) => k.split("|")[1]).sort();
     const a = natAges.includes(one(sp.age) ?? "") ? one(sp.age)! : natAges.includes("U15") ? "U15" : natAges[0];
-    const to = (d: string, x: string) => `/mls-next?view=national&division=${d}&age=${x}`;
+    const to = (d: string, x: string) => `/mls-next?division=${d}&age=${x}`;
     return (
       <div className="mx-auto max-w-7xl px-4 py-8">
-        <h1 className="display mb-3">{t("MLS NEXT national rankings")}</h1>
+        <h1 className="display mb-3">{leagueTitle(division)}</h1>
         <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
           {t("Every MLS NEXT team in the country with enough games, by division and age, on the same ratings as the rest of the site.")}
         </p>
-        {views(division, a, "national")}
+        {views(division, a, "rankings")}
         <div className="mb-3 flex flex-wrap gap-2">
           {DIVISIONS.map((d) => <Pill key={d.key} href={to(d.key, a)} on={d.key === division}>{t(d.label)}</Pill>)}
         </div>
@@ -95,17 +99,21 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
   const confs = inDiv.filter((c) => c.ageGroup === age)
     .sort((a, b) => Number(b.west) - Number(a.west) || a.conference.localeCompare(b.conference));
   const conf = confs.find((c) => c.conference === one(sp.conf)) ?? confs[0];
-  const href = (d: string, a: string, c?: string) => `/mls-next?division=${d}&age=${a}${c ? `&conf=${encodeURIComponent(c)}` : ""}`;
+  const href = (d: string, a: string, c?: string) => `/mls-next?view=season&division=${d}&age=${a}${c ? `&conf=${encodeURIComponent(c)}` : ""}`;
+
+  // MLS NEXT events we graded, latest first
+  const pastEvents = getAllEventAccuracy().filter((e) => /^MLS NEXT (Fest|Cup)/i.test(e.name) && e.overall.decided > 0)
+    .sort((a, b) => b.start.localeCompare(a.start));
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="display mb-3">{t("MLS NEXT predictions")}</h1>
+      <h1 className="display mb-3">{leagueTitle(division)}</h1>
       <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
         {t("2026-27 season, Homegrown and Academy Divisions. Each upcoming game is predicted from the two teams' ratings, and each conference's remaining schedule is played out 10,000 times to project the final table. Tables rank by points per game, as MLS NEXT does.")}
         {data.score && <> {t("So far {a} of {b} predicted games ({p}) went the way we said was most likely.", { a: data.score.correct, b: data.score.games, p: pct(data.score.correct / data.score.games) })}</>}
       </p>
 
-      {national && views(division, age, "predictions")}
+      {national && views(division, age, "season")}
       <div className="mb-3 flex flex-wrap gap-2">
         {DIVISIONS.map((d) => <Pill key={d.key} href={href(d.key, age)} on={d.key === division}>{t(d.label)}</Pill>)}
       </div>
@@ -182,6 +190,23 @@ export default async function MlsNextPage({ params, searchParams }: PageProps<"/
               ))}
             </CardContent>
           </Card>
+
+          {pastEvents.length > 0 && (
+            <Card className="mt-6">
+              <CardHeader className="pb-2">
+                <CardTitle className="heading-sm">{t("Past events")}</CardTitle>
+                <p className="text-xs text-muted-foreground">{t("Each event's page has its results and how our predictions did.")}</p>
+              </CardHeader>
+              <CardContent className="divide-y">
+                {pastEvents.map((e) => (
+                  <div key={e.name} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <Link href={`/tournament/${encodeURIComponent(e.name)}`} className="font-medium hover:underline">{e.name}</Link>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("favorite won {p}", { p: pct(e.overall.favWon / e.overall.decided) })}</span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
         </>
       )}
       <p className="mt-4 text-xs text-muted-foreground">{t("Updated {d}.", { d: new Date(data.generatedAt).toLocaleDateString(numberLocale(lang), { month: "short", day: "numeric", year: "numeric" }) })}</p>

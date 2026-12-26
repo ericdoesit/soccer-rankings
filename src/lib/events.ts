@@ -9,7 +9,7 @@ export interface UpcomingEvent {
   kind: string; lastEditionGames: number | null; predictions: boolean;
   /** listed California teams in its last edition: an event elsewhere is shown when there are enough (src/lib/scope.ts) */
   caTeams?: number;
-  /** the organizer has not confirmed these dates yet: shown with a "Dates to be confirmed" tag */
+  /** the organizer has not confirmed these dates yet: shown with a "Tentative" tag */
   datesTentative?: boolean;
   /** scheduled games collected for the event (data/site/upcoming-games.json), added by getUpcomingEvents */
   scheduled?: number;
@@ -30,6 +30,8 @@ export interface PredMatch {
   schedule: { match: string; date: string; time: string; field: string; home: string; round?: string } | null;
   /** actual goals after the event (a = this match's team a), filled in by --score */
   result?: { a: number; b: number } | null;
+  /** the game is over and the chances already include it: show the score, not a graded prediction */
+  hindsight?: boolean;
 }
 /** favorites grouped by how likely we made them win: did they win as often as predicted? */
 export interface ScoreBucket { from: number; to: number; games: number; predicted: number; won: number; drew: number }

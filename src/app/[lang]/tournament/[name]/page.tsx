@@ -4,6 +4,10 @@ import { getTournamentGames, getTeamName } from "@/lib/data";
 import { Card, CardContent } from "@/components/ui/card";
 import { getTournamentView } from "@/lib/tournament-view";
 import { DivisionView } from "./division-view";
+import { ClubView } from "./club-view";
+import { CLUB_FIRST_TEAMS } from "@/lib/event-clubs";
+import { formatDates } from "@/lib/events";
+import { EventAccuracyPanel } from "@/components/tournament/event-accuracy";
 import { getEventAccuracy } from "@/lib/event-accuracy";
 import { segment, segmentItem } from "@/lib/ui-classes";
 import { tFor } from "@/lib/i18n";
@@ -24,24 +28,44 @@ export default async function TournamentPage({ params, searchParams }: PageProps
   const games = getTournamentGames(tournamentName);
   if (games.length === 0) notFound();
 
-  // Default view: age groups → divisions with standings; "All games" is the plain list
+  // A large event opens on the club list; a small one on its divisions. "All games" is the plain list.
   const sp = await searchParams;
-  const view = sp.view === "games" ? "games" : "divisions";
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : null);
+  const v = getTournamentView(tournamentName);
+  const accuracy = v ? getEventAccuracy(tournamentName) : null;
+  const asked = one("view");
+  const view = !v || asked === "games" ? "games"
+    : asked === "ratings" && accuracy ? "ratings"
+    : asked === "clubs" || asked === "divisions" ? asked
+    : one("club") ? "clubs"
+    : one("age") || v.teams < CLUB_FIRST_TEAMS ? "divisions" : "clubs";
   const base = `/tournament/${encodeURIComponent(tournamentName)}`;
-  const tabCls = segmentItem;
-  const tabs = (
-    <div className={`${segment} mb-6`}>
-      <Link href={base} className={tabCls(view === "divisions")}>{t("By division")}</Link>
-      <Link href={`${base}?view=games`} className={tabCls(view === "games")}>{t("All games")}</Link>
+  const tabs = v && (
+    <div className="mb-8 max-w-full overflow-x-auto [scrollbar-width:none]">
+      <div className={`${segment} whitespace-nowrap`}>
+        <Link href={`${base}?view=clubs`} className={segmentItem(view === "clubs")}>{t("By club")}</Link>
+        <Link href={`${base}?view=divisions`} className={segmentItem(view === "divisions")}>{t("By division")}</Link>
+        <Link href={`${base}?view=games`} className={segmentItem(view === "games")}>{t("All games")}</Link>
+        {accuracy && <Link href={`${base}?view=ratings`} className={segmentItem(view === "ratings")}>{t("Predictions")}</Link>}
+      </div>
     </div>
   );
-  if (view === "divisions") {
-    const v = getTournamentView(tournamentName);
-    if (v) {
-      // big leagues: show one age group at a time
-      const age = typeof sp.age === "string" ? sp.age : v.games > 1500 ? v.groups[0]?.key ?? null : null;
-      return <DivisionView v={v} age={age} tabs={tabs} accuracy={getEventAccuracy(tournamentName)} l={l} />;
-    }
+  if (v && view !== "games") {
+    // by division, a big event shows one age group at a time
+    const age = one("age") ?? (view === "divisions" && v.games > 1500 ? v.groups[0]?.key ?? null : null);
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        <h1 className="display mb-2">{v.name.trim()}</h1>
+        <p className="lowbrow mb-4">
+          {formatDates(v.start, v.end, l.lang)} · {t("{n} games", { n: v.games.toLocaleString() })} · {t("{n} teams", { n: v.teams.toLocaleString() })} ·{" "}
+          {t("{n} divisions", { n: v.groups.reduce((n, g) => n + g.divisions.length, 0) })}
+        </p>
+        {tabs}
+        {view === "clubs" ? <ClubView v={v} club={one("club")} age={age} l={l} />
+          : view === "ratings" && accuracy ? <EventAccuracyPanel a={accuracy} l={l} />
+          : <DivisionView v={v} age={age} graded={Boolean(accuracy)} l={l} />}
+      </div>
+    );
   }
 
   const teams = new Set<number>();

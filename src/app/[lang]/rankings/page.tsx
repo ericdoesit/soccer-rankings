@@ -38,7 +38,7 @@ export default function RankingsPage() {
           <p>
             {t("Rankings cover California first. Teams from nearby states that play here are ranked in their own state's list: pick a state in the menu.")}{" "}
             {t("Western states puts all of them in one list.")}{" "}
-            <Link href="/mls-next?view=national" className="font-medium text-foreground underline underline-offset-4">{t("See the national MLS NEXT rankings")}</Link>.{" "}
+            <Link href="/mls-next" className="font-medium text-foreground underline underline-offset-4">{t("See the national MLS NEXT rankings")}</Link>.{" "}
             {t("A team is listed when it has enough games in the last 15 months (at least four in elite leagues, N1, State Cups and championships, eight otherwise), one of them this season, and a schedule above the weakest 20% of its age group. Any league counts: elite leagues, N1, SoCal, NorCal Premier, Coast and local tournaments. Teams from other states that came to California in the last 15 months are shown at their rating, with their state in place of a rank. Every game still counts toward the ratings, wherever it was played.")}
           </p>
         </>}

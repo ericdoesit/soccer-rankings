@@ -5,10 +5,10 @@ import { Check, Cross } from "@/components/marks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getTeamName } from "@/lib/data";
 import { formatDates } from "@/lib/events";
-import type { TournamentView, Division, Side } from "@/lib/tournament-view";
+import type { TournamentView, Division } from "@/lib/tournament-view";
+import { divisionAnchor } from "@/lib/event-clubs";
+import { SideTag } from "@/components/tournament/side-tag";
 import { chip } from "@/lib/ui-classes";
-import type { EventAccuracy } from "@/lib/event-accuracy";
-import { EventAccuracyPanel } from "@/components/tournament/event-accuracy";
 import { Trophy } from "@/components/trophy";
 import type { T, Locale } from "@/lib/i18n";
 
@@ -21,19 +21,10 @@ function Picks({ c, n, t }: { c: number; n: number; t: T }) {
   return <span className="text-xs text-muted-foreground">{t("ratings picked {a} of {b} winners ({p})", { a: c, b: n, p: pct(c, n) })}</span>;
 }
 
-/** Homegrown or Academy, beside each team at events that mix the two */
-function SideTag({ side, t }: { side: Side | null | undefined; t: T }) {
-  if (!side) return null;
-  return (
-    <span className={`shrink-0 rounded-sm border px-1 text-[11px] font-medium ${side === "HG" ? "border-primary text-primary" : "border-border text-muted-foreground"}`}
-      title={t(side === "HG" ? "Homegrown Division" : "Academy Division")}>{side}</span>
-  );
-}
-
 function DivisionCard({ d, l, sides }: { d: Division; l: L; sides: TournamentView["sides"] }) {
   const { t, lang } = l;
   return (
-    <Card className="mb-4">
+    <Card id={divisionAnchor(d.key)} className="mb-4 scroll-mt-24">
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <CardTitle className="heading-sm">{d.label}</CardTitle>
@@ -100,21 +91,15 @@ function DivisionCard({ d, l, sides }: { d: Division; l: L; sides: TournamentVie
   );
 }
 
-export function DivisionView({ v, age, tabs, accuracy, l }: { v: TournamentView; age: string | null; tabs: React.ReactNode; accuracy?: EventAccuracy | null; l: L }) {
-  const { t, lang } = l;
+export function DivisionView({ v, age, graded, l }: { v: TournamentView; age: string | null; graded: boolean; l: L }) {
+  const { t } = l;
   const groups = age ? v.groups.filter((g) => g.key === age) : v.groups;
   const base = `/tournament/${encodeURIComponent(v.name)}`;
   const pill = chip;
   const short = (g: { gender: string; ageGroup: string }) => `${g.gender === "Girls" ? "G" : "B"}${g.ageGroup}`;
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="display mb-2">{v.name.trim()}</h1>
-      <p className="lowbrow mb-4">
-        {formatDates(v.start, v.end, lang)} · {t("{n} games", { n: v.games.toLocaleString() })} · {t("{n} teams", { n: v.teams.toLocaleString() })} ·{" "}
-        {t("{n} divisions", { n: v.groups.reduce((n, g) => n + g.divisions.length, 0) })}
-      </p>
-      {tabs}
-      {accuracy ? <EventAccuracyPanel a={accuracy} l={l} /> : (
+    <div>
+      {!graded && (
       <Card className="mb-6">
         <CardContent className="text-sm">
           <p>
@@ -129,15 +114,16 @@ export function DivisionView({ v, age, tabs, accuracy, l }: { v: TournamentView;
         </CardContent>
       </Card>
       )}
-      {accuracy && (
+      {graded && (
         <p className="mb-6 text-xs text-muted-foreground">
           {t("The ratings and the right or wrong marks in the tables below are today's, which include these games.")}
         </p>
       )}
       <div className="mb-6 flex flex-wrap gap-2">
-        <Link href={base} scroll={false} className={pill(!age)}>{t("All ages")}</Link>
+        {/* too many tables for one page at the biggest events */}
+        {v.games <= 1500 && <Link href={`${base}?view=divisions`} scroll={false} className={pill(!age)}>{t("All ages")}</Link>}
         {v.groups.map((g) => (
-          <Link key={g.key} href={`${base}?age=${encodeURIComponent(g.key)}`} scroll={false} className={pill(age === g.key)}>{short(g)}</Link>
+          <Link key={g.key} href={`${base}?view=divisions&age=${encodeURIComponent(g.key)}`} scroll={false} className={pill(age === g.key)}>{short(g)}</Link>
         ))}
       </div>
       {/* the key sits with the tables it explains; the icon stays outside the text so browser translation can't move it */}

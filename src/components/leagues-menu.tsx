@@ -13,29 +13,33 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-/** League pages outside the per-program rankings: MLS NEXT predictions and local league tables. */
+/** Local leagues with their own page. */
 export const LEAGUE_PAGES: Array<[href: string, label: string]> = [
-  ["/mls-next?division=homegrown", "MLS NEXT Homegrown"],
-  ["/mls-next?division=academy", "MLS NEXT Academy"],
   ["/league/socal-soccer-league#rankings", "SoCal Soccer League"],
   ["/league/norcal-premier#rankings", "NorCal Premier"],
   ["/league/coast-soccer-league#rankings", "Coast Soccer League (CSL)"],
 ];
 
-/** League programs with their own rankings view (the same list as the Rankings page's "League" filter). */
-export const RANKED_LEAGUES: Array<[program: string, label: string]> = [
-  ["MLS NEXT", "MLS NEXT"],
-  ["ECNL", "ECNL"],
-  ["ECNL RL", "ECNL RL"],
-  ["Pre-ECNL", "Pre-ECNL"],
-  ["GA", "Girls Academy"],
-  ["GA Aspire", "GA Aspire"],
-  ["DPL", "DPL"],
-  ["EA", "Elite Academy"],
-  ["EA2", "Elite Academy 2"],
-  ["USL Academy", "USL Academy"],
-  ["N1", "National 1 (N1)"],
-  ["NPL", "NPL"],
+const program = (p: string) => `/rankings?program=${encodeURIComponent(p)}`;
+/**
+ * Leagues with a rankings list. Most open the Rankings page's "League" filter; the two MLS NEXT divisions
+ * open their own page: national rankings, and the season's table and games.
+ */
+export const RANKED_LEAGUES: Array<[href: string, label: string]> = [
+  [program("MLS NEXT"), "MLS NEXT"],
+  ["/mls-next?division=homegrown", "MLS NEXT Homegrown"],
+  ["/mls-next?division=academy", "MLS NEXT Academy"],
+  [program("ECNL"), "ECNL"],
+  [program("ECNL RL"), "ECNL RL"],
+  [program("Pre-ECNL"), "Pre-ECNL"],
+  [program("GA"), "Girls Academy"],
+  [program("GA Aspire"), "GA Aspire"],
+  [program("DPL"), "DPL"],
+  [program("EA"), "Elite Academy"],
+  [program("EA2"), "Elite Academy 2"],
+  [program("USL Academy"), "USL Academy"],
+  [program("N1"), "National 1 (N1)"],
+  [program("NPL"), "NPL"],
 ];
 
 /** "Leagues" dropdown in the site header. */
@@ -49,25 +53,13 @@ export function LeaguesMenu({ active = false, itemClass }: { active?: boolean; i
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" sideOffset={8} className="w-60 rounded-2xl p-1.5 duration-200">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("MLS NEXT predictions")}</DropdownMenuLabel>
-          <DropdownMenuItem render={<Link href="/mls-next?division=homegrown" />}>MLS NEXT Homegrown</DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/mls-next?division=academy" />}>MLS NEXT Academy</DropdownMenuItem>
+          <DropdownMenuLabel>{t("Rankings by league")}</DropdownMenuLabel>
+          {RANKED_LEAGUES.map(([href, label]) => <DropdownMenuItem key={href} render={<Link href={href} />}>{label}</DropdownMenuItem>)}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("Local league rankings")}</DropdownMenuLabel>
-          <DropdownMenuItem render={<Link href="/league/socal-soccer-league#rankings" />}>SoCal Soccer League</DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/league/norcal-premier#rankings" />}>NorCal Premier</DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/league/coast-soccer-league#rankings" />}>Coast Soccer League (CSL)</DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("Rankings by league")}</DropdownMenuLabel>
-          {RANKED_LEAGUES.map(([program, label]) => (
-            <DropdownMenuItem key={program} render={<Link href={`/rankings?program=${encodeURIComponent(program)}`} />}>
-              {label}
-            </DropdownMenuItem>
-          ))}
+          {LEAGUE_PAGES.map(([href, label]) => <DropdownMenuItem key={href} render={<Link href={href} />}>{label}</DropdownMenuItem>)}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

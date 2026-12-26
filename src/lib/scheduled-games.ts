@@ -7,7 +7,7 @@ import fs from "fs";
 import path from "path";
 import { getDataSet, getHomeRank } from "./data";
 import { AGE_ORDER, clubSlugFor, getListedRank } from "./explore";
-import { forEvent, outcomeModel, type Outcome } from "./predict";
+import { forEvent, isNationalEvent, outcomeModel, type Outcome } from "./predict";
 import type { PredGroup, PredMatch, PredTeam } from "./events";
 
 export interface ScheduledGame {
@@ -76,6 +76,13 @@ export function scheduledChances(g: ScheduledGame): Outcome | null {
   const { rating, fn } = getModel();
   const a = rating.get(homeTeamId), b = rating.get(awayTeamId);
   return a === undefined || b === undefined ? null : forEvent(fn, g.event, g.date)(a, b);
+}
+
+/** win / draw / loss chances for any two rated teams, or null when either has no rating */
+export function pairChances(a: number, b: number): Outcome | null {
+  const { rating, fn } = getModel();
+  const x = rating.get(a), y = rating.get(b);
+  return x === undefined || y === undefined ? null : fn(x, y);
 }
 
 /** whether a scheduled game's team is matched to one of our rated teams */
@@ -226,6 +233,59 @@ function pools(games: ScheduledGame[]): ScheduledGame[][] {
   return out;
 }
 
+/** results already in for scheduled games (the same two teams within a day of the scheduled date), home score first */
+let resultIndex: { data: unknown; byPair: Map<string, Array<{ date: string; home: number; hs: number; as: number }>> } | null = null;
+export function scheduledResult(g: ScheduledGame): { home: number; away: number } | null {
+  if (g.homeTeamId === null || g.awayTeamId === null) return null;
+  const ds = getDataSet();
+  const key = (a: number, b: number) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  if (!resultIndex || resultIndex.data !== ds) {
+    const wanted = new Set(getScheduledGames().filter((x) => x.homeTeamId !== null && x.awayTeamId !== null).map((x) => key(x.homeTeamId!, x.awayTeamId!)));
+    const byPair = new Map<string, Array<{ date: string; home: number; hs: number; as: number }>>();
+    for (const r of ds.games) {
+      const k = key(r.team1Id, r.team2Id);
+      if (r.status !== "completed" || !wanted.has(k)) continue;
+      byPair.set(k, [...(byPair.get(k) ?? []), { date: r.date, home: r.team1Id, hs: r.team1Score, as: r.team2Score }]);
+    }
+    resultIndex = { data: ds, byPair };
+  }
+  const day = Date.parse(g.date);
+  const r = resultIndex.byPair.get(key(g.homeTeamId, g.awayTeamId))?.find((x) => Math.abs(Date.parse(x.date) - day) <= 864e5);
+  return r ? (r.home === g.homeTeamId ? { home: r.hs, away: r.as } : { home: r.as, away: r.hs }) : null;
+}
+
+/**
+ * Winning a group takes several games, and a team rated too high is too high in all of them, so playing the
+ * group out at the full rating gap makes favorites look too safe. Tested on 1,281 finished groups at seven
+ * tournaments (scripts/backtest-group-favorites.ts, 2026-12-26): at the full gap favorites were given 60% and
+ * won 51%; at 60% of the gap they were given 50% and won 51%. Single games keep the full gap.
+ */
+const GROUP_GAP = 0.6;
+
+/** the same draw of random numbers for the same group, so the percentages don't change between visits */
+function seeded(text: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let x = Math.imul(h ^ (h >>> 15), 1 | h);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export type GroupCall =
+  | { kind: "favorite" | "close" | "won"; first: PredTeam; second: PredTeam | null }
+  | { kind: "unknown" };
+/** who we expect to win a group: no name when over a quarter of its teams have no rating, "close" within 5 points */
+export function groupCall(g: PredGroup): GroupCall {
+  const [first, second] = g.teams;
+  if (!first) return { kind: "unknown" };
+  if (g.matches.length > 0 && g.matches.every((m) => m.result)) return { kind: "won", first, second: second ?? null };
+  if (g.teams.filter((t) => t.rating !== null).length / g.teams.length < 0.75) return { kind: "unknown" };
+  return { kind: second && (first.winGroup ?? 0) - (second.winGroup ?? 0) < 0.05 ? "close" : "favorite", first, second: second ?? null };
+}
+
 let predictionCache: { data: unknown; byLabel: Map<string, PredGroup[]> } | null = null;
 
 /**
@@ -275,24 +335,30 @@ export function scheduledGroupPredictions(d: ScheduledDivision): PredGroup[] {
     const firsts = new Array(list.length).fill(0);
     const points = new Array(list.length).fill(0);
     const RUNS = 10000;
+    const random = seeded(`${cacheKey}|${gi}`);
+    // national events already count 60% of the gap in every game
+    const keep = games.length === 1 || isNationalEvent(event, d.games[0]?.date) ? 1 : GROUP_GAP;
+    const plays = sides.map(({ g, a, b }) => {
+      const mid = (a.rating + b.rating) / 2, r = scheduledResult(g);
+      const o = r ? { win: Number(r.home > r.away), draw: Number(r.home === r.away) } : fn(mid + (a.rating - mid) * keep, mid + (b.rating - mid) * keep);
+      return { i: index.get(a)!, j: index.get(b)!, win: o.win, draw: o.draw };
+    });
     for (let k = 0; k < RUNS; k++) {
       const p = new Array(list.length).fill(0);
-      for (const { a, b } of sides) {
-        const o = fn(a.rating, b.rating);
-        const i = index.get(a)!, j = index.get(b)!;
-        const x = Math.random();
-        if (x < o.win) p[i] += 3; else if (x < o.win + o.draw) { p[i]++; p[j]++; } else p[j] += 3;
+      for (const { i, j, win, draw } of plays) {
+        const x = random();
+        if (x < win) p[i] += 3; else if (x < win + draw) { p[i]++; p[j]++; } else p[j] += 3;
       }
       const top = Math.max(...p);
       const leaders = p.flatMap((v, i) => (v === top ? [i] : []));
-      firsts[leaders[Math.floor(Math.random() * leaders.length)]]++;
+      firsts[leaders[Math.floor(random() * leaders.length)]]++;
       p.forEach((v, i) => (points[i] += v));
     }
     list.forEach((e, i) => { e.pred.winGroup = firsts[i] / RUNS; e.pred.expPoints = points[i] / RUNS; });
     const matches: PredMatch[] = sides.map(({ g, a, b }) => {
-      const o = fn(a.rating, b.rating);
+      const o = fn(a.rating, b.rating), r = scheduledResult(g);
       return { a: a.pred, b: b.pred, win: o.win, draw: o.draw, loss: o.loss, margin: o.margin,
-        schedule: { match: String(g.id), date: g.date, time: g.time, field: g.location, home: a.pred.label }, result: null };
+        schedule: { match: String(g.id), date: g.date, time: g.time, field: g.location, home: a.pred.label }, result: r && { a: r.home, b: r.away }, hindsight: Boolean(r) };
     });
     return { name: `Group ${gi + 1}`, kind: "round-robin",
       teams: [...list].sort((x, y) => (y.pred.winGroup ?? 0) - (x.pred.winGroup ?? 0)).map((e) => e.pred), matches };

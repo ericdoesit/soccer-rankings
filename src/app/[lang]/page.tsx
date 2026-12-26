@@ -9,6 +9,8 @@ import { chip } from "@/lib/ui-classes";
 import { getHomeHighlights } from "@/lib/home-highlights";
 import { getAboutCharts, SOCAL_LEAGUE_ORDER } from "@/lib/about-charts";
 import { HomeRankings } from "@/components/rankings/home-rankings";
+import { MatchupList } from "@/components/matchup-list";
+import { getHighlights } from "@/lib/prediction-highlights";
 import { FollowedTeams } from "@/components/followed-teams";
 import { FollowedEvents } from "@/components/followed-events";
 import { Parallax } from "@/components/parallax";
@@ -60,6 +62,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const charts = getAboutCharts();
   const mls = h.proven.find((p) => p.program === "MLS NEXT");
   const best = h.proven[0];
+  // three of the biggest games ahead, the closest ones first
+  const ahead = getHighlights();
+  const next = [...ahead.events.flatMap((e) => e.matchups), ...ahead.mls].sort((x, y) => Math.abs(x.win - x.loss) - Math.abs(y.win - y.loss)).slice(0, 3)
+    .sort((x, y) => x.date.localeCompare(y.date));
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -259,6 +265,17 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <p className="eyebrow mb-5">{t("Change any filter to see where a team stands")}</p>
         <HomeRankings />
       </section>
+
+      {/* The biggest games ahead, with our chances; nothing out of season */}
+      {next.length > 0 && (
+        <section className="mb-20 border-t border-[var(--surface-line)] pt-10 sm:pt-12">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <h2 className="heading">{t("Coming up")} <span className="tail">{t("and who we think will win.")}</span></h2>
+            <Link href="/predictions" className={chip(false)}>{t("All predictions")}</Link>
+          </div>
+          <MatchupList games={next} t={t} lang={lang} />
+        </section>
+      )}
 
       {/* Recent Results: finished tournaments and how the ratings called them */}
       <section className="border-t border-[var(--surface-line)] pt-10 sm:pt-12">

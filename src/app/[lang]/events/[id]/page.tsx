@@ -11,6 +11,8 @@ import { chip, segment, segmentItem } from "@/lib/ui-classes";
 import { tFor, type T, type Locale } from "@/lib/i18n";
 import { prettyEventName } from "@/lib/event-name";
 import { isNationalEvent } from "@/lib/predict";
+import { CLUB_FIRST_TEAMS } from "@/lib/event-clubs";
+import { PlanClubView, PlanFavorites } from "./plan-views";
 
 type L = { t: T; lang: Locale };
 
@@ -90,6 +92,15 @@ function MatchRow({ m: raw, l, age }: { m: PredMatch; l: L; age?: string }) {
   const r = m.result;
   const call = (["win", "draw", "loss"] as const).reduce((x, y) => (m[y] > m[x] ? y : x));
   const actual = r ? (r.a > r.b ? "win" : r.a === r.b ? "draw" : "loss") : null;
+  if (r && m.hindsight) {
+    return (
+      <div className="flex items-center justify-between gap-3 py-3 text-sm">
+        <span className={`min-w-0 flex-1 ${r.a > r.b ? "font-semibold" : ""}`}><TeamName t={m.a} l={l} age={age} /></span>
+        <span className="shrink-0 font-semibold tabular-nums">{r.a}–{r.b}</span>
+        <span className={`min-w-0 flex-1 text-right ${r.b > r.a ? "font-semibold" : ""}`}><TeamName t={m.b} l={l} age={age} /></span>
+      </div>
+    );
+  }
   const side = (x: PredTeam) => (m.schedule ? <TeamName t={x} l={l} age={age} /> : x.club);
   return (
     <div className="py-3">
@@ -156,15 +167,22 @@ function ScheduledMatchRow({ g, l }: { g: ScheduledGame; l: L }) {
 
 const PAGE_SIZE = 300;
 
-function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEventView; sp: { view?: string; gender?: string; age?: string; bracket?: string; page?: string }; l: L }) {
+function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEventView; sp: { view?: string; club?: string; gender?: string; age?: string; bracket?: string; page?: string }; l: L }) {
   const { t, lang } = l;
   const base = `/events/${ev.id}`;
   const tab = segmentItem;
-  const allGames = sp.view === "games";
+  // same tabs and order as a finished event's page; a large event opens on the club list
+  const view = sp.view === "games" || sp.view === "predictions" || sp.view === "divisions" || sp.view === "clubs" ? sp.view
+    : sp.club ? "clubs" : sp.age || sp.gender || v.teams < CLUB_FIRST_TEAMS ? "divisions" : "clubs";
+  const allGames = view === "games";
   const tabs = (
-    <div className={`${segment} mb-6`}>
-      <Link href={base} className={tab(!allGames)}>{t("By division")}</Link>
-      <Link href={`${base}?view=games`} className={tab(allGames)}>{t("All games")}</Link>
+    <div className="mb-8 max-w-full overflow-x-auto [scrollbar-width:none]">
+      <div className={`${segment} whitespace-nowrap`}>
+        <Link href={`${base}?view=clubs`} className={tab(view === "clubs")}>{t("By club")}</Link>
+        <Link href={`${base}?view=divisions`} className={tab(view === "divisions")}>{t("By division")}</Link>
+        <Link href={`${base}?view=games`} className={tab(allGames)}>{t("All games")}</Link>
+        <Link href={`${base}?view=predictions`} className={tab(view === "predictions")}>{t("Predictions")}</Link>
+      </div>
     </div>
   );
   const heading = (
@@ -218,6 +236,16 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
     );
   }
 
+  if (view === "clubs") {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        {heading}
+        {tabs}
+        <PlanClubView v={v} base={base} club={sp.club ?? null} age={sp.age ?? null} l={l} />
+      </div>
+    );
+  }
+
   const pill = chip;
   const genders = (["Boys", "Girls"] as const).filter((g) => v.groups.some((x) => x.gender === g));
   const gender = genders.find((g) => g === sp.gender) ?? genders[0];
@@ -231,6 +259,7 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
   const groups = scheduledGroupPredictions(bracket);
   const href = (g: string, a?: string, b?: string) => {
     const q = new URLSearchParams();
+    q.set("view", view);
     q.set("gender", g);
     if (a) q.set("age", a);
     if (b) q.set("bracket", b);
@@ -240,7 +269,20 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
     <div className="mx-auto max-w-7xl px-4 py-8">
       {heading}
       {tabs}
-      <Card className="mb-6">
+      <div className="mb-2 flex flex-wrap gap-2">
+        {genders.map((g) => (
+          <Link key={g} href={href(g, agesFor(g).includes(group.ageGroup) ? group.ageGroup : undefined)} scroll={false} className={pill(g === gender)}>{t(g)}</Link>
+        ))}
+      </div>
+      <div className="mb-2 flex flex-wrap gap-2">
+        {ageGroups.map((a) => (
+          <Link key={a.key} href={href(gender, a.ageGroup)} scroll={false} className={pill(a.key === group.key)}>{a.ageGroup}</Link>
+        ))}
+      </div>
+      {view === "predictions" && (
+        <div className="mt-6">
+          <PlanFavorites group={group} base={base} l={l} note={isNationalEvent(v.games[0]?.event ?? "", v.games[0]?.date) && <div className="mb-6 text-sm text-muted-foreground"><NationalNote t={t} /></div>} />
+          <div className="mt-6"><Card>
         <CardContent className="text-sm text-muted-foreground space-y-1.5">
           <p>
             <span className="font-semibold text-foreground">{t("How these predictions work.")}</span>{" "}
@@ -252,18 +294,10 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
           </p>
           {isNationalEvent(v.games[0]?.event ?? "", v.games[0]?.date) && <NationalNote t={t} />}
         </CardContent>
-      </Card>
-
-      <div className="mb-2 flex flex-wrap gap-2">
-        {genders.map((g) => (
-          <Link key={g} href={href(g, agesFor(g).includes(group.ageGroup) ? group.ageGroup : undefined)} scroll={false} className={pill(g === gender)}>{t(g)}</Link>
-        ))}
-      </div>
-      <div className="mb-2 flex flex-wrap gap-2">
-        {ageGroups.map((a) => (
-          <Link key={a.key} href={href(gender, a.ageGroup)} scroll={false} className={pill(a.key === group.key)}>{a.ageGroup}</Link>
-        ))}
-      </div>
+      </Card></div>
+        </div>
+      )}
+      {view === "divisions" && <>
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted-foreground">{t("Bracket:")}</span>
         {brackets.map((d) => (
@@ -280,6 +314,8 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
           {groups.map((g) => <GroupCard key={g.name} g={g} l={l} age={group.ageGroup} />)}
         </div>
       </section>
+
+      </>}
 
       <p className="mt-10 text-xs text-muted-foreground">
         {t("Chances use our current ratings. Games are as scheduled; fields and times can change.")}
@@ -544,7 +580,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
     const ev = getUpcomingEvents().events.find((x) => x.id === eventId);
     const v = ev ? scheduledEventView(ev.name) : null;
     if (!ev || !v || v.games.length === 0) notFound();
-    const sp = (await searchParams) as { view?: string; gender?: string; age?: string; bracket?: string; page?: string };
+    const sp = (await searchParams) as { view?: string; club?: string; gender?: string; age?: string; bracket?: string; page?: string };
     return <ScheduledEvent ev={ev} v={v} sp={sp} l={l} />;
   }
   const e = p.event;
