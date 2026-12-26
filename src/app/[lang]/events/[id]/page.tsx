@@ -10,6 +10,7 @@ import { PairedBars } from "@/components/about/charts";
 import { chip, segment, segmentItem } from "@/lib/ui-classes";
 import { tFor, type T, type Locale } from "@/lib/i18n";
 import { prettyEventName } from "@/lib/event-name";
+import { isNationalEvent } from "@/lib/predict";
 
 type L = { t: T; lang: Locale };
 
@@ -21,6 +22,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/events/[id
   const ev = p ? null : getUpcomingEvents().events.find((e) => e.id === eventId);
   const name = p?.event.name ?? (ev && scheduledGamesForEvent(ev.name).length ? ev.name : null);
   return { title: name ? `${t("{e} predictions", { e: name })} · Youth Soccer Rankings` : `${t("Event")} · Youth Soccer Rankings` };
+}
+
+/** why a national MLS NEXT event's chances are closer than the ratings alone would give */
+function NationalNote({ t }: { t: T }) {
+  return <p>{t("Teams here come from conferences that rarely play each other, so their ratings are harder to compare. We count 60% of the rating gap, which makes the chances and goal margins closer than in league games.")}</p>;
 }
 
 const pct = (x: number | undefined) => `${Math.round(100 * (x ?? 0))}%`;
@@ -244,6 +250,7 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
             {t("In each game the bar shows the chance the top team wins, a draw, and the bottom team wins.")}{" "}
             {t("{a} of {b} teams have a rating. Teams marked “no data” are treated as an average team in their age group.", { a: v.ratedTeams.toLocaleString(), b: v.teams.toLocaleString() })}
           </p>
+          {isNationalEvent(v.games[0]?.event ?? "", v.games[0]?.date) && <NationalNote t={t} />}
         </CardContent>
       </Card>
 
@@ -570,6 +577,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
             {t("In each game the bar shows the chance the top team wins, a draw, and the bottom team wins.")}{" "}
             {t("{a} of {b} teams have a rating. Teams marked “no data” are treated as an average team in their age group.", { a: p.teams.rated, b: p.teams.total })}
           </p>
+          {isNationalEvent(e.name, e.start) && <NationalNote t={t} />}
           {p.score && !p.score.buckets && (
             <p className="text-foreground">
               {t("Result check: the most likely result was right in {a} of {b} games.", { a: p.score.correct, b: p.score.games })}

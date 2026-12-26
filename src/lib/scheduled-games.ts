@@ -7,7 +7,7 @@ import fs from "fs";
 import path from "path";
 import { getDataSet, getHomeRank } from "./data";
 import { AGE_ORDER, clubSlugFor, getListedRank } from "./explore";
-import { outcomeModel, type Outcome } from "./predict";
+import { forEvent, outcomeModel, type Outcome } from "./predict";
 import type { PredGroup, PredMatch, PredTeam } from "./events";
 
 export interface ScheduledGame {
@@ -70,11 +70,12 @@ function getModel(): Model {
 }
 
 /** win / draw / loss chances for the home team, or null when a team is unknown or has no rating */
-export function scheduledChances(homeTeamId: number | null, awayTeamId: number | null): Outcome | null {
+export function scheduledChances(g: ScheduledGame): Outcome | null {
+  const { homeTeamId, awayTeamId } = g;
   if (homeTeamId === null || awayTeamId === null) return null;
   const { rating, fn } = getModel();
   const a = rating.get(homeTeamId), b = rating.get(awayTeamId);
-  return a === undefined || b === undefined ? null : fn(a, b);
+  return a === undefined || b === undefined ? null : forEvent(fn, g.event, g.date)(a, b);
 }
 
 /** whether a scheduled game's team is matched to one of our rated teams */
@@ -102,7 +103,7 @@ export function divisionMedian(division: string): number {
 export function scheduledGameChances(g: ScheduledGame): Outcome {
   const { rating, fn } = getModel();
   const r = (id: number | null) => { const v = id !== null ? rating.get(id) : undefined; return v ?? divisionMedian(g.division); };
-  return fn(r(g.homeTeamId), r(g.awayTeamId));
+  return forEvent(fn, g.event, g.date)(r(g.homeTeamId), r(g.awayTeamId));
 }
 
 // ---- the event page for a scheduled event: age groups → divisions (flights) → teams and games ----
@@ -236,11 +237,12 @@ let predictionCache: { data: unknown; byLabel: Map<string, PredGroup[]> } | null
 export function scheduledGroupPredictions(d: ScheduledDivision): PredGroup[] {
   const model = getModel();
   if (!predictionCache || predictionCache.data !== model.data) predictionCache = { data: model.data, byLabel: new Map() };
-  const hit = predictionCache.byLabel.get(d.label);
+  const event = d.games[0]?.event ?? "", cacheKey = `${event}|${d.label}`;
+  const hit = predictionCache.byLabel.get(cacheKey);
   if (hit) return hit;
   const teamById = new Map(getDataSet().teams.map((t) => [t.id, t]));
   const rating = model.rating;
-  const fn = model.fn;
+  const fn = forEvent(model.fn, event, d.games[0]?.date);
   const median = divisionMedian(d.label);
 
   const groups = pools(d.games).sort((a, b) => Math.min(...a.map((g) => g.id)) - Math.min(...b.map((g) => g.id)));
@@ -295,6 +297,6 @@ export function scheduledGroupPredictions(d: ScheduledDivision): PredGroup[] {
     return { name: `Group ${gi + 1}`, kind: "round-robin",
       teams: [...list].sort((x, y) => (y.pred.winGroup ?? 0) - (x.pred.winGroup ?? 0)).map((e) => e.pred), matches };
   });
-  predictionCache.byLabel.set(d.label, out);
+  predictionCache.byLabel.set(cacheKey, out);
   return out;
 }

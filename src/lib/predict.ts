@@ -12,6 +12,23 @@ type GameLike = { team1Id: number; team2Id: number; team1Score: number; team2Sco
 /** rating-gap band → wins / draws / losses of the side with that gap */
 export type OutcomeTable = Map<number, { w: number; d: number; l: number }>;
 
+/**
+ * National MLS NEXT events (Fest, MLS NEXT Cup, Generation adidas Cup) pair teams from conferences that rarely
+ * meet, so their rating gaps are less certain: 40% is taken off the gap before the chances are read. Tested
+ * 2026-12-25: closer to the results at these events, worse for league and Flex games, which keep the full gap.
+ * Only events from NATIONAL_FROM on, so earlier events keep the grade of the predictions made for them.
+ */
+const NATIONAL_KEEP = 0.6;
+const NATIONAL_FROM = "2026-12-25";
+const NATIONAL = /\bMLS NEXT (Fest|Cup)\b|\bGeneration adidas Cup\b/i;
+export function isNationalEvent(name: string, date: string | null | undefined): boolean {
+  return !!date && date >= NATIONAL_FROM && NATIONAL.test(name) && !/qualif/i.test(name);
+}
+/** the model to use for one event's games: `fn`, or `fn` on the reduced gap for a national MLS NEXT event */
+export function forEvent(fn: (a: number, b: number) => Outcome, name: string, date: string | null | undefined) {
+  return isNationalEvent(name, date) ? (a: number, b: number) => fn(a * NATIONAL_KEEP, b * NATIONAL_KEEP) : fn;
+}
+
 const BAND = 0.5, MAX_BAND = 12; // ±6 goals
 const band = (diff: number) => Math.max(-MAX_BAND, Math.min(MAX_BAND, Math.round(diff / BAND)));
 

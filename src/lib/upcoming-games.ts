@@ -21,7 +21,7 @@ export function getUpcomingGames(teamIds: number[], limit = 12): MlsPick[] {
     if (s.date < today || seen.has(s.id)) continue;
     if (!((s.homeTeamId && ids.has(s.homeTeamId)) || (s.awayTeamId && ids.has(s.awayTeamId)))) continue;
     seen.add(s.id);
-    const c = scheduledChances(s.homeTeamId, s.awayTeamId);
+    const c = scheduledChances(s);
     out.push({ matchId: s.id, date: s.date, startTime: `${s.date} ${s.time}`, home: s.home, away: s.away,
       homeTeamId: s.homeTeamId, awayTeamId: s.awayTeamId,
       win: c?.win ?? 0, draw: c?.draw ?? 0, loss: c?.loss ?? 0, margin: c?.margin ?? 0, location: s.location, kind: "flex", noData: !c,

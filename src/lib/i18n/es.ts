@@ -534,6 +534,7 @@ export const ES: Record<string, string> = {
   "{a} of {b} teams have a rating. Teams marked “no data” are treated as an average team in their age group.": "{a} de {b} equipos tienen calificación. Los equipos marcados “sin datos” se tratan como un equipo promedio de su categoría.",
   "Result check: the most likely result was right in {a} of {b} games.": "Comprobación: el resultado más probable acertó en {a} de {b} partidos.",
   "Age groups": "Categorías",
+  "Teams here come from conferences that rarely play each other, so their ratings are harder to compare. We count 60% of the rating gap, which makes the chances and goal margins closer than in league games.": "Los equipos vienen de conferencias que casi nunca se enfrentan, así que sus calificaciones son más difíciles de comparar. Contamos el 60% de la diferencia de calificación, por lo que las probabilidades y los márgenes de goles quedan más parejos que en los partidos de liga.",
   "Showcase groups": "Grupos de showcase",
   "Ratings as of {a} · predictions generated {b}.": "Calificaciones al {a} · pronósticos generados el {b}.",
 
