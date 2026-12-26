@@ -32,7 +32,7 @@ export const SCOPE = {
   teamStates: ["CAS", "CAN"],
   eventStates: ["CA"],
   minTeamsElsewhere: 4,
-  alsoShownEvents: ["MLS NEXT Fest 2026", "ECNL Phoenix", "2026 Generation adidas Cup U16"],
+  alsoShownEvents: ["MLS NEXT Fest 2026", "ECNL Phoenix", "ECNL Phoenix - Fall", "ECNL RL Arizona", "ECNL Boys San Diego", "ECNL Girls San Diego", "2026 Generation adidas Cup U16"],
   homeStates: ["AZ", "NV", "WA", "CO", "UT", "OR", "ID", "NM"],
 } as const;
 

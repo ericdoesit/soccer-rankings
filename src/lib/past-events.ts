@@ -41,7 +41,7 @@ export function getPastEvents(): PastEvent[] {
   for (const [name, e] of by) {
     if (e.games < MIN_GAMES || e.end >= today || days(e.start, e.end) > MAX_SPAN_DAYS) continue;
     // events played inside the site's scope; from elsewhere, the ones enough of our teams played in, or picked by hand (src/lib/scope.ts)
-    const elsewhere = !playedInScope(name), picked = elsewhere && inScopeEvent(name);
+    const elsewhere = !playedInScope(name), picked = SCOPE.alsoShownEvents.some((x) => x === name) || (elsewhere && inScopeEvent(name));
     if (elsewhere && !picked && [...e.teams].filter((id) => listedHere.has(id)).length < SCOPE.minTeamsElsewhere) continue;
     // a hand-picked event stays even when its name reads like a league ("MLS NEXT Fest", "ECNL Phoenix")
     if (!picked && (leagueFamily(name) || NOT_TOURNAMENT.test(name))) continue;
