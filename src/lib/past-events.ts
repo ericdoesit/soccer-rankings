@@ -1,4 +1,5 @@
 import { getDataSet, leagueFamily, type DataSet } from "@/lib/data";
+import { readPrecomputed } from "@/lib/precomputed";
 import { eventState, inScopeEvent, inScopeState, playedInScope, SCOPE } from "@/lib/scope";
 
 /**
@@ -20,13 +21,20 @@ const cache = new WeakMap<DataSet, PastEvent[]>();
 
 const days = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 864e5;
 
+let finished: { from: PastEvent[]; day: string; list: PastEvent[] } | null = null;
+/** finished before today; the list itself is prepared ahead (data/precomputed/past-events.json) */
 export function getPastEvents(): PastEvent[] {
+  const from = readPrecomputed<PastEvent[]>("past-events") ?? computePastEvents(), day = new Date().toISOString().slice(0, 10);
+  if (!finished || finished.from !== from || finished.day !== day) finished = { from, day, list: from.filter((e) => e.end < day) };
+  return finished.list;
+}
+
+export function computePastEvents(): PastEvent[] {
   const data = getDataSet();
   const hit = cache.get(data);
   if (hit) return hit;
   const teamState = new Map(data.teams.map((t) => [t.id, t.state]));
   const listedHere = new Set(data.teams.filter((t) => t.rankable && inScopeState(t.state)).map((t) => t.id));
-  const today = new Date().toISOString().slice(0, 10);
   const by = new Map<string, { start: string; end: string; games: number; teams: Set<number> }>();
   for (const g of data.games) {
     if (!g.tournamentName || !/^\d{4}-\d{2}-\d{2}/.test(g.date ?? "")) continue;
@@ -39,7 +47,7 @@ export function getPastEvents(): PastEvent[] {
   }
   const out: PastEvent[] = [];
   for (const [name, e] of by) {
-    if (e.games < MIN_GAMES || e.end >= today || days(e.start, e.end) > MAX_SPAN_DAYS) continue;
+    if (e.games < MIN_GAMES || days(e.start, e.end) > MAX_SPAN_DAYS) continue;
     // events played inside the site's scope; from elsewhere, the ones enough of our teams played in, or picked by hand (src/lib/scope.ts)
     const elsewhere = !playedInScope(name), picked = SCOPE.alsoShownEvents.some((x) => x === name) || (elsewhere && inScopeEvent(name));
     if (elsewhere && !picked && [...e.teams].filter((id) => listedHere.has(id)).length < SCOPE.minTeamsElsewhere) continue;

@@ -1,6 +1,6 @@
 import { clockTime } from "@/lib/clock-time";
 import Link from "next/link";
-import { getTeamName } from "@/lib/data";
+import { getEventData } from "@/lib/event-data";
 import { formatDates, type PredGroup, type PredTeam } from "@/lib/events";
 import { chip } from "@/lib/ui-classes";
 import { ClubFinder, type FinderClub } from "@/components/tournament/club-finder";
@@ -14,7 +14,7 @@ const pct = (x: number | undefined) => `${Math.round(100 * (x ?? 0))}%`;
 const divisionHref = (base: string, x: { gender: string; ageGroup: string; bracket: string }) =>
   `${base}?${new URLSearchParams({ view: "divisions", gender: x.gender, age: x.ageGroup, bracket: x.bracket })}`;
 const shortDay = (d: string, lang: Locale) => formatDates(d, null, lang).replace(/,? \d{4}$/, "");
-const nameOf = (t: PredTeam) => (t.teamId !== null ? getTeamName(t.teamId) : t.team);
+const nameOf = (t: PredTeam) => (t.teamId !== null ? getEventData().team(t.teamId)?.name ?? t.team : t.team);
 
 const ageSpan = (teams: PlanTeam[]) => {
   const n = [...new Set(teams.map((t) => t.ageGroup))].sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));

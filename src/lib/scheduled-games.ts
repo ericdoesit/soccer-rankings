@@ -3,30 +3,14 @@
  * schedules by scripts/import-schedule-xlsx.py and scripts/pipeline/export-site-data.ts) and their
  * win / draw / loss chances from the same model as the event predictions (src/lib/predict.ts).
  */
-import fs from "fs";
-import path from "path";
-import { getDataSet, getHomeRank } from "./data";
-import { AGE_ORDER, clubSlugFor, getListedRank } from "./explore";
-import { forEvent, isNationalEvent, outcomeModel, type Outcome } from "./predict";
+import { AGE_ORDER } from "./explore";
+import { getEventData, pairKey } from "./event-data";
+import { forEvent, isNationalEvent, type Outcome } from "./predict";
+import { getScheduledGames, type ScheduledGame } from "./schedule-file";
 import type { PredGroup, PredMatch, PredTeam } from "./events";
 
-export interface ScheduledGame {
-  id: number; date: string; time: string; home: string; away: string;
-  location: string; division: string; event: string;
-  homeTeamId: number | null; awayTeamId: number | null;
-}
-
-const FILE = path.join(process.cwd(), "data", "site", "upcoming-games.json");
-let cached: { mtime: number; games: ScheduledGame[] } | null = null;
-
-/** every scheduled game, soonest first (re-read when the file changes) */
-export function getScheduledGames(): ScheduledGame[] {
-  try {
-    const mtime = fs.statSync(FILE).mtimeMs;
-    if (!cached || cached.mtime !== mtime) cached = { mtime, games: JSON.parse(fs.readFileSync(FILE, "utf8")) as ScheduledGame[] };
-    return cached.games;
-  } catch { return []; }
-}
+export type { ScheduledGame };
+export { getScheduledGames };
 
 let counts: { games: ScheduledGame[]; byEvent: Map<string, number> } | null = null;
 function eventCounts(): Map<string, number> {
@@ -57,17 +41,7 @@ export function scheduledGamesForEvent(eventName: string): ScheduledGame[] {
   return getScheduledGames().filter((g) => sameEvent(name, g.event.trim().toLowerCase()));
 }
 
-type Model = { data: unknown; rating: Map<number, number>; fn: (a: number, b: number) => Outcome };
-let model: Model | null = null;
-function getModel(): Model {
-  const ds = getDataSet();
-  if (!model || model.data !== ds) {
-    const rating = new Map(ds.rankings.map((r) => [r.teamId, r.score]));
-    const since = new Date(Date.now() - 455 * 864e5).toISOString().slice(0, 10);
-    model = { data: ds, rating, fn: outcomeModel(ds.games.filter((g) => g.status === "completed") as never, rating, since) };
-  }
-  return model;
-}
+const getModel = () => { const d = getEventData(); return { data: d.source, rating: d.rating, fn: d.chances }; };
 
 /** win / draw / loss chances for the home team, or null when a team is unknown or has no rating */
 export function scheduledChances(g: ScheduledGame): Outcome | null {
@@ -140,9 +114,7 @@ const ageIdx = (a: string) => { const i = AGE_ORDER.indexOf(a); return i < 0 ? 9
 /** the event organized like a tournament page: one section per age group, a card per flight with its teams and games */
 export function scheduledEventView(eventName: string): ScheduledEventView {
   const games = scheduledGamesForEvent(eventName);
-  const ds = getDataSet();
-  const teamById = new Map(ds.teams.map((t) => [t.id, t]));
-  const rating = getModel().rating;
+  const { team: teamOf, rating } = getEventData();
   const byDiv = new Map<string, ScheduledGame[]>();
   for (const g of games) byDiv.set(g.division, [...(byDiv.get(g.division) ?? []), g]);
   const groups = new Map<string, ScheduledAgeGroup>();
@@ -158,11 +130,11 @@ export function scheduledEventView(eventName: string): ScheduledEventView {
     }
     const teams: ScheduledDivisionTeam[] = [...sides].map(([name, ids]) => {
       const id = ids.size ? [...ids].sort((a, b) => b[1] - a[1])[0][0] : null;
-      const team = id !== null ? teamById.get(id) : undefined;
-      const westRank = id !== null ? getListedRank(id) : null;
-      const homeRankNum = id !== null && westRank === null ? getHomeRank(id) : null;
+      const team = id !== null ? teamOf(id) : undefined;
+      const westRank = team?.listedRank ?? null;
+      const homeRankNum = team && westRank === null ? team.homeRank : null;
       return { key: id !== null ? `id:${id}` : `name:${name}`, name: team?.name ?? name, teamId: id, club: team?.club ?? null,
-        clubSlug: team?.clubVerified && team.club ? clubSlugFor(team.club) : null,
+        clubSlug: team?.clubVerified && team.club ? team.slug : null,
         rating: id !== null ? rating.get(id) ?? null : null, westRank, homeRank: homeRankNum !== null && team ? `${team.state} #${homeRankNum}` : null };
     }).sort((a, b) => (a.rating === null && b.rating === null ? 0 : a.rating === null ? 1 : b.rating === null ? -1 : b.rating - a.rating) || a.name.localeCompare(b.name));
     for (const t of teams) seen.add(t.key);
@@ -237,20 +209,17 @@ function pools(games: ScheduledGame[]): ScheduledGame[][] {
 let resultIndex: { data: unknown; byPair: Map<string, Array<{ date: string; home: number; hs: number; as: number }>> } | null = null;
 export function scheduledResult(g: ScheduledGame): { home: number; away: number } | null {
   if (g.homeTeamId === null || g.awayTeamId === null) return null;
-  const ds = getDataSet();
-  const key = (a: number, b: number) => (a < b ? `${a}|${b}` : `${b}|${a}`);
-  if (!resultIndex || resultIndex.data !== ds) {
-    const wanted = new Set(getScheduledGames().filter((x) => x.homeTeamId !== null && x.awayTeamId !== null).map((x) => key(x.homeTeamId!, x.awayTeamId!)));
+  const { source, results } = getEventData();
+  if (!resultIndex || resultIndex.data !== source) {
     const byPair = new Map<string, Array<{ date: string; home: number; hs: number; as: number }>>();
-    for (const r of ds.games) {
-      const k = key(r.team1Id, r.team2Id);
-      if (r.status !== "completed" || !wanted.has(k)) continue;
-      byPair.set(k, [...(byPair.get(k) ?? []), { date: r.date, home: r.team1Id, hs: r.team1Score, as: r.team2Score }]);
+    for (const [home, away, hs, as, date] of results) {
+      const k = pairKey(home, away);
+      byPair.set(k, [...(byPair.get(k) ?? []), { date, home, hs, as }]);
     }
-    resultIndex = { data: ds, byPair };
+    resultIndex = { data: source, byPair };
   }
   const day = Date.parse(g.date);
-  const r = resultIndex.byPair.get(key(g.homeTeamId, g.awayTeamId))?.find((x) => Math.abs(Date.parse(x.date) - day) <= 864e5);
+  const r = resultIndex.byPair.get(pairKey(g.homeTeamId, g.awayTeamId))?.find((x) => Math.abs(Date.parse(x.date) - day) <= 864e5);
   return r ? (r.home === g.homeTeamId ? { home: r.hs, away: r.as } : { home: r.as, away: r.hs }) : null;
 }
 
@@ -300,7 +269,7 @@ export function scheduledGroupPredictions(d: ScheduledDivision): PredGroup[] {
   const event = d.games[0]?.event ?? "", cacheKey = `${event}|${d.label}`;
   const hit = predictionCache.byLabel.get(cacheKey);
   if (hit) return hit;
-  const teamById = new Map(getDataSet().teams.map((t) => [t.id, t]));
+  const teamOf = getEventData().team;
   const rating = model.rating;
   const fn = forEvent(model.fn, event, d.games[0]?.date);
   const median = divisionMedian(d.label);
@@ -312,7 +281,7 @@ export function scheduledGroupPredictions(d: ScheduledDivision): PredGroup[] {
       const key = teamId !== null ? `id:${teamId}` : `name:${name}`;
       let e = entries.get(key);
       if (!e) {
-        const t = teamId !== null ? teamById.get(teamId) : undefined;
+        const t = teamId !== null ? teamOf(teamId) : undefined;
         const display = t?.name ?? name;
         const r = teamId !== null ? rating.get(teamId) ?? null : null;
         e = { rating: r ?? median, pred: { club: display, team: display, label: display, teamId, matchedName: t?.sourceName ?? null,
@@ -343,16 +312,17 @@ export function scheduledGroupPredictions(d: ScheduledDivision): PredGroup[] {
       const o = r ? { win: Number(r.home > r.away), draw: Number(r.home === r.away) } : fn(mid + (a.rating - mid) * keep, mid + (b.rating - mid) * keep);
       return { i: index.get(a)!, j: index.get(b)!, win: o.win, draw: o.draw };
     });
+    const n = list.length, p = new Int32Array(n);
     for (let k = 0; k < RUNS; k++) {
-      const p = new Array(list.length).fill(0);
+      p.fill(0);
       for (const { i, j, win, draw } of plays) {
         const x = random();
         if (x < win) p[i] += 3; else if (x < win + draw) { p[i]++; p[j]++; } else p[j] += 3;
       }
-      const top = Math.max(...p);
-      const leaders = p.flatMap((v, i) => (v === top ? [i] : []));
-      firsts[leaders[Math.floor(random() * leaders.length)]]++;
-      p.forEach((v, i) => (points[i] += v));
+      let top = 0, tied = 0;
+      for (let i = 0; i < n; i++) { points[i] += p[i]; if (p[i] > top) { top = p[i]; tied = 1; } else if (p[i] === top) tied++; }
+      let pick = Math.floor(random() * tied);
+      for (let i = 0; i < n; i++) if (p[i] === top && pick-- === 0) { firsts[i]++; break; }
     }
     list.forEach((e, i) => { e.pred.winGroup = firsts[i] / RUNS; e.pred.expPoints = points[i] / RUNS; });
     const matches: PredMatch[] = sides.map(({ g, a, b }) => {
