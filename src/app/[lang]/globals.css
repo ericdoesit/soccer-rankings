@@ -439,17 +439,11 @@ main table tbody tr:last-child { border-bottom-width: 0; }
   max-width: 280px;
   box-shadow: var(--surface-shadow);
 }
-/* key findings: big number + caption (Pitfalls .insight-row / .insight) */
+/* key findings: big number + caption, straight on the card (no box inside a box) */
 .insight-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 0.75rem;
-}
-.insight {
-  background: var(--background);
-  border: 1px solid var(--surface-line);
-  border-radius: 16px;
-  padding: 1.25rem 1.25rem 1.1rem;
+  gap: 1.75rem 2rem;
 }
 .insight .i-num {
   font-family: var(--font-display);
