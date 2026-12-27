@@ -14,6 +14,7 @@ import { prettyEventName } from "@/lib/event-name";
 import { isNationalEvent } from "@/lib/predict";
 import { CLUB_FIRST_TEAMS } from "@/lib/event-clubs";
 import { PlanClubView, PlanFavorites } from "./plan-views";
+import { PENDING_SCHEDULES, type PendingSchedule } from "@/lib/pending-schedules";
 
 type L = { t: T; lang: Locale };
 
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/events/[id
   const p = getPrediction(eventId);
   const ev = p ? null : getUpcomingEvents().events.find((e) => e.id === eventId);
   const name = p?.event.name ?? (ev && scheduledGamesForEvent(ev.name).length ? ev.name : null);
+  if (!name && ev && PENDING_SCHEDULES[eventId]) return { title: `${prettyEventName(ev.name)} · Youth Soccer Rankings` };
   return { title: name ? `${t("{e} predictions", { e: name })} · Youth Soccer Rankings` : `${t("Event")} · Youth Soccer Rankings` };
 }
 
@@ -167,6 +169,43 @@ function ScheduledMatchRow({ g, l }: { g: ScheduledGame; l: L }) {
 }
 
 const PAGE_SIZE = 300;
+
+/** an event whose schedule isn't out yet: its key dates and last year's results */
+function PendingEvent({ ev, s, l }: { ev: UpcomingEvent; s: PendingSchedule; l: L }) {
+  const { t, lang } = l;
+  const place = ev.city ? `${ev.city}, ${ev.state}` : ev.state;
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">&larr; {t("Upcoming events")}</Link>
+      <h1 className="display mt-2 mb-2">{prettyEventName(ev.name)}</h1>
+      <p className="lowbrow mb-4">{formatDates(ev.start, ev.end, lang)} · {place}</p>
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        {ev.kind !== "Tournament" && <Badge variant="secondary">{t(ev.kind)}</Badge>}
+        <TrackEventButton event={{ id: ev.id, name: prettyEventName(ev.name), start: ev.start, end: ev.end, place }} />
+      </div>
+      <Card>
+        <CardHeader><CardTitle className="heading-sm">{t("The schedule isn't out yet")}</CardTitle></CardHeader>
+        <CardContent className="text-sm">
+          <p className="max-w-3xl text-muted-foreground">
+            {t("The organizer expects to publish it around {d}. Once we load it, this page will show the clubs, divisions, games and predictions.", { d: formatDates(s.scheduleDue, s.scheduleDue, lang) })}
+          </p>
+          <dl className="mt-4 max-w-md divide-y divide-[var(--surface-line)]">
+            {s.dates.map(([label, d]) => (
+              <div key={label} className="flex justify-between gap-4 py-2.5">
+                <dt>{t(label)}</dt>
+                <dd className="tabular-nums text-muted-foreground">{formatDates(d, d, lang)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-xs text-muted-foreground">{t("The organizer marks these dates as tentative.")}</p>
+          {s.lastEdition && (
+            <p className="mt-4"><Link href={`/tournament/${encodeURIComponent(s.lastEdition)}`} className="text-primary hover:underline">{t("See last year's results")}</Link></p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEventView; sp: { view?: string; club?: string; gender?: string; age?: string; bracket?: string; page?: string }; l: L }) {
   const { t, lang } = l;
@@ -566,6 +605,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
     // no predictions file yet: an event with a collected schedule gets a tournament-style page
     const ev = getUpcomingEvents().events.find((x) => x.id === eventId);
     const v = ev ? scheduledEventView(ev.name) : null;
+    if (ev && !v?.games.length && PENDING_SCHEDULES[eventId]) return <PendingEvent ev={ev} s={PENDING_SCHEDULES[eventId]} l={l} />;
     if (!ev || !v || v.games.length === 0) notFound();
     const sp = (await searchParams) as { view?: string; club?: string; gender?: string; age?: string; bracket?: string; page?: string };
     return <ScheduledEvent ev={ev} v={v} sp={sp} l={l} />;

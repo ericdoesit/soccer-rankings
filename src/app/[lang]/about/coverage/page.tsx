@@ -55,7 +55,7 @@ export default async function CoveragePage({ params }: PageProps<"/[lang]/about/
             <h2 className="heading-sm mb-3">{t("What we count")}</h2>
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("A rating is only as good as the games behind it. We don't rate a league on its own: league games, local leagues, tournaments, showcases and State Cups all go into one rating, so a team that plays a weekend showcase against a team from another league connects the two leagues.")}</p>
-              <p>{t("We leave out recreational programs: in-house town and parish leagues, AYSO, and the recreation tiers of larger leagues. Their teams aren't picked by tryout, so their games would distort the ratings of competitive teams. A few examples we don't count: Mother Lode Youth Soccer League, Capital Soccer Alliance, and the NorCal Super Rec League and Cup.")}</p>
+              <p>{t("We leave out recreational programs: in-house town and parish leagues, AYSO's regular season, and the recreation tiers of larger leagues. Their teams aren't picked by tryout, so their games would distort the ratings of competitive teams. A few examples we don't count: Mother Lode Youth Soccer League, Capital Soccer Alliance, and the NorCal Super Rec League and Cup. AYSO teams that play in competitive leagues or open tournaments, such as S1 Alliance and AYSO United, do count.")}</p>
             </div>
 
             <div className="mt-8">

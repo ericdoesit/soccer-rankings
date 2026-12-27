@@ -10,6 +10,7 @@ import { SCOPE } from "@/lib/scope";
 import { PageHeader, PAGE_WRAP } from "@/components/page-header";
 import { tFor } from "@/lib/i18n";
 import { prettyEventName } from "@/lib/event-name";
+import { PENDING_SCHEDULES } from "@/lib/pending-schedules";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/events">) {
   const { t } = await tFor(params);
@@ -95,10 +96,10 @@ export default async function EventsPage({ params, searchParams }: PageProps<"/[
                       {e.datesTentative && <Badge variant="outline">{t("Tentative")}</Badge>}
                       {e.lastEditionGames ? <span className="text-xs text-muted-foreground">{t("last time {n} games", { n: e.lastEditionGames.toLocaleString() })}</span> : null}
                       {hasEventPage(e) && <Badge>{t("Predictions")}</Badge>}
-                      {hasEventPage(e) && <span className="row-arrow ml-auto" aria-hidden><ChevronRight strokeWidth={2} /></span>}
+                      {(hasEventPage(e) || PENDING_SCHEDULES[e.id]) && <span className="row-arrow ml-auto" aria-hidden><ChevronRight strokeWidth={2} /></span>}
                     </div>
                   );
-                  return hasEventPage(e)
+                  return hasEventPage(e) || PENDING_SCHEDULES[e.id]
                     ? <Link key={e.id} href={`/events/${e.id}`} className="group block">{row}</Link>
                     : <div key={e.id}>{row}</div>;
                 })}
