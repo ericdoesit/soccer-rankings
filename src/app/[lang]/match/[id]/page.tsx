@@ -5,6 +5,7 @@ import { clubSlugFor, stateRankLabel } from "@/lib/explore";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { tFor, type Locale } from "@/lib/i18n";
+import { CLUB_NOTE } from "@/lib/club-note";
 import { prettyEventName } from "@/lib/event-name";
 
 function FormBadge({ result, lang }: { result: "W" | "L" | "D"; lang: Locale }) {
@@ -76,7 +77,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
                     href={`/club/${t1ClubSlug}`}
                     className="hover:text-primary transition-colors"
                   >
-                    {match.team1.club}
+                    {match.team1.club}{match.team1.clubLikely && <span title={t(CLUB_NOTE)}>*</span>}
                   </Link>
                 ) : (
                   <span>{match.team1.clubVerified ? match.team1.club : t("Club not listed")}</span>
@@ -119,7 +120,7 @@ export default async function MatchPage({ params }: PageProps<"/[lang]/match/[id
                     href={`/club/${t2ClubSlug}`}
                     className="hover:text-primary transition-colors"
                   >
-                    {match.team2.club}
+                    {match.team2.club}{match.team2.clubLikely && <span title={t(CLUB_NOTE)}>*</span>}
                   </Link>
                 ) : (
                   <span>{match.team2.clubVerified ? match.team2.club : t("Club not listed")}</span>

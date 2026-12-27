@@ -21,6 +21,8 @@ export interface Team {
   otherExtTeamIds?: number[];
   /** true when the club comes from a club directory, a league club list or a club-name match */
   clubVerified?: boolean;
+  /** the club is our best match from home fields or sister teams, not named by a source: shown with an asterisk */
+  clubLikely?: boolean;
   /** played a tracked competition (src/lib/directory/tracked.ts) in the last 15 months: listed from fewer games */
   tracked?: boolean;
   /** the tracked competitions that qualified it ("N1", "State Cup", …) */

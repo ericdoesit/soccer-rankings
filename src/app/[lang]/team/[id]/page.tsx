@@ -16,6 +16,7 @@ import { getUpcomingGames } from "@/lib/upcoming-games";
 import { FollowButton } from "@/components/follow-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { numberLocale, tFor } from "@/lib/i18n";
+import { CLUB_NOTE } from "@/lib/club-note";
 import { reasonT } from "@/lib/reason-text";
 import { prettyEventName } from "@/lib/event-name";
 
@@ -102,7 +103,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
             <p className="lead mt-3">
               {team.clubVerified ? (
                 <>
-                  <Link href={clubHref} className="hover:text-primary transition-colors">{team.club}</Link>
+                  <Link href={clubHref} className="hover:text-primary transition-colors">{team.club}</Link>{team.clubLikely && <span title={t(CLUB_NOTE)}>*</span>}
                   {locHref && <> &middot; <Link href={locHref} className="hover:text-primary transition-colors">{clubInfo!.location}</Link></>}
                 </>
               ) : (
@@ -213,7 +214,8 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
               <p className="lowbrow">{t("Club")}</p>
               {team.clubVerified ? (
                 <>
-                  <p className="mt-1"><Link href={clubHref} className="hover:text-primary">{team.club}</Link></p>
+                  <p className="mt-1"><Link href={clubHref} className="hover:text-primary">{team.club}</Link>{team.clubLikely && "*"}</p>
+                  {team.clubLikely && <p className="mt-1 text-xs text-muted-foreground">* {t(CLUB_NOTE)}</p>}
                   {locHref && (
                     <p className="lead mt-3">
                       {t("Location:")} <Link href={locHref} className="text-foreground hover:text-primary">{clubInfo!.location}</Link>

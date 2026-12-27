@@ -217,6 +217,7 @@ export const ES: Record<string, string> = {
   "schedule too weak (bottom 20% of its age group)": "calendario demasiado débil (20% más bajo de su categoría)",
   "not enough games": "no tiene suficientes partidos",
   "Club not listed": "Club no registrado",
+  "Our best match for this club, not confirmed yet. If it's wrong, send us a correction.": "Es el club que mejor coincide según nuestros datos; aún no está confirmado. Si es incorrecto, envíanos una corrección.",
   "possibly {c}": "posiblemente {c}",
   "Rating": "Calificación",
   "West": "Oeste",

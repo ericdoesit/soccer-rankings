@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnHeading } from "@/components/column-heading";
+import { CLUB_NOTE } from "@/lib/club-note";
 import { TIP } from "@/lib/heading-tips";
 import { useState, useEffect } from "react";
 import { Arrow, Check } from "@/components/marks";
@@ -46,6 +47,7 @@ interface RankedTeam {
   name: string;
   club: string;
   clubVerified?: boolean;
+  clubLikely?: boolean;
   state: string;
   ageGroup: string;
   gender: string;
@@ -62,6 +64,9 @@ interface RankedTeam {
   program?: string;
   proven: { cross: Rec; range: [number, number] | null } | null;
 }
+
+/** no source names this team under the club: marked with an asterisk */
+const clubUnsure = (team: RankedTeam) => !team.clubVerified || !!team.clubLikely;
 
 /** Places the rankings filter offers: the site's scope (src/lib/scope.ts) and its areas. */
 export const REGIONS = [
@@ -384,7 +389,7 @@ export function RankingsExplorer({
                           {team.proven && <span className="shrink-0 sm:hidden"><ProvenMark p={team.proven} /></span>}
                           <span className="truncate">
                             <span className="sm:hidden">{team.state} · {team.wins}-{team.losses}-{team.draws} · </span>
-                            {team.gamesPlayed} {t("GP")} · {team.club}
+                            {team.gamesPlayed} {t("GP")} · {team.club}{clubUnsure(team) && "*"}
                           </span>
                         </div>
                       </td>
@@ -399,6 +404,7 @@ export function RankingsExplorer({
                         ) : (
                           <span>{team.club}</span>
                         )}
+                        {clubUnsure(team) && <span title={t(CLUB_NOTE)}>*</span>}
                       </td>
                       <td className="px-4 py-2.5 hidden sm:table-cell text-muted-foreground">
                         {team.state}
@@ -419,6 +425,10 @@ export function RankingsExplorer({
             </table>
           </div>
         </CardContent>
+
+        {teams.some(clubUnsure) && (
+          <p className="px-4 py-3 text-xs text-muted-foreground sm:px-6">* {t(CLUB_NOTE)}</p>
+        )}
 
         {/* Pagination */}
         {footer && totalCount > 0 && totalCount <= PAGE_SIZE && (
