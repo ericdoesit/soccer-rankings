@@ -3,7 +3,7 @@
  * schedules by scripts/import-schedule-xlsx.py and scripts/pipeline/export-site-data.ts) and their
  * win / draw / loss chances from the same model as the event predictions (src/lib/predict.ts).
  */
-import { AGE_ORDER } from "./explore";
+import { AGE_ORDER, clubSlugFor } from "./explore";
 import { getEventData, pairKey } from "./event-data";
 import { forEvent, isNationalEvent, type Outcome } from "./predict";
 import { getScheduledGames, type ScheduledGame } from "./schedule-file";
@@ -123,18 +123,21 @@ export function scheduledEventView(eventName: string): ScheduledEventView {
     const { gender, ageGroup, level } = parseDivision(label);
     // teams: the schedule's names, matched to our teams where we can (most appearances win a tie); best rating first
     const sides = new Map<string, Map<number, number>>();
+    const entryClub = new Map<string, string>();
     for (const g of list) for (const [name, id] of [[g.home, g.homeTeamId], [g.away, g.awayTeamId]] as const) {
       const ids = sides.get(name) ?? new Map<number, number>();
       if (id !== null) ids.set(id, (ids.get(id) ?? 0) + 1);
       sides.set(name, ids);
     }
+    for (const g of list) { if (g.homeClub) entryClub.set(g.home, g.homeClub); if (g.awayClub) entryClub.set(g.away, g.awayClub); }
     const teams: ScheduledDivisionTeam[] = [...sides].map(([name, ids]) => {
       const id = ids.size ? [...ids].sort((a, b) => b[1] - a[1])[0][0] : null;
       const team = id !== null ? teamOf(id) : undefined;
       const westRank = team?.listedRank ?? null;
+      const named = team ? null : entryClub.get(name) ?? null;
       const homeRankNum = team && westRank === null ? team.homeRank : null;
-      return { key: id !== null ? `id:${id}` : `name:${name}`, name: team?.name ?? name, teamId: id, club: team?.club ?? null,
-        clubSlug: team?.clubVerified && team.club ? team.slug : null,
+      return { key: id !== null ? `id:${id}` : `name:${name}`, name: team?.name ?? name, teamId: id, club: team?.club ?? named,
+        clubSlug: team ? (team.clubVerified && team.club ? team.slug : null) : named ? clubSlugFor(named) : null,
         rating: id !== null ? rating.get(id) ?? null : null, westRank, homeRank: homeRankNum !== null && team ? `${team.state} #${homeRankNum}` : null };
     }).sort((a, b) => (a.rating === null && b.rating === null ? 0 : a.rating === null ? 1 : b.rating === null ? -1 : b.rating - a.rating) || a.name.localeCompare(b.name));
     for (const t of teams) seen.add(t.key);

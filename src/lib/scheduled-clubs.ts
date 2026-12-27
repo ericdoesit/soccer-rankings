@@ -20,11 +20,13 @@ export function getScheduledClubs(v: ScheduledEventView): { clubs: PlanClub[]; u
   const by = new Map<string, { teams: PlanTeam[]; verified: boolean; state: string; slug: string | null }>();
   for (const g of v.groups) for (const d of g.divisions) for (const tm of d.teams) {
     const i = tm.teamId !== null ? teamOf(tm.teamId) : undefined;
-    const name = i?.club?.trim() || tm.name;
+    // an entry without a team of its own still belongs to the club in its name
+    const own = i ? null : tm.club;
+    const name = i?.club?.trim() || own || tm.name;
     const c = by.get(name) ?? { teams: [], verified: false, state: "", slug: null };
-    c.verified ||= Boolean(i?.clubVerified);
-    c.state ||= i?.state ?? "";
-    c.slug ??= i?.slug ?? null;
+    c.verified ||= Boolean(i?.clubVerified || own);
+    c.state ||= i?.state ?? (own ? "CAS" : "");
+    c.slug ??= i?.slug ?? (own ? tm.clubSlug : null);
     c.teams.push({ key: `${d.label}|${tm.key}`, id: tm.teamId, name: tm.name, gender: g.gender, ageGroup: g.ageGroup, level: d.level || d.label, bracket: d.level, division: d, label: d.label,
       games: d.games.filter((x) => (tm.teamId !== null ? x.homeTeamId === tm.teamId || x.awayTeamId === tm.teamId : x.home === tm.name || x.away === tm.name)),
       stateRank: i?.rankLabel ?? null });

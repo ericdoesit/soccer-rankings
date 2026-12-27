@@ -6,6 +6,8 @@ export interface ScheduledGame {
   id: number; date: string; time: string; home: string; away: string;
   location: string; division: string; event: string;
   homeTeamId: number | null; awayTeamId: number | null;
+  /** the club in the entry's name, for an entry that isn't tied to one team */
+  homeClub?: string; awayClub?: string;
 }
 
 const FILE = path.join(process.cwd(), "data", "site", "upcoming-games.json");
