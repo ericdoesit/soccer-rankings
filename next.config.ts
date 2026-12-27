@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
       { source: "/map", destination: "/socal", permanent: true },
       // Proven became a filter on the rankings table (2026-12-16)
       { source: "/proven", destination: "/rankings?proven=1", permanent: false },
+      // Legends FC is listed by region, as on the club's own site (2026-12-27)
+      { source: "/club/legends-fc-ca", destination: "/club/legends-fc-inland-empire", permanent: true },
+      { source: "/club/legends-fc-santa-clarita", destination: "/club/legends-fc-santa-clarita-valley", permanent: true },
+      { source: "/club/legends-fc-del-mar", destination: "/club/legends-fc-san-diego-del-mar", permanent: true },
+      { source: "/club/legends-fc-sj", destination: "/club/legends-fc-norcal", permanent: true },
+      { source: "/club/legends-fc-wa", destination: "/club/legends-fc-washington", permanent: true },
     ];
   },
   outputFileTracingIncludes: {
