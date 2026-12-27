@@ -4,7 +4,7 @@
  * scripts/build-precomputed.ts writes these with the compute functions below.
  */
 import { areaBySlug, getArea, getClubRow, getLeague, sortLeagues, type Area } from "./explore";
-import { getLeagueRankings, type LeagueRankRow } from "./league-rankings";
+import { getLeagueRankings, type LeagueRankRow, type LeagueTiers } from "./league-rankings";
 import type { LeagueDef } from "./directory/leagues";
 import { readPrecomputed } from "./precomputed";
 import { inScopeState } from "./scope";
@@ -21,7 +21,7 @@ export interface LeaguePage {
   slug: string; name: string; kind: "league" | "cup"; tier: string | null; def: LeagueDef | null;
   seasons: Array<{ season: string; events: string[] }>;
   clubs: LeaguePageClub[];
-  rankings: { season: string; events: string[]; groups: Record<string, LeagueRankRow[]>; unrated: number } | null;
+  rankings: { season: string; events: string[]; groups: Record<string, LeagueRankRow[]>; unrated: number; tiers?: LeagueTiers } | null;
 }
 
 export function computeLeaguePage(slug: string): LeaguePage | null {
@@ -45,7 +45,7 @@ export function computeLeaguePage(slug: string): LeaguePage | null {
     slug: league.slug, name: league.name, kind: league.kind, tier: league.tier, def: league.def,
     seasons: league.seasons.map((s) => ({ season: s.season, events: s.events })),
     clubs,
-    rankings: lr ? { season: lr.season, events: lr.events, groups: Object.fromEntries(lr.groups), unrated: lr.unrated } : null,
+    rankings: lr ? { season: lr.season, events: lr.events, groups: Object.fromEntries(lr.groups), unrated: lr.unrated, ...(lr.tiers ? { tiers: lr.tiers } : {}) } : null,
   };
 }
 

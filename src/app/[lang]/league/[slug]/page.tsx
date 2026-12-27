@@ -10,6 +10,7 @@ import { getLeaguePage } from "@/lib/page-data";
 import { SCOPE } from "@/lib/scope";
 import { getLeagueAccuracy } from "@/lib/league-accuracy";
 import { PredictionAccuracy } from "@/components/league/prediction-accuracy";
+import { LeagueTierSection } from "@/components/league/league-tiers";
 import { LeagueClubTable, LeagueTeamTable } from "@/components/league/league-tables";
 import { chip } from "@/lib/ui-classes";
 import { numberLocale, tFor } from "@/lib/i18n";
@@ -114,6 +115,8 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
         {league.seasons.length > 1 && <> ({t("earlier seasons:")} {league.seasons.slice(1).map((s) => s.season).join(", ")})</>}
       </p>
 
+      {lr?.tiers && !area && <LeagueTierSection tiers={lr.tiers} t={t} />}
+
       {accuracy && <PredictionAccuracy acc={accuracy} leagueName={league.name} l={l} />}
 
       {lr && ranked.length > 0 && (
@@ -132,7 +135,7 @@ export default async function LeaguePage({ params, searchParams }: PageProps<"/[
             </div>
             {levels.length > 1 && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted-foreground">{t("Flight:")}</span>
+                <span className="text-xs text-muted-foreground">{lr.tiers ? t("Tier:") : t("Flight:")}</span>
                 <Link href={rankHref(age!, gender!)} scroll={false} className={pill(!level)}>{t("All")}</Link>
                 {levels.map((l) => <Link key={l} href={rankHref(age!, gender!, l)} scroll={false} className={pill(l === level)}>{l}</Link>)}
                 {level && <span className="text-xs text-muted-foreground">{t("# is the team's place among all {age} {g} in the league", { age: age ?? "", g: t(gender.toLowerCase()) })}</span>}

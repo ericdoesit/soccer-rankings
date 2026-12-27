@@ -16,6 +16,7 @@ import {
 /** Local leagues with their own page. */
 export const LEAGUE_PAGES: Array<[href: string, label: string]> = [
   ["/league/socal-soccer-league#rankings", "SoCal Soccer League"],
+  ["/league/n1-west-3-socal", "SoCal N1"],
   ["/league/norcal-premier#rankings", "NorCal Premier"],
   ["/league/coast-soccer-league#rankings", "Coast Soccer League (CSL)"],
 ];
