@@ -13,7 +13,7 @@
  * last flight.
  */
 import { getDataSet, leagueFamily, RANK_RULES } from "./data";
-import { outcomeModel, type Outcome } from "./predict";
+import { chances, evidenceWeights, type Outcome } from "./predict";
 
 const SEASON_END = 2027; // 2026-27: U## = 2027 − birth year (school-year age groups)
 
@@ -129,15 +129,11 @@ export function leagueLevels(ageGroup: string, gender: string): Array<{ league: 
     .sort((a, b) => b.median - a.median);
 }
 
-let modelCache: { data: object; predict: ReturnType<typeof outcomeModel> } | null = null;
-function predictor() {
+let weightCache: { data: object; weight: Map<number, number> } | null = null;
+function evidence() {
   const data = getDataSet();
-  if (modelCache?.data !== data) {
-    const rating = new Map(data.rankings.map((r) => [r.teamId, r.score]));
-    const since = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
-    modelCache = { data, predict: outcomeModel(data.games.filter((g) => g.status === "completed"), rating, since) };
-  }
-  return modelCache.predict;
+  if (weightCache?.data !== data) weightCache = { data, weight: evidenceWeights(data.games.filter((g) => g.status === "completed" && g.date)) };
+  return weightCache.weight;
 }
 
 /** flight names, strongest first, as youth tournaments label them */
@@ -156,11 +152,12 @@ const flightName = (f: number) => FLIGHT_NAMES[f] ?? `Flight ${f + 1}`;
  * mode "mixed": one ladder across leagues. mode "league": each league seeded on its own.
  */
 export function planFlights(teams: PlanTeam[], size: number, mode: "mixed" | "league", ageGroup: string, gender: string): PlannedFlight[] {
-  const predict = predictor();
+  const weight = evidence();
+  const w = (t: PlanTeam) => (t.id !== undefined ? weight.get(t.id) : undefined);
   const levels = leagueLevels(ageGroup, gender);
   const levelOf = (r: number) => levels.length ? levels.reduce((b, x) => (Math.abs(x.median - r) < Math.abs(b.median - r) ? x : b)).league : null;
   const game = (a: PlanTeam, b: PlanTeam, stage: string): PlannedGame => {
-    const o = predict(a.rating, b.rating);
+    const o = chances(a.rating, b.rating, w(a), w(b));
     return { a: a.name, b: b.name, stage, margin: Math.round((a.rating - b.rating) * 10) / 10,
       outcome: { win: Math.round(o.win * 100) / 100, draw: Math.round(o.draw * 100) / 100, loss: Math.round(o.loss * 100) / 100, margin: o.margin } };
   };

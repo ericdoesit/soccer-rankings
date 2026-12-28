@@ -147,9 +147,10 @@ function build(data: DataSet): ExploreIndex {
   const listedRank = new Map<number, number>();
   {
     const groups = new Map<string, Array<{ id: number; score: number }>>();
-    for (const t of teams) {
-      const r = rankBy.get(t.id);
-      if (!r || !isListedTeam(t)) continue;
+    // in the order of the ratings list, so equal ratings are numbered as on /rankings
+    for (const r of rankings) {
+      const t = teamById.get(r.teamId);
+      if (!t || !isListedTeam(t)) continue;
       const k = `${t.ageGroup}|${t.gender}`;
       groups.set(k, [...(groups.get(k) ?? []), { id: t.id, score: r.score }]);
     }

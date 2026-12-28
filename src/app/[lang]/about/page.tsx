@@ -24,6 +24,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{rich(t("Youth Soccer Rankings rates competitive youth club teams in California. Each team has a rating measured in **goals**. To predict the goal difference when two teams play, subtract one team's rating from the other's."))}</p>
               <p>{t("For example, if Team A has a rating of 3.6 and Team B has a rating of 1.5, expect Team A to win by about 2 goals. Compare teams within the same age group and gender, since older age groups sit higher on the shared rating scale.")}</p>
+              <p>{rich(t("**Ranks are estimates.** The small numbers beside a rank, such as 40–75, are the places the team could likely hold. We rated every team twice, each time from a random half of the games, to see how far a rating can be off. The fewer recent games a team has, the wider its range."))}</p>
               <p>{t("The date of the latest update is at the bottom of every page.")}</p>
             </div>
           </CardContent>
@@ -51,6 +52,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
               <p>{t("A rating system is only as good as its predictions. Flipping a coin picks the winner half the time; no system gets close to every game, because soccer has a lot of chance in it.")}</p>
               <p>{rich(t("To test ours, each week from November 2 to December 13, 2026 we rated teams using only games played before that Monday, then predicted that week's games involving California teams: 24,399 games. The higher-rated team won **77% of the games that weren't draws**, and about 90% when it was favored by 2 goals or more."))}</p>
+              <p>{t("Win chances also count how many recent games are behind both ratings: a gap between two teams with few games counts for less.")}</p>
               <p>{t("National events are harder, because they bring together teams from groups that rarely play each other. At the 2026 MLS NEXT Cup the league ties raised the share of winners picked in the U13/U14 Championship from 69% to 76%, and halved the average miss on the goal margin in the Homegrown brackets, from 3.9 to 1.8 goals.")}</p>
               <p><Link href="/predictions#record" className="font-medium text-foreground underline underline-offset-2">{t("See how our picks did at recent events")}</Link></p>
             </div>

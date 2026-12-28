@@ -3,7 +3,7 @@ import { TIP } from "@/lib/heading-tips";
 import { leagueSlugForEvent } from "@/lib/explore";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTeamById, getVisitingIds, getHomeRank } from "@/lib/data";
+import { getTeamById, getVisitingIds, getHomeRank, getRankRange } from "@/lib/data";
 import { getTeamContext } from "@/lib/team-context";
 import { getListedRank, getTeamClubInfo } from "@/lib/explore";
 import { STATE_NAMES } from "@/lib/directory/geo";
@@ -57,6 +57,8 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
   const visiting = westRank === null && getVisitingIds().has(team.id);
   // …and its rank in its own state
   const homeRank = westRank === null ? getHomeRank(team.id) : null;
+  const range = westRank !== null || homeRank !== null ? getRankRange(team) : null;
+  const likely = range && range[0] !== range[1] && <p className="mt-1 text-xs text-muted-foreground">{t("likely {a}–{b}", { a: range[0], b: range[1] })}</p>;
   const ctx = getTeamContext(team.extTeamId, !!team.clubVerified);
   // club page and location (chapter) for clubs with several locations
   const clubInfo = team.clubVerified ? getTeamClubInfo(team.id, team.club, team.name) : null;
@@ -130,11 +132,13 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
                 <>
                   <p className="text-2xl font-bold">#{westRank}</p>
                   <p className="lowbrow mt-1">{t("California")} {team.ageGroup} {G(team.gender)}</p>
+                  {likely}
                 </>
               ) : homeRank !== null ? (
                 <>
                   <p className="text-2xl font-bold">#{homeRank}</p>
                   <p className="lowbrow mt-1">{STATE_NAMES[team.state as keyof typeof STATE_NAMES]} {team.ageGroup} {G(team.gender)}</p>
+                  {likely}
                   {visiting && <p className="mt-1 text-xs text-muted-foreground">{t("Visiting: plays California events")}</p>}
                 </>
               ) : visiting ? (

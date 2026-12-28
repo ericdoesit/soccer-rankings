@@ -14,7 +14,7 @@ export const TIP = {
   pts: "Points in this group: 3 for a win, 1 for a draw.",
   placeGroup: "Place in this group: most points first, then best goal difference.",
   placeList: "Place in this list: the highest rating is first.",
-  placeRanking: "Rank in this age group and gender: the highest rating is first.",
+  placeRanking: "Rank in this age group and gender: the highest rating is first. The small numbers are the places the team could likely hold, since ratings are estimates.",
   placeStrength: "Place in this list: the strongest club is first.",
   state: "The state the team or club is from. CAS is Southern California and CAN is Northern California.",
   gp: "Games played that count toward the rating.",

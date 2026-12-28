@@ -1,3 +1,5 @@
+import { evidenceWeights } from "./predict";
+import { ratingMargin, rankRanges } from "./rank-range";
 import * as fs from "fs";
 import * as path from "path";
 import { leagueName, type RankingResult } from "./ranking/massey";
@@ -57,6 +59,10 @@ export interface RankedTeam extends Team {
   wins: number;
   losses: number;
   draws: number;
+  /** how many goals the rating could be off either way, 80% sure (rank-range.ts) */
+  margin?: number;
+  /** likely best and worst place, where the list is one age group and gender */
+  rankRange?: [number, number] | null;
   /** a team from outside the site's scope that played in an in-scope event: its state ("AZ"). Listed without a rank number. */
   visiting?: string;
   /** a visiting team's rank among its own state's listed teams of its age and gender (scope.homeStates) */
@@ -240,7 +246,8 @@ function getIndex(): DataIndex {
   }
   visitingBase.sort((a, b) => b.score - a.score);
   // home-state ranks: numbered within state + age group + gender, highest score first
-  const homeBase = buildRankedBase(teams, rankings, teamById, isHomeListed);
+  const evidence = evidenceWeights(completed.filter((g) => g.date));
+  const homeBase = buildRankedBase(teams, rankings, teamById, evidence, isHomeListed);
   const homeRank = new Map<number, number>();
   const counter = new Map<string, number>();
   for (const t of homeBase) {
@@ -251,7 +258,7 @@ function getIndex(): DataIndex {
   }
   for (const v of visitingBase) { const r = homeRank.get(v.id); if (r) v.homeRank = r; }
   const index: DataIndex = { teamById, rankingByTeam, gameById, gamesByTeam, gamesByTournament,
-    rankedBase: buildRankedBase(teams, rankings, teamById), visitingBase, homeBase };
+    rankedBase: buildRankedBase(teams, rankings, teamById, evidence), visitingBase, homeBase };
   indexCache.set(data, index);
   return index;
 }
@@ -339,6 +346,7 @@ function buildRankedBase(
   teams: Team[],
   rankings: DataSet["rankings"],
   teamMap: Map<number, Team>,
+  evidence: Map<number, number>,
   listed: (t: Team | undefined) => boolean = isListedTeam,
 ): RankedTeam[] {
   void teams;
@@ -355,6 +363,7 @@ function buildRankedBase(
         wins: r.wins,
         losses: r.losses,
         draws: r.draws,
+        margin: ratingMargin(evidence.get(r.teamId) ?? 0),
       };
     })
     .sort((a, b) => b.score - a.score);
@@ -473,7 +482,23 @@ export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
   const limit = filter.limit ?? 50;
   let n = 0;
   const ranks = rankedTeams.map((t) => (t.visiting ? 0 : ++n));
-  return rankedTeams.slice(offset, offset + limit).map((t, i) => ({ ...t, rank: ranks[offset + i] }));
+  // likely places: only where the numbers are places in one age group and gender
+  const single = filter.ageGroup && filter.ageGroup !== "All" && filter.gender && filter.gender !== "Both" && !filter.search;
+  const ranges = single ? rankRanges(rankedTeams.filter((t) => !t.visiting)) : null;
+  return rankedTeams.slice(offset, offset + limit).map((t, i) => {
+    const rank = ranks[offset + i];
+    return { ...t, rank, rankRange: ranges && rank ? ranges[rank - 1] : null };
+  });
+}
+
+/** the likely places behind a team's rank on its page: among California's teams, or its own home state's */
+export function getRankRange(team: { id: number; state: string; ageGroup: string; gender: string }): [number, number] | null {
+  const pre = readPrecomputed<RankingsPrecomputed>("rankings"), same = (t: RankedTeam) => t.ageGroup === team.ageGroup && t.gender === team.gender;
+  const list = isHomeState(team.state)
+    ? (pre ? pre.homeStates ?? [] : getIndex().homeBase).filter((t) => t.state === team.state && same(t))
+    : (pre ? pre.base : getIndex().rankedBase).filter(same);
+  const i = list.findIndex((t) => t.id === team.id);
+  return i < 0 ? null : rankRanges(list)[i];
 }
 
 /** visiting teams (src/lib/scope.ts): from outside the scope, played an in-scope event in the last 15 months */

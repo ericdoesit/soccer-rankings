@@ -326,7 +326,7 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
         <CardContent className="text-sm text-muted-foreground space-y-1.5">
           <p>
             <span className="font-semibold text-foreground">{t("How these predictions work.")}</span>{" "}
-            {t("Each match is predicted from the two teams' ratings: we look at how often teams with the same rating gap won, drew or lost in real games over the last 15 months. Each group is then played out 10,000 times to get every team's chance of finishing first.")}
+            {t("Each match is predicted from the two teams' ratings: the chances come from how past games between teams with a similar rating gap ended. Each group is then played out 10,000 times to get every team's chance of finishing first.")}
           </p>
           <p>
             {t("In each game the bar shows the chance the top team wins, a draw, and the bottom team wins.")}{" "}
@@ -634,7 +634,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
       <Card className="mt-6">
         <CardContent className="text-sm text-muted-foreground space-y-1.5">
           <p>
-            <span className="font-semibold text-foreground">{t("How these predictions work.")}</span>{" "}{t("Each match is predicted from the two teams' ratings: we look at how often teams with the same rating gap won, drew or lost in real games over the last 15 months. Each group is then played out 10,000 times to get every team's chance of finishing first.")}
+            <span className="font-semibold text-foreground">{t("How these predictions work.")}</span>{" "}{t("Each match is predicted from the two teams' ratings: the chances come from how past games between teams with a similar rating gap ended. Each group is then played out 10,000 times to get every team's chance of finishing first.")}
           </p>
           <p>
             {t("In each game the bar shows the chance the top team wins, a draw, and the bottom team wins.")}{" "}

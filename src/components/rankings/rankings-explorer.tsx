@@ -57,6 +57,7 @@ interface RankedTeam {
   /** visiting team's state ("AZ"): listed by rating, without a rank number */
   visiting?: string;
   homeRank?: number;
+  rankRange?: [number, number] | null;
   gamesPlayed: number;
   wins: number;
   losses: number;
@@ -349,6 +350,11 @@ export function RankingsExplorer({
                         {team.visiting
                           ? <span className="league-tag whitespace-nowrap" title={t("Visiting team from {s}: played in California events. Shown at its rating, without a California rank; the number is its rank in {s}.", { s: team.visiting })}>{team.visiting}{team.homeRank ? ` #${team.homeRank}` : ""}</span>
                           : team.rank}
+                        {team.rankRange && team.rankRange[0] !== team.rankRange[1] && (
+                          <span className="block whitespace-nowrap text-[10px] font-normal leading-tight text-muted-foreground" title={t("Likely between {a} and {b}: ratings are estimates, and fewer recent games make a wider range.", { a: team.rankRange[0], b: team.rankRange[1] })}>
+                            {team.rankRange[0]}–{team.rankRange[1]}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-2.5">
                         {/* phones: the name stays on one line; the league tag drops to the line below */}

@@ -7,7 +7,7 @@ import fs from "fs";
 import path from "path";
 import { getDataSet, getHomeRank } from "./data";
 import { clubSlugFor, getListedRank, stateRankLabel } from "./explore";
-import { outcomeModel, outcomeTable, type Outcome } from "./predict";
+import { chances, evidenceWeights, type Chances } from "./predict";
 import { readPrecomputed } from "./precomputed";
 import { getScheduledGames, type ScheduledGame } from "./schedule-file";
 
@@ -22,16 +22,17 @@ export interface EventDataFile {
   teams: Record<string, EventTeam>;
   /** every rated team */
   ratings: Record<string, number>;
-  table: Array<[number, { w: number; d: number; l: number }]>;
+  /** evidence behind each rating (predict.ts evidenceWeights) */
+  weights: Record<string, number>;
   /** completed games between two teams that are scheduled to meet: [home id, away id, home score, away score, date] */
   results: Array<[number, number, number, number, string]>;
 }
 export interface EventData {
   source: object; team: (id: number) => EventTeam | undefined; rating: Map<number, number>;
-  chances: (a: number, b: number) => Outcome; results: EventDataFile["results"];
+  /** evidence behind a team's rating */
+  weight: Map<number, number>; chances: Chances; results: EventDataFile["results"];
 }
 
-const DAYS = 455;
 export const pairKey = (a: number, b: number) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const scheduleKey = (games: ScheduledGame[]) => {
   let h = games.length;
@@ -54,8 +55,7 @@ function predictionTeamIds(): number[] {
 export function computeEventData(): EventDataFile {
   const ds = getDataSet(), games = getScheduledGames();
   const rating = new Map(ds.rankings.map((r) => [r.teamId, r.score]));
-  const since = new Date(Date.now() - DAYS * 864e5).toISOString().slice(0, 10);
-  const table = outcomeTable(ds.games.filter((g) => g.status === "completed" && g.date && g.date >= since), (_g, id) => rating.get(id));
+  const weight = evidenceWeights(ds.games.filter((g) => g.status === "completed" && g.date));
   const wanted = new Set<string>(), ids = new Set<number>(predictionTeamIds());
   for (const g of games) {
     for (const id of [g.homeTeamId, g.awayTeamId]) if (id !== null) ids.add(id);
@@ -67,7 +67,7 @@ export function computeEventData(): EventDataFile {
     teams[t.id] = { name: t.name, club: t.club ?? "", clubVerified: Boolean(t.clubVerified), sourceName: t.sourceName ?? null, state: t.state ?? "",
       slug: t.club ? clubSlugFor(t.club) : null, listedRank: getListedRank(t.id), homeRank: getHomeRank(t.id), rankLabel: stateRankLabel(t.id) };
   }
-  return { schedule: scheduleKey(games), teams, ratings: Object.fromEntries(rating), table: [...table],
+  return { schedule: scheduleKey(games), teams, ratings: Object.fromEntries(rating), weights: Object.fromEntries([...weight].map(([id, w]) => [id, Math.round(w * 100) / 100])),
     results: ds.games.filter((g) => g.status === "completed" && wanted.has(pairKey(g.team1Id, g.team2Id))).map((g) => [g.team1Id, g.team2Id, g.team1Score, g.team2Score, g.date]) };
 }
 
@@ -79,7 +79,7 @@ export function getEventData(): EventData {
   const pre = readPrecomputed<EventDataFile>("events");
   if (last && last.file === pre && last.games === games) return last.data;
   let file: EventDataFile;
-  if (pre && pre.schedule === scheduleKey(games)) file = pre;
+  if (pre && pre.weights && pre.schedule === scheduleKey(games)) file = pre;
   else {
     const ds = getDataSet();
     if (!computed || computed.from !== ds || computed.games !== games) computed = { from: ds, games, file: computeEventData() };
@@ -87,7 +87,7 @@ export function getEventData(): EventData {
   }
   if (last && last.file === file && last.games === games) return last.data;
   const rating = new Map(Object.entries(file.ratings).map(([k, v]) => [Number(k), v]));
-  const data: EventData = { source: file, team: (id) => file.teams[id], rating, chances: outcomeModel([], rating, "", new Map(file.table)), results: file.results };
+  const data: EventData = { source: file, team: (id) => file.teams[id], rating, weight: new Map(Object.entries(file.weights).map(([k, v]) => [Number(k), v])), chances, results: file.results };
   last = { file, games, data };
   return data;
 }
