@@ -16,6 +16,7 @@
  */
 import { currentSeason, getDataSet, isListedTeam, RANK_RULES, type DataSet, type Team } from "./data";
 import { clubSlugFor } from "./explore";
+import { isRealClub } from "./names";
 import { readPrecomputed } from "./precomputed";
 
 export const SOCAL_AGES = ["U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19"] as const;
@@ -133,7 +134,7 @@ export function getSoCalClubs(gender: SoCalGender | "All", ageGroup: string | "A
     });
   }
   const minAges = ageGroup === "All" ? MIN_CLUB_AGES : 1;
-  const clubs: SoCalClub[] = [...per].filter(([club, xs]) => xs.length >= minAges && slugOf(club)).map(([club, xs]) => ({
+  const clubs: SoCalClub[] = [...per].filter(([club, xs]) => xs.length >= minAges && isRealClub(club) && slugOf(club)).map(([club, xs]) => ({
     club, slug: slugOf(club)!, rank: 0, strength: Math.round(10 * xs.reduce((s, x) => s + x.percentile, 0) / xs.length) / 10,
     ageGroups: xs.length, teams: teams.get(club) ?? 0,
     best: xs.reduce((a, b) => (b.percentile > a.percentile ? b : a)),

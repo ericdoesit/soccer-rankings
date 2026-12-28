@@ -8,3 +8,8 @@
 export function tidyEventName(name: string): string {
   return name.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, " ").replace(/\s{2,}/g, " ").trim();
 }
+
+/** "Independent - Cal South", "Unattached": a registration label for teams without a club, not a club. */
+export function isRealClub(club: string | null | undefined): club is string {
+  return !!club && !/^(independent\s*[-–]|independents?$|unattached\b|no club\b)/i.test(club.trim());
+}

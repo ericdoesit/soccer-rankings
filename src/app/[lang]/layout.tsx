@@ -71,7 +71,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[var(--surface-line)] px-4 py-8">
             <div>
               <p className="heading-sm text-foreground">
-                {t("Ranked by results.")} <span className="tail">{t("Nothing else.")}</span>
+                {t("Ranked by results.")} <span className="tail">{t("Never by votes.")}</span>
               </p>
               <p className="mt-1 text-xs text-muted-foreground">{t("Data updated {d}", { d: new Date(`${getLastUpdated()}T12:00:00Z`).toLocaleDateString(numberLocale(lang), { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) })}</p>
             </div>

@@ -40,6 +40,8 @@ export interface MasseyConfig {
   leagueTie: number;
   /** league key of a team in a game; default: the competition name without its season */
   leagueOf?: (teamId: number, tournamentName: string) => string | null;
+  /** groups whose average rating is pulled toward a level, as strongly as `weight` games (closed-leagues.ts) */
+  levels?: Array<{ teams: number[]; level: number; weight: number }>;
 }
 
 // Tuned from grid search on 81,588 games (65K train / 16K test):
@@ -230,6 +232,16 @@ export function calculateRankings(
       offDiag[L].set(i, (offDiag[L].get(i) ?? 0) - cfg.leagueTie);
     }
     diagonal = diag2; p = p2;
+  }
+
+  for (const { teams, level, weight } of cfg.levels ?? []) {
+    const idx = teams.map((id) => teamIndex.get(id)).filter((i): i is number => i !== undefined);
+    const w = weight / (idx.length * idx.length);
+    for (const i of idx) {
+      p[i] += (weight * level) / idx.length;
+      diagonal[i] += w;
+      for (const j of idx) if (j !== i) offDiag[i].set(j, (offDiag[i].get(j) ?? 0) + w);
+    }
   }
 
   const ratings = cgSolve(diagonal, offDiag, p, size, n);

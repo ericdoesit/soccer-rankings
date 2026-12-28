@@ -23,7 +23,7 @@ import { seasonEndYear } from "./directory/team-names";
 import { clubMatcher } from "./directory/club-match";
 import { normalizeWebsite } from "./directory/url";
 import { coachFor, coachHintFor } from "./team-coaches";
-import { tidyEventName } from "./names";
+import { isRealClub, tidyEventName } from "./names";
 import { SCOPE, inScopeState } from "./scope";
 
 export interface Area { code: string; slug: string; name: string; short: string }
@@ -205,7 +205,7 @@ function build(data: DataSet): ExploreIndex {
   const clubSlugByName = new Map<string, string>();
   const clubAreaVotes = new Map<string, Map<string, number>>();
   for (const t of teams) {
-    if (!t.clubVerified || !t.club || t.region !== "Region4" || t.ageGroup === "U19+") continue;
+    if (!t.clubVerified || !isRealClub(t.club) || t.region !== "Region4" || t.ageGroup === "U19+") continue;
     if ((lastPlayed.get(t.id) ?? "") < activeSince) continue;
     const key = t.club.toLowerCase();
     let slug = clubSlugByName.get(key);
@@ -255,13 +255,15 @@ function build(data: DataSet): ExploreIndex {
   for (const c of clubs.values()) c.leagues = [...new Set(c.teams.flatMap((t) => t.leagues))];
 
   const areaStats = new Map<string, { leagues: LeagueRow[]; clubs: ClubRow[]; teams: number; ranked: number }>();
+  const areaTeams = teams.filter((t) => t.region === "Region4" && t.ageGroup !== "U19+" && (lastPlayed.get(t.id) ?? "") >= activeSince);
   for (const a of AREAS) {
     const ls = [...leagues.values()].filter((l) => (l.areaCounts.get(a.code) ?? 0) >= 8);
     const cs = [...clubs.values()].filter((c) => c.area?.code === a.code);
     areaStats.set(a.code, {
       leagues: ls, clubs: cs,
-      teams: cs.reduce((n, c) => n + c.teams.length, 0),
-      ranked: cs.reduce((n, c) => n + c.ranked, 0),
+      // every team of the area, with or without a known club
+      teams: areaTeams.filter((t) => t.state === a.code).length,
+      ranked: areaTeams.filter((t) => t.state === a.code && listedRank.has(t.id)).length,
     });
   }
   return { leagues, clubs, clubSlugByName, areaStats, teamRow, clubOfTeam, locate, listedRank };

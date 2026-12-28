@@ -15,7 +15,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
   return (
     <div className={PAGE_WRAP}>
-      <PageHeader title={t("How the ratings work")} tail={t("from game results only.")}
+      <PageHeader title={t("How the ratings work")} tail={t("from game results.")}
         intro={t("What a rating means, how it is worked out, and how well it predicts games.")}><SectionLinks here="/about" t={t} /></PageHeader>
       <div className="space-y-6">
         <Card>
@@ -40,6 +40,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
                 <li>{rich(t("**Recent games count more.** A game's weight halves about every 3.5 months (105 days)."))}</li>
                 <li>{rich(t("**Last season counts a quarter.** Rosters change every August, so games from before Aug 1 count at a quarter of their weight."))}</li>
                 <li>{rich(t("**League ties.** Each team is very lightly tied to the league it plays in most, so that groups of teams that rarely meet, such as MLS NEXT conferences in different regions, are rated on one scale. Wherever real games connect them, the games decide."))}</li>
+                <li>{rich(t("**Closed leagues.** A few divisions have played fewer than three games against outsiders, so their games show the order inside the division but not how strong it is. Their starting level comes from how the same league does in other age groups and how their clubs' other teams do. Outside games then move the whole division, and from the third one on, the games decide."))}</li>
                 <li>{rich(t("**Every game is treated as neutral.** Most results don't record which team was at home, so there is no home-field adjustment."))}</li>
               </ul>
             </div>

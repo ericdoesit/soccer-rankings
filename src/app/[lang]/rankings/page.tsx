@@ -29,7 +29,7 @@ export default function RankingsPage() {
       <PageHeader
         title={t("Rankings")}
         tail={t("by age and gender.")}
-        intro={<>{t("Every California team on one scale, from every game we can find. Pick an age group and gender, then filter by league, or keep only teams proven against other leagues.")}</>}
+        intro={<>{t("California teams on one scale, from every game we can find. Pick an age group and gender, then filter by league, or keep only teams proven against other leagues.")}</>}
         more={<>
           <p>
             {t("This project started as a way to rank youth teams and see where the best ones play. Building it exposed a flaw in the system: youth leagues are siloed and rarely play each other, the same way MLS sits apart from the rest of the US game at the top.")}{" "}
@@ -39,7 +39,7 @@ export default function RankingsPage() {
             {t("Rankings cover California first. Teams from nearby states that play here are ranked in their own state's list: pick a state in the menu.")}{" "}
             {t("Western states puts all of them in one list.")}{" "}
             <Link href="/mls-next" className="font-medium text-foreground underline underline-offset-4">{t("See the national MLS NEXT rankings")}</Link>.{" "}
-            {t("A team is listed when it has enough games in the last 15 months (at least four in elite leagues, N1, State Cups and championships, eight otherwise), one of them this season, and a schedule above the weakest 20% of its age group. Any league counts: elite leagues, N1, SoCal, NorCal Premier, Coast and local tournaments. Teams from other states that came to California in the last 15 months are shown at their rating, with their state in place of a rank. Every game still counts toward the ratings, wherever it was played.")}
+            {t("A team is listed when it has enough games in the last 15 months (at least four in elite leagues, N1, State Cups and championships, eight otherwise), one of them this season (from January 1 for U15 and older), and a schedule above the weakest 20% of its age group. Any league counts: elite leagues, N1, SoCal, NorCal Premier, Coast and local tournaments. Teams from other states that came to California in the last 15 months are shown at their rating, with their state in place of a rank. Every game still counts toward the ratings, wherever it was played.")}
           </p>
         </>}
       />

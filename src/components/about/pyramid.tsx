@@ -106,7 +106,7 @@ export function Pyramid({ groups, group = "U15|Boys", minTeams = 5, t = (s) => s
       </div>
       </div>
       <figcaption className="mt-4 text-xs leading-relaxed text-muted-foreground">
-        {t("Read down the pyramid and the medians should fall. They don't at the top: ECNL (level 2) and MLS NEXT AD (level 3) rate as high as or higher than MLS NEXT HD (level 1), and the best level 3 leagues sit close behind. The pyramid ranks access to the pro pathway; results show levels 1 to 3 overlapping. Levels 4 and 5 do fall in order. Ratings come from games between leagues, and few games cross leagues, so the top gaps are the least certain.")}
+        {t("Read down the pyramid and the medians should fall. They don't at the top: ECNL (level 2) and MLS NEXT HD (level 1) are too close to call, and MLS NEXT AD (level 3) sits close behind. The pyramid ranks access to the pro pathway; results show levels 1 to 3 overlapping. Levels 4 and 5 do fall in order. Ratings come from games between leagues, and few games cross leagues, so the top gaps are the least certain.")}
       </figcaption>
     </figure>
   );
