@@ -2,6 +2,7 @@ import { getRankings, getLeagues, getLeagueStrength, getCoverage } from "@/lib/d
 import { DATA_CACHE } from "@/lib/cache-headers";
 import { getProvenMarks } from "@/lib/proven";
 import { getLeaguePage } from "@/lib/page-data";
+import { SCOPE, isHomeState } from "@/lib/scope";
 
 const MAX_LIMIT = 500;
 
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
   }
   // listed teams per state / region (which places the filter offers)
   if (searchParams.get("coverage")) {
-    return Response.json(getCoverage(), { headers: DATA_CACHE });
+    return Response.json({ ...getCoverage(), homeStates: SCOPE.homeStates }, { headers: DATA_CACHE });
   }
   // league comparison for one age group + gender
   if (searchParams.get("strength")) {
@@ -56,7 +57,11 @@ export async function GET(request: Request) {
 
   // Total matching rows go in a header so clients can paginate without
   // downloading every row.
-  const rows = all.slice(offset, offset + limit).map((t) => ({ ...t, proven: marks.get(t.id) ?? null }));
+  const rows = all.slice(offset, offset + limit).map((t) => ({
+    ...t,
+    homeRank: t.visiting && !isHomeState(t.visiting) ? undefined : t.homeRank,
+    proven: marks.get(t.id) ?? null,
+  }));
   return Response.json(rows, {
     headers: { "X-Total-Count": String(all.length), ...DATA_CACHE },
   });

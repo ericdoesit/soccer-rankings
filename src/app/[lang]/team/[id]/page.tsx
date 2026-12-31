@@ -3,7 +3,7 @@ import { TIP } from "@/lib/heading-tips";
 import { leagueSlugForEvent } from "@/lib/explore";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTeamById, getVisitingIds, getHomeRank, getRankRange } from "@/lib/data";
+import { getTeamById, getVisitingIds, getHomeRank, getRankRange, getRankings } from "@/lib/data";
 import { getTeamContext } from "@/lib/team-context";
 import { getListedRank, getTeamClubInfo } from "@/lib/explore";
 import { STATE_NAMES } from "@/lib/directory/geo";
@@ -58,6 +58,12 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
   // …and its rank in its own state
   const homeRank = westRank === null ? getHomeRank(team.id) : null;
   const range = westRank !== null || homeRank !== null ? getRankRange(team) : null;
+  // denominator for the rank card so parents immediately know "#222 of 1,061"
+  const peerCount = westRank !== null
+    ? getRankings({ region: "CA", ageGroup: team.ageGroup, gender: team.gender }).length
+    : homeRank !== null
+      ? getRankings({ region: team.state, ageGroup: team.ageGroup, gender: team.gender }).length
+      : 0;
   const likely = range && range[0] !== range[1] && <p className="mt-1 text-xs text-muted-foreground">{t("likely {a}–{b}", { a: range[0], b: range[1] })}</p>;
   const ctx = getTeamContext(team.extTeamId, !!team.clubVerified);
   // club page and location (chapter) for clubs with several locations
@@ -120,6 +126,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
             <div>
               <p className="stat-number">{team.score.toFixed(1)}</p>
               <p className="lowbrow mt-1">{t("Rating")}</p>
+              <p className="mt-0.5 max-w-[11rem] text-[11px] leading-snug text-muted-foreground">{t("Goals vs average (higher is stronger)")}</p>
             </div>
           </div>
         </div>
@@ -131,12 +138,14 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
               {westRank !== null ? (
                 <>
                   <p className="text-2xl font-bold">#{westRank}</p>
+                  {peerCount >= westRank && <p className="text-xs text-muted-foreground">{t("of {n}", { n: peerCount.toLocaleString(numberLocale(lang)) })}</p>}
                   <p className="lowbrow mt-1">{t("California")} {team.ageGroup} {G(team.gender)}</p>
                   {likely}
                 </>
               ) : homeRank !== null ? (
                 <>
                   <p className="text-2xl font-bold">#{homeRank}</p>
+                  {peerCount >= homeRank && <p className="text-xs text-muted-foreground">{t("of {n}", { n: peerCount.toLocaleString(numberLocale(lang)) })}</p>}
                   <p className="lowbrow mt-1">{STATE_NAMES[team.state as keyof typeof STATE_NAMES]} {team.ageGroup} {G(team.gender)}</p>
                   {likely}
                   {visiting && <p className="mt-1 text-xs text-muted-foreground">{t("Visiting: plays California events")}</p>}
@@ -181,13 +190,16 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team/[id]"
         </div>
 
         {/* Recent Form */}
-        <div className="mt-4 flex items-center gap-2">
-          <span className="text-sm text-muted-foreground mr-1">{t("Form:")}</span>
-          {recentForm.map((g) => (
-            <Link key={g.id} href={`/match/${g.id}`}>
-              {formBadge(g.result)}
-            </Link>
-          ))}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground mr-1">{t("Form:")}</span>
+            {recentForm.map((g) => (
+              <Link key={g.id} href={`/match/${g.id}`}>
+                {formBadge(g.result)}
+              </Link>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{t("Record covers all {s} games (league, tournaments and cups).", { s: currentSeason })}</p>
         </div>
       </div>
 

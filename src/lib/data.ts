@@ -5,7 +5,7 @@ import * as path from "path";
 import { leagueName, type RankingResult } from "./ranking/massey";
 import { PROGRAMS } from "./directory/program";
 import { readPrecomputed } from "./precomputed";
-import { inScopeState, isHomeState, playedInScope } from "./scope";
+import { SCOPE, inScopeState, isHomeState, playedInScope } from "./scope";
 
 export interface Team {
   id: number;
@@ -435,7 +435,7 @@ export function getRankings(filter: RankingsFilter = {}): RankedTeam[] {
     rankedTeams = (pre ? pre.homeStates ?? [] : ix!.homeBase).filter((t) => t.state === filter.region);
   } else if (filter.region === "West") {
     // every state we rank in one list: California plus the home states, all numbered
-    rankedTeams = mergeByScore(rankedTeams, pre ? pre.homeStates ?? [] : ix!.homeBase);
+    if (SCOPE.homeStates.length) rankedTeams = mergeByScore(rankedTeams, pre ? pre.homeStates ?? [] : ix!.homeBase);
   } else if (filter.region === "CA") {
     // California teams only: no visiting teams
   } else if (filter.region && filter.region !== "National" && filter.region !== "All" && filter.region !== "Region4") {
@@ -513,6 +513,7 @@ export function getVisitingIds(): Set<number> {
 /** a team's rank in its own home state (scope.homeStates), or null */
 let homeRanks: { from: unknown; ranks: Map<number, number>; states: Map<number, string> } | null = null;
 export function getHomeRank(teamId: number): number | null {
+  if (!SCOPE.homeStates.length) return null;
   const pre = readPrecomputed<RankingsPrecomputed>("rankings");
   const list = pre ? pre.homeStates ?? [] : getIndex().homeBase;
   if (!homeRanks || homeRanks.from !== list) homeRanks = { from: list, ranks: new Map(list.map((t) => [t.id, t.rank])), states: new Map(list.map((t) => [t.id, t.state])) };

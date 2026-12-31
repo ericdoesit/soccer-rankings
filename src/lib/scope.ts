@@ -33,7 +33,13 @@ export const SCOPE = {
   eventStates: ["CA"],
   minTeamsElsewhere: 4,
   alsoShownEvents: ["MLS NEXT Fest 2026", "MLS NEXT Cup Qualifier Utah Regional 2026", "ECNL Phoenix", "ECNL Phoenix - Fall", "ECNL RL Arizona", "ECNL Boys San Diego", "ECNL Girls San Diego", "2026 Generation adidas Cup U16"],
-  homeStates: ["AZ", "NV", "WA", "CO", "UT", "OR", "ID", "NM"],
+  /**
+   * States outside California whose teams receive their own numbered state rankings (owner
+   * decision 2026-12-31: empty until a state's full local leagues are collected). Keeping this
+   * empty hides partial state ranks while keeping all out-of-state games and ratings active.
+   * When a state is fully covered later, add its code here (e.g. "AZ") and rebuild data.
+   */
+  homeStates: [] as readonly string[],
 } as const;
 
 export const isHomeState = (state: string | null | undefined): boolean =>

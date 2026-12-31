@@ -137,6 +137,7 @@ export function RankingsExplorer({
   const setPage = (fn: (p: number) => number) => setPaged({ key: filterKey, page: fn(page) });
   const [loadedUrl, setLoadedUrl] = useState("");
   const [totalCount, setTotalCount] = useState(0);
+  const [elsewhere, setElsewhere] = useState<{ query: string; rows: RankedTeam[]; total: number }>({ query: "", rows: [], total: 0 });
   const [sortBy, setSortBy] = useState<string>("rank");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const PAGE_SIZE = pageSize;
@@ -169,15 +170,19 @@ export function RankingsExplorer({
   });
 
   // only offer states and regions that have listed teams
-  const [coverage, setCoverage] = useState<{ states: Record<string, number>; regions: Record<string, number> } | null>(null);
+  const [coverage, setCoverage] = useState<{ states: Record<string, number>; regions: Record<string, number>; homeStates?: string[] } | null>(null);
   useEffect(() => {
     fetch("/api/rankings?coverage=1")
       .then((r) => r.json())
       .then(setCoverage)
       .catch(() => {});
   }, []);
-  const places = REGIONS.map((r) => ({ ...r, label: t(r.label) })).filter((r) => r.value === "National" || r.value === "West" || r.value === region ||
-    !coverage || (coverage.states[r.value] ?? 0) > 0);
+  const homeStates = coverage?.homeStates ?? [];
+  const places = REGIONS.map((r) => ({ ...r, label: t(r.label) })).filter((r) => {
+    if (r.value === "National" || r.value === "CAS" || r.value === "CAN" || r.value === region) return true;
+    if (r.value === "West") return homeStates.length > 0;
+    return homeStates.includes(r.value) && (coverage?.states[r.value] ?? 0) > 0;
+  });
   // Labels for the closed menus: without items the trigger shows the raw value ("All")
   const ageItems = [...["U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19"].map((a) => ({ value: a, label: a })), { value: "U20", label: "U20 (USL Academy)" }];
   const genderItems = [{ value: "Boys", label: t("Boys") }, { value: "Girls", label: t("Girls") }];
@@ -209,6 +214,27 @@ export function RankingsExplorer({
       .catch(() => {});
     return () => { live = false; };
   }, [url]);
+
+  // When a parent searches by name and the active filters hide their team, look across all ages,
+  // genders, regions and leagues so they never hit a dead end.
+  const trimmedSearch = search.trim();
+  const hasNarrowFilters = region !== "National" || program !== "All" || proven;
+  const shouldSearchElsewhere = !loading && teams.length === 0 && trimmedSearch.length >= 2;
+  useEffect(() => {
+    if (!shouldSearchElsewhere) return;
+    let live = true;
+    const sp = new URLSearchParams({ search: trimmedSearch, limit: "6", offset: "0" });
+    fetch(`/api/rankings?${sp}`)
+      .then(async (res) => {
+        const rows = await res.json();
+        if (!live) return;
+        setElsewhere({ query: trimmedSearch, rows, total: Number(res.headers.get("X-Total-Count") ?? rows.length) });
+      })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [shouldSearchElsewhere, trimmedSearch]);
+  const elsewhereRows = shouldSearchElsewhere && elsewhere.query === trimmedSearch ? elsewhere.rows : [];
+  const elsewhereTotal = shouldSearchElsewhere && elsewhere.query === trimmedSearch ? elsewhere.total : 0;
 
   return (
     <>
@@ -336,8 +362,54 @@ export function RankingsExplorer({
                   ))
                 ) : teams.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
-                      {t("No teams found matching your filters.")}
+                    <td colSpan={7} className="px-4 py-8 text-center">
+                      <p className="text-muted-foreground">{t("No teams found matching your filters.")}</p>
+                      {(hasNarrowFilters || trimmedSearch.length > 0) && (
+                        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                          {hasNarrowFilters && (
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setFilters({ ...f, region: "National", program: "All", proven: false })}
+                            >
+                              {t("Clear filters")}
+                            </Button>
+                          )}
+                          {trimmedSearch.length > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setSearch("")}
+                            >
+                              {t("Clear search")}
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                      {elsewhereRows.length > 0 && (
+                        <div className="mx-auto mt-6 max-w-xl rounded-lg border border-border bg-muted/30 p-4 text-left">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {t("Found in other ages, genders or leagues ({n}):", { n: elsewhereTotal })}
+                          </p>
+                          <ul className="mt-2 divide-y divide-border/60">
+                            {elsewhereRows.map((team) => (
+                              <li key={team.id} className="flex items-center justify-between gap-3 py-2">
+                                <div className="min-w-0">
+                                  <Link href={`/team/${team.id}`} className="block truncate font-medium text-foreground hover:text-primary hover:underline">
+                                    {team.name}
+                                  </Link>
+                                  <p className="text-xs text-muted-foreground">
+                                    {team.ageGroup} {t(team.gender)} · {team.state}{team.program ? ` · ${team.program}` : ""} · {team.wins}-{team.losses}-{team.draws}
+                                  </p>
+                                </div>
+                                <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
+                                  {team.score?.toFixed(1) ?? "—"}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ) : (
@@ -348,7 +420,11 @@ export function RankingsExplorer({
                     >
                       <td className="rank-num px-4 py-2.5">
                         {team.visiting
-                          ? <span className="league-tag whitespace-nowrap" title={t("Visiting team from {s}: played in California events. Shown at its rating, without a California rank; the number is its rank in {s}.", { s: team.visiting })}>{team.visiting}{team.homeRank ? ` #${team.homeRank}` : ""}</span>
+                          ? <span className="league-tag whitespace-nowrap" title={t(team.homeRank
+                              ? "Visiting team from {s}: played in California events. Shown at its rating, without a California rank; the number is its rank in {s}."
+                              : "Visiting team from {s}: played in California events. Shown at its rating, without a California rank.", { s: team.visiting })}>
+                              {team.visiting}{team.homeRank ? ` #${team.homeRank}` : ""}
+                            </span>
                           : team.rank}
                         {team.rankRange && team.rankRange[0] !== team.rankRange[1] && (
                           <span className="block whitespace-nowrap text-[10px] font-normal leading-tight text-muted-foreground" title={t("Likely between {a} and {b}: ratings are estimates, and fewer recent games make a wider range.", { a: team.rankRange[0], b: team.rankRange[1] })}>
@@ -439,7 +515,7 @@ export function RankingsExplorer({
         {/* Pagination */}
         {footer && totalCount > 0 && totalCount <= PAGE_SIZE && (
           <div className="flex items-center justify-between gap-3 border-t border-[var(--surface-line)] px-4 py-4 sm:px-6">
-            <p className="lowbrow">{t("{n} teams", { n: totalCount.toLocaleString() })}</p>
+            <p className="lowbrow">{totalCount === 1 ? t("{n} team", { n: 1 }) : t("{n} teams", { n: totalCount.toLocaleString() })}</p>
             {footer}
           </div>
         )}
