@@ -13,6 +13,8 @@ export interface UpcomingEvent {
   datesTentative?: boolean;
   /** scheduled games collected for the event (data/site/upcoming-games.json), added by getUpcomingEvents */
   scheduled?: number;
+  /** official event website, when known */
+  url?: string;
 }
 
 export interface PredTeam {

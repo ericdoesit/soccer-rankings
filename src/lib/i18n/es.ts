@@ -737,6 +737,7 @@ export const ES: Record<string, string> = {
   "Locations": "Sedes",
   "Club leadership": "Dirección del club",
   "From the club's website": "Del sitio web del club",
+  "Event website": "Sitio web del evento",
   "checked {d}": "verificado el {d}",
   "President": "Presidente",
   "Executive Director": "Director ejecutivo",

@@ -182,6 +182,11 @@ function PendingEvent({ ev, s, l }: { ev: UpcomingEvent; s: PendingSchedule; l: 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         {ev.kind !== "Tournament" && <Badge variant="secondary">{t(ev.kind)}</Badge>}
         <TrackEventButton event={{ id: ev.id, name: prettyEventName(ev.name), start: ev.start, end: ev.end, place }} />
+        {ev.url && (
+          <a href={ev.url} target="_blank" rel="noopener noreferrer" className={chip(false)}>
+            {t("Event website")} &#8599;
+          </a>
+        )}
       </div>
       <Card>
         <CardHeader><CardTitle className="heading-sm">{t("The schedule isn't out yet")}</CardTitle></CardHeader>
@@ -235,6 +240,11 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {ev.kind !== "Tournament" && <Badge variant="secondary">{t(ev.kind)}</Badge>}
         <TrackEventButton event={{ id: ev.id, name: prettyEventName(ev.name), start: ev.start, end: ev.end, place: ev.city ? `${ev.city}, ${ev.state}` : ev.state }} />
+        {ev.url && (
+          <a href={ev.url} target="_blank" rel="noopener noreferrer" className={chip(false)}>
+            {t("Event website")} &#8599;
+          </a>
+        )}
       </div>
     </>
   );
