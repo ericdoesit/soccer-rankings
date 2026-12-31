@@ -40,6 +40,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={lang}
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={`${manrope.variable} h-full antialiased`}
     >
       <head>
