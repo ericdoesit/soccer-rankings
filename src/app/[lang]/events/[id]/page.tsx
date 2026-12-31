@@ -35,6 +35,7 @@ function NationalNote({ t }: { t: T }) {
 }
 
 const pct = (x: number | undefined) => `${Math.round(100 * (x ?? 0))}%`;
+const eventHost = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 
 /** "Colorado Rush" + "Colorado Rush East U15G DPL" → "Colorado Rush East U15G DPL" */
 function displayName(t: PredTeam) {
@@ -184,7 +185,7 @@ function PendingEvent({ ev, s, l }: { ev: UpcomingEvent; s: PendingSchedule; l: 
         <TrackEventButton event={{ id: ev.id, name: prettyEventName(ev.name), start: ev.start, end: ev.end, place }} />
         {ev.url && (
           <a href={ev.url} target="_blank" rel="noopener noreferrer" className={chip(false)}>
-            {t("Event website")} &#8599;
+            {eventHost(ev.url) || t("Event website")} &#8599;
           </a>
         )}
       </div>
@@ -242,7 +243,7 @@ function ScheduledEvent({ ev, v, sp, l }: { ev: UpcomingEvent; v: ScheduledEvent
         <TrackEventButton event={{ id: ev.id, name: prettyEventName(ev.name), start: ev.start, end: ev.end, place: ev.city ? `${ev.city}, ${ev.state}` : ev.state }} />
         {ev.url && (
           <a href={ev.url} target="_blank" rel="noopener noreferrer" className={chip(false)}>
-            {t("Event website")} &#8599;
+            {eventHost(ev.url) || t("Event website")} &#8599;
           </a>
         )}
       </div>

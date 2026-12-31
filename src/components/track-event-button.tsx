@@ -18,7 +18,7 @@ export function TrackEventButton({ event }: { event: TrackedEvent }) {
       }`}
     >
       <BellIcon className="size-4" fill={on ? "currentColor" : "none"} aria-hidden />
-      {on ? t("Tracking") : t("Track event")}
+      {on ? t("Following") : t("Follow event")}
     </button>
   );
 }

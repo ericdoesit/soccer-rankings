@@ -51,7 +51,7 @@ export function FollowedTeams({ lang }: { lang: "en" | "es" }) {
                 {t("Your team or event")}
               </p>
               <p className="mt-1 text-xs leading-snug text-muted-foreground">
-                {t("Tap Follow on a team's page or Track event on an event's page, and it shows up here: a team with its rank, last result and next game, an event with its dates and status.")}
+                {t("Tap Follow on a team's page or Follow event on an event's page, and it shows up here: a team with its rank, last result and next game, an event with its dates and status.")}
               </p>
             </div>
             {[t("Last"), t("Next")].map((label) => (

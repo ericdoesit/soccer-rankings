@@ -109,6 +109,9 @@ export function ProvenExplainer({ className = "" }: { className?: string }) {
   );
 }
 
+const stateLabel = (s: string) => (s === "CAN" ? "NorCal" : s === "CAS" ? "SoCal" : s);
+const stateTitle = (s: string) => (s === "CAN" ? "Northern California" : s === "CAS" ? "Southern California" : s);
+
 export function RankingsExplorer({
   filters: f,
   setFilters,
@@ -363,7 +366,11 @@ export function RankingsExplorer({
                 ) : teams.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center">
-                      <p className="text-muted-foreground">{t("No teams found matching your filters.")}</p>
+                      <p className="text-muted-foreground">
+                        {elsewhereRows.length > 0
+                          ? t("No exact match in these filters — see matches below.")
+                          : t("No teams found matching your filters.")}
+                      </p>
                       {(hasNarrowFilters || trimmedSearch.length > 0) && (
                         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                           {hasNarrowFilters && (
@@ -399,7 +406,7 @@ export function RankingsExplorer({
                                     {team.name}
                                   </Link>
                                   <p className="text-xs text-muted-foreground">
-                                    {team.ageGroup} {t(team.gender)} · {team.state}{team.program ? ` · ${team.program}` : ""} · {team.wins}-{team.losses}-{team.draws}
+                                    {team.ageGroup} {t(team.gender)} · {stateLabel(team.state)}{team.program ? ` · ${team.program}` : ""} · {team.wins}-{team.losses}-{team.draws}
                                   </p>
                                 </div>
                                 <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
@@ -470,7 +477,7 @@ export function RankingsExplorer({
                           {team.program && <span className="shrink-0 sm:hidden"><span className="league-tag">{team.program}</span></span>}
                           {team.proven && <span className="shrink-0 sm:hidden"><ProvenMark p={team.proven} /></span>}
                           <span className="truncate">
-                            <span className="sm:hidden">{team.state} · {team.wins}-{team.losses}-{team.draws} · </span>
+                            <span className="sm:hidden">{stateLabel(team.state)} · {team.wins}-{team.losses}-{team.draws} · </span>
                             {team.gamesPlayed} {t("GP")} · {team.club}{clubUnsure(team) && "*"}
                           </span>
                         </div>
@@ -488,8 +495,8 @@ export function RankingsExplorer({
                         )}
                         {clubUnsure(team) && <span title={t(CLUB_NOTE)}>*</span>}
                       </td>
-                      <td className="px-4 py-2.5 hidden sm:table-cell text-muted-foreground">
-                        {team.state}
+                      <td className="px-4 py-2.5 hidden sm:table-cell text-muted-foreground" title={stateTitle(team.state)}>
+                        {stateLabel(team.state)}
                       </td>
                       <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
                         {team.score?.toFixed(1) ?? "—"}
