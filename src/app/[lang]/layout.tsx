@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MascotMark } from "@/components/ball-mark";
 import "./globals.css";
 import { HeadingTips } from "@/components/heading-tips";
+import { ScrollToTop } from "@/components/scroll-to-top";
 import { TableSorter } from "@/components/table-sorter";
 import { SiteNav } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -40,7 +41,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={lang}
       suppressHydrationWarning
-      data-scroll-behavior="smooth"
       className={`${manrope.variable} h-full antialiased`}
     >
       <head>
@@ -66,6 +66,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </div>
         </header>
         <main className="flex-1">{children}</main>
+        <ScrollToTop />
         <TableSorter />
         <HeadingTips />
         <footer className="mt-16 bg-footer text-footer-foreground">
